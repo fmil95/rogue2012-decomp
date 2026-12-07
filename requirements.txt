@@ -1,0 +1,10 @@
+pyyaml
+colorama
+watchdog
+levenshtein
+cxxfilt
+ansiwrap
+pycparser
+pyelftools
+toml
+attrs

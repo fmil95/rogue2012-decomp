@@ -1,0 +1,3 @@
+compiler_type = "gcc"
+
+[preserve_macros]

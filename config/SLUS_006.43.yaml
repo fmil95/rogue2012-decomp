@@ -1,0 +1,60 @@
+name: SLUS_006.43
+sha1: 0575c9258f54757a4c4f386bec4f379a8af965c5
+options:
+  basename: SLUS_006.43
+  target_path: disk/us/SLUS_006.43
+  elf_path: build/SLUS_006.43.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/main
+  src_path: src/main
+  build_path: build
+  # create_asm_dependencies: True
+
+  ld_script_path: linker/SLUS_006.43.ld
+  ld_dependencies: False
+
+  find_file_boundaries: False
+  gp_value: 0x801C3240
+  # ld_gp_expression: main_SCOMMON_START + 0x7FF0
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  # auto_link_sections: [".data", ".rodata", ".bss"]
+
+  symbol_addrs_path:
+    - config/SLUS_006.43.symbol_addrs.txt
+  reloc_addrs_path:
+    - config/SLUS_006.43.reloc_addrs.txt
+
+  undefined_funcs_auto_path: config/SLUS_006.43.undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/SLUS_006.43.undefined_syms_auto.txt
+
+  
+  subalign: 2
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  include_asm_macro_style: maspsx_hack
+segments:
+  - name: header
+    type: header
+    start: 0x0
+
+  - name: main
+    type: code
+    start: 0x800
+    vram: 0x800EFA20
+    bss_size: 0x0
+    subsegments:
+      - [0x800, asm, main_start]
+      - [0xF0C, c, funcs_a]
+      - [0x107C, asm, main_rest]
+      - [0xD4800]
