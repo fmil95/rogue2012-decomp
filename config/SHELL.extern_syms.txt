@@ -1,0 +1,2 @@
+rand = 0x80154ACC;
+sprintf = 0x80154AFC;

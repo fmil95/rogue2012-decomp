@@ -100,7 +100,9 @@ typedef struct Focus {
 } Focus;
 
 typedef struct Game {
-    u8 pad0[0x164C];
+    u8 pad0[0x7D8];
+    s32 unk7D8; /* game type */
+    u8 pad7DC[0x164C - 0x7DC];
     Light lights[0x12F];
     u8 pad3C2C[0x3C44 - 0x3C2C];
     u8 unk3C44[0x496C - 0x3C44];
