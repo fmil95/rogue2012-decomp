@@ -38,7 +38,7 @@ extern const s32 D_801F5410 = 10; /* overlay id */
 Vec3 D_801F5F94 = { -0x600, 0x30, 0x20 };
 Vec3 D_801F5FA0[2] = { { -0xC86, -0xDD3, 0x1E }, { -0xB2, 0xACB, 0x1E } };
 Vec3 D_801F5FB8 = { -0x858, 0x4D8, 0x1E0 };
-Sfx D_801F5FC4 = { 0 };
+Sfx D_801F5FC4;
 
 /* first ghost car */
 

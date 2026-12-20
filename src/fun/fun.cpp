@@ -18,17 +18,6 @@ typedef struct Spawn {
     Vec3 pos;
 } Spawn;
 
-/* sound request filled in before func_8013BDCC */
-typedef struct SoundReq {
-    Vec3 *pos;
-    s32 unk4;
-    s32 id;
-    s32 idx;
-} SoundReq;
-
-extern Vec3 D_801C3100;
-extern SoundReq D_801C31CC;
-
 void func_8011A2A8(Obj *, s32, s32, s32, void (*)(s32, Obj *));
 void func_8011BC6C(Vec3 *, Vec3 *, s32, s32, s32, s32);
 Player *func_801244FC(Game *, s32);
@@ -44,12 +33,12 @@ void func_801F57C8(s32 arg0, Obj *obj);
 
 extern const s32 D_801F5410 = 12; /* overlay id */
 
-Mover D_801F5BA4[2] = { 0 };
-Mover *D_801F5BB4 = 0;
-s32 D_801F5BB8[4] = { 0 };   /* bonus points per player */
-Obj *D_801F5BC8[8] = { 0 };  /* the five big targets */
-s32 D_801F5BE8[5] = { 0 };   /* hits on each big target */
-s32 D_801F5BFC = 0;          /* last bonus scored */
+Mover D_801F5BA4[2];
+Mover *D_801F5BB4;
+s32 D_801F5BB8[4];  /* bonus points per player */
+Obj *D_801F5BC8[8];  /* the five big targets */
+s32 D_801F5BE8[5];  /* hits on each big target */
+s32 D_801F5BFC;          /* last bonus scored */
 
 void func_801F5480(void) {
     if (D_801F5BA4[0].speed < -D_801F5BA4[1].speed) {

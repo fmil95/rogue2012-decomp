@@ -14,7 +14,8 @@ typedef struct Path {
     PathNode *nodes;
 } Path;
 
-typedef struct Statue {
+/* the part of a driven object at its start (path following state) */
+struct Driver {
     u8 pad0[0x1C];
     s16 unk1C;
     u8 pad1E[0x38 - 0x1E];
@@ -27,7 +28,10 @@ typedef struct Statue {
     u8 unk66;
     u8 unk67;
     u8 pad68[0x74 - 0x68];
-    u8 unk74[0x78 - 0x74];
+};
+
+/* second base at 0x74: converting a Statue * to Listener * is null-checked */
+struct Statue : Driver, Listener {
     MATRIX mat;
     u8 pad98[0xB8 - 0x98];
     u8 unkB8[4];
@@ -74,7 +78,7 @@ typedef struct Statue {
     s32 unk348;
     u8 active;
     u8 pad34D[3];
-} Statue;
+};
 
 void func_80100630(Statue *);
 void func_8010FCF0(Player *, s32);
@@ -82,7 +86,7 @@ Car *func_80114368(Obj *);
 void func_80116204(Statue *, Car *, void *, s32, s32, s32);
 void func_801174C8(Statue *, s32);
 void func_801181F0(Statue *);
-s32 func_8012A0B8(s32, s32, void *, Vec3 *);
+s32 func_8012A0B8(s32, s32, Listener *, Vec3 *);
 Player *func_801244FC(Game *, s32);
 s32 func_80124A94(Game *, s32, s32 *);
 void func_80125464(SVECTOR *, SVECTOR *);
@@ -105,9 +109,9 @@ void func_801F5E38(Statue *st);
 
 extern const s32 D_801F5410 = 13; /* overlay id */
 
-Statue D_801F5E64[2] = { 0 };
-s32 D_801F6504[4] = { 0 };
-Sfx D_801F6514 = { 0 };
+Statue D_801F5E64[2];
+s32 D_801F6504[4];
+Sfx D_801F6514;
 
 void func_801F5414(void) {
     s32 i;
@@ -153,7 +157,7 @@ void func_801F553C(Statue *st, Obj *obj, s32 type) {
     case 0x186:
         st->car = func_80114368(obj);
         self = &D_801F5E64[st->idx];
-        D_801F6504[st->idx] = func_8012A0B8(D_801C34F0, 2, self ? self->unk74 : 0, &st->car->pos);
+        D_801F6504[st->idx] = func_8012A0B8(D_801C34F0, 2, self, &st->car->pos);
         break;
     case 0x187:
         st->unk324 = obj;

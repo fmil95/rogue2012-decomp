@@ -18,10 +18,11 @@ other `.rodata` (string literals, constant tables) needs that rodata moved into 
 `tools/gen_overlay_config.py` writes these configs. None of these overlays contains PsyQ library code.
 Function names `func_801F....` repeat across overlays; pick the binary with `diff.py -t NAME.BIN`.
 
-**Level overlays are C++ builds.** `FUN`, `GHOST` and `GREEK` match only with the PsyQ 4.4 C++ front end
+**Level overlays are C++ builds.** `FUN`, `GHOST`, `GREEK`, `PARK` and `SANFRAN` match only with the PsyQ 4.4 C++ front end
 (`cc1plpsx.exe`, gcc 2.8.1 "SN32 BUILD 4.0.0010") and `-O2 -fvolatile`; the other level overlays most likely too.
-The code is plain C-style code (no classes), in `src/<name>/<name>.cpp` wrapped in `extern "C"` so symbols keep their
-names; shared types are in `include/game.h`. Signs of the C++ front end: base pointers are reloaded in program order
+The code is plain C-style code in `src/<name>/<name>.cpp` wrapped in `extern "C"` so symbols keep their
+names; shared types are in `include/game.h`. C++ features are used only where the codegen requires them: objects
+handed to `func_8012A0B8` derive from a 4-byte `Listener` base, which produces the null-checked base conversions. Signs of the C++ front end: base pointers are reloaded in program order
 (`a->b->c`) where gcc's C front end hoists them, and `p ? &p->member : 0` null checks that come from base-class
 conversions. Signs of `-fvolatile`: every access through a pointer is volatile (reloaded each time, s16 read as
 `lhu`+`sll`/`sra`, stores never fill a `jr ra` delay slot). Matched overlays keep their `.rodata`/`.data` in the C++
@@ -33,6 +34,8 @@ file (splat subsegments `.rodata`/`cpp`/`.data`); calls to main-executable C lib
 | `GHOST.BIN` | 13/13 | |
 | `GREEK.BIN` | 8/8 | |
 | `FUN.BIN` | 6/7 | `func_801F57C8` (C draft under `NON_MATCHING`) |
+| `PARK.BIN` | 19/19 | |
+| `SANFRAN.BIN` | 19/19 | |
 
 `MOVIE.BIN` holds no game code: it is entirely PsyQ **libpress** (`LIBPRESS.OBJ`: `DecDCTReset` ... `DecDCToutCallback`
 and their `MDEC_*` helpers; `VLC.OBJ`: `DecDCTvlcSize`, `DecDCTvlc`; `TABLE.OBJ`: the VLC tables), an older build than
@@ -92,4 +95,6 @@ make           # build and compare every binary against disk/us (prints "<file>:
 
 Matching: replace an `INCLUDE_ASM` in `src/<main|shell|memc|a51|...>/*.c` with C (in `src/<overlay>/*.cpp` for the
 level overlays); `make` must keep printing `OK`.
-Permuter: `tools/permuter_cc.sh` is the compile command (`compiler_type = "gcc"`).
+Permuter: `tools/permuter_cc.sh` is the compile command (`compiler_type = "gcc"`); for a level-overlay function use
+`tools/permuter_cc.sh --cxx`, which compiles the permuter's plain-C `base.c` with the PsyQ 4.4 C++ front end
+(`-O2 -fvolatile`) inside `extern "C"`, so write `base.c` without the `extern "C"` wrapper of the `.cpp` file.
