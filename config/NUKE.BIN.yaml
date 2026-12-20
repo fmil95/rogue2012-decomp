@@ -1,0 +1,54 @@
+name: NUKE.BIN overlay
+sha1: 1ff48efd2e4253e7d8e79f0a8fd1e855e34ed053
+options:
+  basename: NUKE
+  target_path: disk/us/NUKE.BIN
+  elf_path: build/NUKE.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/nuke
+  src_path: src/nuke
+  build_path: build
+
+  ld_script_path: linker/NUKE.ld
+  ld_dependencies: False
+
+  find_file_boundaries: False
+  gp_value: 0x801C3240
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  # sections follow each other without padding
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+
+  symbol_addrs_path:
+    - config/NUKE.symbol_addrs.txt
+  reloc_addrs_path:
+    - config/NUKE.reloc_addrs.txt
+
+  undefined_funcs_auto_path: config/NUKE.undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/NUKE.undefined_syms_auto.txt
+
+  subalign: 2
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  include_asm_macro_style: maspsx_hack
+segments:
+  - name: nuke
+    type: code
+    start: 0x0
+    vram: 0x801F5410
+    subsegments:
+      - [0x0, rodata, nuke_rodata]   # overlay id word, then .rodata
+      - [0x90, c, nuke]
+      - [0x6804, data, nuke_data]
+  - [0x68B8]

@@ -1,0 +1,54 @@
+name: SOCAL.BIN overlay
+sha1: 5f8227ceab038cb619fd9208e51328e5437aaab3
+options:
+  basename: SOCAL
+  target_path: disk/us/SOCAL.BIN
+  elf_path: build/SOCAL.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/socal
+  src_path: src/socal
+  build_path: build
+
+  ld_script_path: linker/SOCAL.ld
+  ld_dependencies: False
+
+  find_file_boundaries: False
+  gp_value: 0x801C3240
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  # sections follow each other without padding
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+
+  symbol_addrs_path:
+    - config/SOCAL.symbol_addrs.txt
+  reloc_addrs_path:
+    - config/SOCAL.reloc_addrs.txt
+
+  undefined_funcs_auto_path: config/SOCAL.undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/SOCAL.undefined_syms_auto.txt
+
+  subalign: 2
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  include_asm_macro_style: maspsx_hack
+segments:
+  - name: socal
+    type: code
+    start: 0x0
+    vram: 0x801F5410
+    subsegments:
+      - [0x0, rodata, socal_rodata]   # overlay id word, then .rodata
+      - [0x3C, c, socal]
+      - [0x351C, data, socal_data]
+  - [0x4DE6]

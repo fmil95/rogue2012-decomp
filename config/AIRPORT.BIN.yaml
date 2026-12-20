@@ -1,0 +1,54 @@
+name: AIRPORT.BIN overlay
+sha1: 484ce6507677b946d24ad166f01b7d485aff7222
+options:
+  basename: AIRPORT
+  target_path: disk/us/AIRPORT.BIN
+  elf_path: build/AIRPORT.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/airport
+  src_path: src/airport
+  build_path: build
+
+  ld_script_path: linker/AIRPORT.ld
+  ld_dependencies: False
+
+  find_file_boundaries: False
+  gp_value: 0x801C3240
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  # sections follow each other without padding
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+
+  symbol_addrs_path:
+    - config/AIRPORT.symbol_addrs.txt
+  reloc_addrs_path:
+    - config/AIRPORT.reloc_addrs.txt
+
+  undefined_funcs_auto_path: config/AIRPORT.undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/AIRPORT.undefined_syms_auto.txt
+
+  subalign: 2
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  include_asm_macro_style: maspsx_hack
+segments:
+  - name: airport
+    type: code
+    start: 0x0
+    vram: 0x801F5410
+    subsegments:
+      - [0x0, rodata, airport_rodata]   # overlay id word, then .rodata
+      - [0x40, c, airport]
+      - [0x3C08, data, airport_data]
+  - [0x4938]

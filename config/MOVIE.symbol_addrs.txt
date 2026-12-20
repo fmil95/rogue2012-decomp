@@ -1,0 +1,37 @@
+// MOVIE.BIN: PsyQ libpress. Exported names come from LIBPRESS.LIB; the static helpers in
+// LIBPRESS.OBJ are not exported by the library, so their names are inferred (from the
+// strings they print and from what they do).
+
+// LIBPRESS.OBJ .text
+DecDCTReset = 0x8002027C; // type:func
+DecDCTGetEnv = 0x800202B4; // type:func
+DecDCTPutEnv = 0x80020340; // type:func
+DecDCTBufSize = 0x800203DC; // type:func
+DecDCTin = 0x800203E8; // type:func
+DecDCTout = 0x80020464; // type:func
+DecDCTinSync = 0x80020484; // type:func
+DecDCToutSync = 0x800204C0; // type:func
+DecDCTinCallback = 0x800204FC; // type:func
+DecDCToutCallback = 0x80020520; // type:func
+MDEC_reset = 0x80020544; // type:func
+MDEC_in = 0x80020640; // type:func
+MDEC_out = 0x800206D4; // type:func
+MDEC_in_sync = 0x80020764; // type:func
+MDEC_out_sync = 0x800207FC; // type:func
+MDEC_status = 0x80020894; // type:func
+timeout = 0x800208AC; // type:func
+
+// VLC.OBJ .text
+DecDCTvlcSize = 0x80020B2C; // type:func
+DecDCTvlc = 0x80020B5C; // type:func
+
+// TABLE.OBJ .data
+DCL_DVLC = 0x80020EC0; // size:0x400
+DCC_DVLC = 0x800212C0; // size:0x400
+CF_DVLC = 0x800216C0; // size:0x10000
+CF2_DVLC = 0x800316C0; // size:0x800
+
+// in the main executable (LIBPRESS.OBJ's external references); defined for ld in MOVIE.extern_syms.txt
+printf = 0x80154AEC; // type:func absolute:True
+ResetCallback = 0x8015EDEC; // type:func absolute:True
+DMACallback = 0x8015EE4C; // type:func absolute:True

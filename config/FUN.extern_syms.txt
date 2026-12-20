@@ -1,0 +1,3 @@
+/* main-executable C library stubs that FUN.BIN calls by name (BIOS A0 table entries) */
+rand = 0x80154ACC;
+printf = 0x80154AEC;

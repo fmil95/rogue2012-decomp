@@ -1,0 +1,4 @@
+/* main-executable symbols that MOVIE.BIN calls (absolute:True in MOVIE.symbol_addrs.txt) */
+printf = 0x80154AEC;
+ResetCallback = 0x8015EDEC;
+DMACallback = 0x8015EE4C;

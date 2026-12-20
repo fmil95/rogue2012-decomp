@@ -1,0 +1,2 @@
+/* main-executable C library stubs that GREEK.BIN calls by name (BIOS A0 table entries) */
+rand = 0x80154ACC;

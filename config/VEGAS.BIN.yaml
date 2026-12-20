@@ -1,0 +1,54 @@
+name: VEGAS.BIN overlay
+sha1: 9851ad853e8d86c4b8110cd4afc274a36cfb19a6
+options:
+  basename: VEGAS
+  target_path: disk/us/VEGAS.BIN
+  elf_path: build/VEGAS.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/vegas
+  src_path: src/vegas
+  build_path: build
+
+  ld_script_path: linker/VEGAS.ld
+  ld_dependencies: False
+
+  find_file_boundaries: False
+  gp_value: 0x801C3240
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  # sections follow each other without padding
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+
+  symbol_addrs_path:
+    - config/VEGAS.symbol_addrs.txt
+  reloc_addrs_path:
+    - config/VEGAS.reloc_addrs.txt
+
+  undefined_funcs_auto_path: config/VEGAS.undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/VEGAS.undefined_syms_auto.txt
+
+  subalign: 2
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  include_asm_macro_style: maspsx_hack
+segments:
+  - name: vegas
+    type: code
+    start: 0x0
+    vram: 0x801F5410
+    subsegments:
+      - [0x0, rodata, vegas_rodata]   # overlay id word, then .rodata
+      - [0x30, c, vegas]
+      - [0x3D28, data, vegas_data]
+  - [0x4808]

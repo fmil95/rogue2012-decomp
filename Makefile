@@ -6,17 +6,27 @@
 BUILD   := build
 PY      := .venv/bin/python
 CROSS   := mipsel-linux-gnu-
-TARGETS := SLUS_006.43 MOVIE.BIN
+# Every config/<file>.yaml is a target, built and compared with disk/us/<file>:
+# SLUS_006.43 and the <NAME>.BIN overlays.
+TARGETS := $(sort $(patsubst config/%.yaml,%,$(wildcard config/*.yaml)))
 
 # per-target: splat name (asm/<name>, src/<name>), linker script, elf, undefined symbol files
 SLUS_006.43_NAME := main
 SLUS_006.43_LD   := linker/SLUS_006.43.ld
 SLUS_006.43_ELF  := $(BUILD)/SLUS_006.43.elf
 SLUS_006.43_CFG  := SLUS_006.43
-MOVIE.BIN_NAME   := movie
-MOVIE.BIN_LD     := linker/MOVIE.ld
-MOVIE.BIN_ELF    := $(BUILD)/MOVIE.elf
-MOVIE.BIN_CFG    := MOVIE
+# an overlay NAME.BIN uses asm/name, src/name, linker/NAME.ld, build/NAME.elf, config/NAME.*
+lower = $(shell echo '$(1)' | tr 'A-Z' 'a-z')
+define OVERLAY_VARS
+$(1)_CFG  := $(1:.BIN=)
+$(1)_NAME := $(call lower,$(1:.BIN=))
+$(1)_LD   := linker/$(1:.BIN=).ld
+$(1)_ELF  := $(BUILD)/$(1:.BIN=).elf
+endef
+$(foreach t,$(filter %.BIN,$(TARGETS)),$(eval $(call OVERLAY_VARS,$(t))))
+# SOCAL.BIN is 0x4DE6 bytes: its .data ends on a halfword, and splat only emits whole words,
+# so the last 2 (zero) bytes are added back here (--pad-to counts from load offset 0)
+SOCAL.BIN_OBJCOPY := --pad-to=0x4DE6
 
 # PsyQ SDK: not distributed, provide it yourself (see README.md)
 PSYQ         ?= include/psyq
@@ -25,14 +35,21 @@ PSYQ_CC1_MD5 := $(shell cut -d' ' -f1 tools/psyq_cc1psx.md5)
 ASPSX_VER    := 2.67
 GVAL         := 0
 CFLAGS       := -O2
+# The level overlays (src/<overlay>/*.cpp) were built with the PsyQ 4.4 C++ front end
+# (gcc 2.8.1, SN32 BUILD 4.0.0010) and -fvolatile; the PsyQ 4.1 SDK above has an older one
+PSYQ44         ?= include/psyq44
+PSYQ_CC1PL     := $(PSYQ44)/bin/cc1plpsx.exe
+PSYQ_CC1PL_MD5 := $(shell cut -d' ' -f1 tools/psyq44_cc1plpsx.md5)
+CXXFLAGS       := -O2 -fvolatile
 
 export PYTHON := $(abspath $(PY))
 
-C_FILES := $(shell find src -name '*.c')
-S_FILES := $(shell find asm -name '*.s' -not -path '*/nonmatchings/*' -not -path '*/data/*')
-O_FILES := $(C_FILES:%.c=$(BUILD)/%.o) $(S_FILES:%.s=$(BUILD)/%.o)
+C_FILES   := $(shell find src -name '*.c')
+CPP_FILES := $(shell find src -name '*.cpp')
+S_FILES   := $(shell find asm -name '*.s' -not -path '*/nonmatchings/*')
+O_FILES   := $(C_FILES:%.c=$(BUILD)/%.o) $(CPP_FILES:%.cpp=$(BUILD)/%.o) $(S_FILES:%.s=$(BUILD)/%.o)
 
-.PHONY: all setup check-psyq check clean
+.PHONY: all setup check-psyq check-psyq44 check clean
 all: check
 
 setup:
@@ -40,10 +57,18 @@ setup:
 	  test -f disk/us/$$t || { echo "missing disk/us/$$t (see README.md)"; exit 1; }; \
 	  echo "splitting $$t"; $(PY) -m splat split config/$$t.yaml || exit 1; \
 	done
+	@# splat leaves out the undefined-symbol files when there is nothing in them; ld needs them
+	@for c in $(foreach t,$(TARGETS),$($(t)_CFG)); do \
+	  touch config/$$c.undefined_funcs_auto.txt config/$$c.undefined_syms_auto.txt; \
+	done
 
 check-psyq:
 	@test -f $(PSYQ_CC1) || { echo "PsyQ not found at '$(PSYQ)' (needs GNU/CC1PSX.EXE). See README.md."; exit 1; }
 	@test "$$(md5sum $(PSYQ_CC1) | cut -d' ' -f1)" = "$(PSYQ_CC1_MD5)" || { echo "$(PSYQ_CC1) is not the expected PsyQ version (md5 $(PSYQ_CC1_MD5)). See README.md."; exit 1; }
+
+check-psyq44:
+	@test -f $(PSYQ_CC1PL) || { echo "PsyQ 4.4 not found at '$(PSYQ44)' (needs bin/cc1plpsx.exe). See README.md."; exit 1; }
+	@test "$$(md5sum $(PSYQ_CC1PL) | cut -d' ' -f1)" = "$(PSYQ_CC1PL_MD5)" || { echo "$(PSYQ_CC1PL) is not the expected PsyQ 4.4 version (md5 $(PSYQ_CC1PL_MD5)). See README.md."; exit 1; }
 
 $(BUILD)/asm/%.o: asm/%.s
 	@mkdir -p $(dir $@)
@@ -53,12 +78,18 @@ $(BUILD)/src/%.o: src/%.c | check-psyq
 	@mkdir -p $(dir $@)
 	tools/cc.sh $< $@ $(PSYQ_CC1) $(ASPSX_VER) $(GVAL) -- $(CFLAGS)
 
+$(BUILD)/src/%.o: src/%.cpp | check-psyq44
+	@mkdir -p $(dir $@)
+	tools/cc.sh $< $@ $(PSYQ_CC1PL) $(ASPSX_VER) $(GVAL) -- $(CXXFLAGS)
+
 define LINK
-$($(1)_ELF): $(filter $(BUILD)/asm/$($(1)_NAME)/% $(BUILD)/src/$($(1)_NAME)/%,$(O_FILES)) $($(1)_LD)
+$($(1)_ELF): $(filter $(BUILD)/asm/$($(1)_NAME)/% $(BUILD)/src/$($(1)_NAME)/%,$(O_FILES)) $($(1)_LD) \
+  $(wildcard config/$($(1)_CFG).extern_syms.txt)
 	$(CROSS)ld -EL -nostdlib --no-check-sections -Map $$(@:.elf=.map) -T $($(1)_LD) \
-	  -T config/$($(1)_CFG).undefined_funcs_auto.txt -T config/$($(1)_CFG).undefined_syms_auto.txt -o $$@
+	  -T config/$($(1)_CFG).undefined_funcs_auto.txt -T config/$($(1)_CFG).undefined_syms_auto.txt \
+	  $(addprefix -T ,$(wildcard config/$($(1)_CFG).extern_syms.txt)) -o $$@
 $(BUILD)/$(1): $($(1)_ELF)
-	$(CROSS)objcopy -O binary $$< $$@
+	$(CROSS)objcopy -O binary $($(1)_OBJCOPY) $$< $$@
 endef
 $(foreach t,$(TARGETS),$(eval $(call LINK,$(t))))
 

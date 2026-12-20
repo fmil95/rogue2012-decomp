@@ -24,6 +24,11 @@ options:
   use_legacy_include_asm: False
 
   section_order: [".rodata", ".text", ".data", ".bss"]
+  # the overlay is laid out object by object (rodata, text, data of one .OBJ, then the next .OBJ):
+  # keep the subsegment order in the linker script and don't pad between sections
+  ld_legacy_generation: True
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
   # auto_link_sections: [".data", ".rodata", ".bss"]
 
   symbol_addrs_path:
@@ -42,12 +47,21 @@ options:
   data_string_guesser_level: 2
 
   include_asm_macro_style: maspsx_hack
+# MOVIE.BIN is entirely PsyQ libpress (an older build than the 4.0/4.1 SDK copies), linked
+# object by object: LIBPRESS.OBJ (C), VLC.OBJ (hand-written assembly) and TABLE.OBJ (VLC tables).
+# The load address comes from the main executable, whose calls to DecDCTReset/DecDCTin/
+# DecDCTout/DecDCToutCallback/DecDCTvlc land on these functions only with vram 0x800201D0.
+# Library code: keep it as asm, do not decompile it into src/movie.
 segments:
   - name: movie
     type: code
     start: 0x0
-    vram: 0x80020000
+    vram: 0x800201D0
     subsegments:
-      - [0x0, asm, movie_start]
-      - [0x11CF0]
+      - [0x0, rodata, libpress]   # LIBPRESS.OBJ .rdata
+      - [0xAC, asm, libpress]     # LIBPRESS.OBJ .text
+      - [0x80C, data, libpress]   # LIBPRESS.OBJ .data
+      - [0x958, asm, vlc]         # VLC.OBJ .text (starts with its size word, then DecDCTvlcSize)
+      - [0xCCC, data, vlc]        # VLC.OBJ .data (decoder state saved between DecDCTvlc calls)
+      - [0xCF0, data, table]      # TABLE.OBJ .data (DCL_DVLC, DCC_DVLC, CF_DVLC, CF2_DVLC)
   - [0x11CF0]

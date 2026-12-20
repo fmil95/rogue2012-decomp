@@ -1,0 +1,54 @@
+name: DC.BIN overlay
+sha1: 4d6377f15358754ee39856acd1895ff4aa8e445a
+options:
+  basename: DC
+  target_path: disk/us/DC.BIN
+  elf_path: build/DC.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/dc
+  src_path: src/dc
+  build_path: build
+
+  ld_script_path: linker/DC.ld
+  ld_dependencies: False
+
+  find_file_boundaries: False
+  gp_value: 0x801C3240
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  # sections follow each other without padding
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+
+  symbol_addrs_path:
+    - config/DC.symbol_addrs.txt
+  reloc_addrs_path:
+    - config/DC.reloc_addrs.txt
+
+  undefined_funcs_auto_path: config/DC.undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/DC.undefined_syms_auto.txt
+
+  subalign: 2
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  include_asm_macro_style: maspsx_hack
+segments:
+  - name: dc
+    type: code
+    start: 0x0
+    vram: 0x801F5410
+    subsegments:
+      - [0x0, rodata, dc_rodata]   # overlay id word, then .rodata
+      - [0x50, c, dc]
+      - [0x52A4, data, dc_data]
+  - [0x5DD8]

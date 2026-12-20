@@ -1,0 +1,54 @@
+name: SHELL.BIN overlay
+sha1: 9094125370d6324e23aa450873f3ed6c6112685d
+options:
+  basename: SHELL
+  target_path: disk/us/SHELL.BIN
+  elf_path: build/SHELL.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/shell
+  src_path: src/shell
+  build_path: build
+
+  ld_script_path: linker/SHELL.ld
+  ld_dependencies: False
+
+  find_file_boundaries: False
+  gp_value: 0x801C3240
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  # sections follow each other without padding
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+
+  symbol_addrs_path:
+    - config/SHELL.symbol_addrs.txt
+  reloc_addrs_path:
+    - config/SHELL.reloc_addrs.txt
+
+  undefined_funcs_auto_path: config/SHELL.undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/SHELL.undefined_syms_auto.txt
+
+  subalign: 2
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  include_asm_macro_style: maspsx_hack
+segments:
+  - name: shell
+    type: code
+    start: 0x0
+    vram: 0x801F5410
+    subsegments:
+      - [0x0, rodata, shell_rodata]   # overlay id word, then .rodata
+      - [0x5E8, c, shell]
+      - [0x3DF0, data, shell_data]
+  - [0x3F34]

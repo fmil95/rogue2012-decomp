@@ -1,0 +1,54 @@
+name: SANFRAN.BIN overlay
+sha1: c8bdb9e3d357ebd22bb4b3a09261e62d1a4ca745
+options:
+  basename: SANFRAN
+  target_path: disk/us/SANFRAN.BIN
+  elf_path: build/SANFRAN.elf
+  base_path: ..
+  platform: psx
+  compiler: PSYQ
+
+  asm_path: asm/sanfran
+  src_path: src/sanfran
+  build_path: build
+
+  ld_script_path: linker/SANFRAN.ld
+  ld_dependencies: False
+
+  find_file_boundaries: False
+  gp_value: 0x801C3240
+
+  o_as_suffix: True
+  use_legacy_include_asm: False
+
+  section_order: [".rodata", ".text", ".data", ".bss"]
+  # sections follow each other without padding
+  ld_align_section_vram_end: False
+  ld_align_segment_vram_end: False
+
+  symbol_addrs_path:
+    - config/SANFRAN.symbol_addrs.txt
+  reloc_addrs_path:
+    - config/SANFRAN.reloc_addrs.txt
+
+  undefined_funcs_auto_path: config/SANFRAN.undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/SANFRAN.undefined_syms_auto.txt
+
+  subalign: 2
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+
+  include_asm_macro_style: maspsx_hack
+segments:
+  - name: sanfran
+    type: code
+    start: 0x0
+    vram: 0x801F5410
+    subsegments:
+      - [0x0, rodata, sanfran_rodata]   # overlay id word, then .rodata
+      - [0x1C, c, sanfran]
+      - [0x196C, data, sanfran_data]
+  - [0x2648]
