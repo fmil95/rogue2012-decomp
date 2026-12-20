@@ -108,7 +108,7 @@ void func_801F5550(Ghost *g) {
                 } else {
                     pl->score += 500;
                 }
-                func_801544FC(D_801C34EC->unk496C, &car->pos, pl->unk1E4);
+                func_801544FC(D_801C34EC->unk496C, &car->pos, &pl->unk1E4);
             }
         }
     }
@@ -213,7 +213,7 @@ void func_801F5A58(Ghost *g) {
             } else {
                 pl->score += 500;
             }
-            func_801544FC(D_801C34EC->unk496C, &g->car->pos, pl->unk1E4);
+            func_801544FC(D_801C34EC->unk496C, &g->car->pos, &pl->unk1E4);
         }
     }
 }

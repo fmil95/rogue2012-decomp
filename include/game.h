@@ -34,7 +34,8 @@ typedef struct Obj {
         } f;
     } hdr;
     u8 state;
-    u8 pad5[0x14 - 0x5];
+    u8 pad5[0x10 - 0x5];
+    struct Obj *unk10;
     struct Obj *unk14;
 } Obj;
 
@@ -59,10 +60,27 @@ typedef struct Car {
 } Car;
 
 typedef struct Player {
-    u8 pad0[0x1E4];
-    u8 unk1E4[0x7B8 - 0x1E4];
+    u8 pad0[0x8C];
+    u8 unk8C;
+    u8 pad8D[0xE0 - 0x8D];
+    s32 unkE0;
+    u8 padE4[0xF4 - 0xE4];
+    s32 unkF4;
+    u8 padF8[0x1E4 - 0xF8];
+    Vec3 unk1E4; /* position */
+    u8 pad1F0[0x1F8 - 0x1F0];
+    s32 unk1F8;
+    u8 pad1FC[0x208 - 0x1FC];
+    Vec3 unk208;
+    Vec3 unk214;
+    Vec3 unk220;
+    u8 pad22C[0x738 - 0x22C];
+    Car *unk738;
+    u8 pad73C[0x7B8 - 0x73C];
     s32 unk7B8;
-    u8 pad7BC[0x7D0 - 0x7BC];
+    u8 pad7BC[0x7C4 - 0x7BC];
+    s32 unk7C4;
+    u8 pad7C8[0x7D0 - 0x7C8];
     s32 unk7D0;
     u8 pad7D4[0x7DC - 0x7D4];
     s32 score;
@@ -93,9 +111,11 @@ typedef struct Focus {
     u8 pad0[0xC];
     Vec3 *pos;
     struct FocusTarget *unk10;
-    u8 pad14[0x18 - 0x14];
+    s32 unk14;
     s32 unk18;
-    u8 pad1C[0x24 - 0x1C];
+    u8 pad1C[0x22 - 0x1C];
+    u8 unk22;
+    u8 pad23;
     s32 unk24[8];
 } Focus;
 
@@ -106,14 +126,19 @@ typedef struct Game {
     Light lights[0x12F];
     u8 pad3C2C[0x3C44 - 0x3C2C];
     u8 unk3C44[0x496C - 0x3C44];
-    u8 unk496C[0xB744 - 0x496C];
+    u8 unk496C[0x6220 - 0x496C];
+    u8 unk6220[0xB744 - 0x6220];
     Focus focus;
-    Player players[12];
-    u8 pad12028[0x1240C - 0x12028];
+    Player players[11];
+    u8 pad11770[0x11D24 - 0x11770];
+    Car *unk11D24;
+    u8 pad11D28[0x1240C - 0x11D28];
     Car *unk1240C[12];
     u8 pad1243C[0x12688 - 0x1243C];
     s32 unk12688;
-    u8 pad1268C[0x12728 - 0x1268C];
+    u8 pad1268C[0x1270C - 0x1268C];
+    s32 unk1270C;
+    u8 pad12710[0x12728 - 0x12710];
     s32 unk12728; /* cars in unk1240C */
     u8 pad1272C[0x12754 - 0x1272C];
     s32 unk12754;
@@ -132,6 +157,7 @@ typedef struct SoundReq {
     s32 idx;
     s32 unk10;
     s32 unk14;
+    s32 unk18;
 } SoundReq;
 
 /* positional sound emitter */

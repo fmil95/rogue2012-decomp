@@ -247,7 +247,7 @@ void func_801F58D0(Ride *r) {
                         } else {
                             pl->score += 500;
                         }
-                        func_801544FC(D_801C34EC->unk496C, &r->car->pos, pl->unk1E4);
+                        func_801544FC(D_801C34EC->unk496C, &r->car->pos, &pl->unk1E4);
                     }
                 }
                 }
@@ -411,7 +411,7 @@ void func_801F5DE8(Gate *g) {
                     } else {
                         pl->score += 500;
                     }
-                    func_801544FC(D_801C34EC->unk496C, &g->pos, pl->unk1E4);
+                    func_801544FC(D_801C34EC->unk496C, &g->pos, &pl->unk1E4);
                 }
             }
         }
@@ -581,7 +581,7 @@ void func_801F66F4(Racer *rc) {
                         } else {
                             pl->score += 500;
                         }
-                        func_801544FC(D_801C34EC->unk496C, &rc->car->pos, pl->unk1E4);
+                        func_801544FC(D_801C34EC->unk496C, &rc->car->pos, &pl->unk1E4);
                     }
                 }
             }

@@ -166,7 +166,7 @@ void func_801F57C8(s32 arg0, Obj *obj) {
                     player->score += pts = bonus[OBJ_TYPE(obj) - 0x2A9];
                     D_801F5BB8[pl] += pts;
                     if (pts > 0) {
-                        func_801544FC(game->unk496C, focus->pos, actor->unk1E4);
+                        func_801544FC(game->unk496C, focus->pos, &actor->unk1E4);
                         D_801F5BFC = pts;
                     }
                 }

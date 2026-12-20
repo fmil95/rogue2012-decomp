@@ -212,7 +212,7 @@ void func_801F55B8(Hoist *h, s32 arg1, s32 dmg) {
                         } else {
                             pl->score += 500;
                         }
-                        func_801544FC(D_801C34EC->unk496C, &h->pos, pl->unk1E4);
+                        func_801544FC(D_801C34EC->unk496C, &h->pos, &pl->unk1E4);
                     }
                 }
             }
@@ -528,7 +528,7 @@ void func_801F65C0(Blast *b, s32 arg1, s32 dmg) {
                         } else {
                             pl->score += 500;
                         }
-                        func_801544FC(D_801C34EC->unk496C, &b->car->pos, pl->unk1E4);
+                        func_801544FC(D_801C34EC->unk496C, &b->car->pos, &pl->unk1E4);
                     }
                 }
             }
