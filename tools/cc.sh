@@ -14,5 +14,8 @@ mipsel-linux-gnu-cpp -Iinclude -undef -Wall -Wno-endif-labels "${lang[@]}" -fno-
     -D_PSYQ -D__EXTENSIONS__ -D_MIPSEL -D_LANGUAGE_C -DLANGUAGE_C -DINCLUDE_ASM_USE_MACRO_INC=1 \
     -MMD -MF "$out.d" -MT "$out" "$in" > "$tmp/in.i"
 WINEDEBUG=-all wine "$cc1" -quiet -mcpu=3000 -mgas -msoft-float -fgnu-linker -G"$g" "$@" "$tmp/in.i" -o "$tmp/out.s"
+# gcc puts jump tables under `.align 3`, but ASPSX left them word aligned (8 of the
+# overlays' 11 jump tables sit at 4 mod 8), so cap the alignment at a word
+sed -i 's/^\t\.align\t3\r\?$/\t.align\t2/' "$tmp/out.s"
 "$python" "$here/maspsx/maspsx.py" --aspsx-version="$aspsx" --expand-div --use-comm-section -G"$g" < "$tmp/out.s" \
   | mipsel-linux-gnu-as -EL -Iinclude -march=r3000 -mtune=r3000 -no-pad-sections -G0 -o "$out"

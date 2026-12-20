@@ -121,6 +121,16 @@ typedef struct Focus {
     s32 unk24[8];
 } Focus;
 
+/* 0x11C-byte entries in Game at 0x1136C (AIRPORT plane lanes) */
+typedef struct Lane {
+    u8 pad0[6];
+    u8 unk6;
+    u8 pad7[0xA - 0x7];
+    u8 unkA;
+    u8 unkB;
+    u8 padC[0x11C - 0xC];
+} Lane;
+
 typedef struct Game {
     u8 pad0[0x7D8];
     s32 unk7D8; /* game type */
@@ -131,8 +141,10 @@ typedef struct Game {
     u8 unk496C[0x6220 - 0x496C];
     u8 unk6220[0xB744 - 0x6220];
     Focus focus;
-    Player players[11];
-    u8 pad11770[0x11D24 - 0x11770];
+    Player players[10];
+    u8 pad10EB8[0x1136C - 0x10EB8];
+    Lane lanes[4]; /* AIRPORT: plane lanes (unkA, unkB busy; unk6 open) */
+    u8 pad117DC[0x11D24 - 0x117DC];
     Car *unk11D24;
     u8 pad11D28[0x1240C - 0x11D28];
     Car *unk1240C[12];
