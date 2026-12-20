@@ -57,6 +57,8 @@ typedef struct Car {
     MATRIX mat;
     s32 unk48;
     SVECTOR unk4C;
+    SVECTOR unk54;
+    SVECTOR unk5C;
 } Car;
 
 typedef struct Player {

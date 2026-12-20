@@ -38,6 +38,7 @@ file (splat subsegments `.rodata`/`cpp`/`.data`); calls to main-executable C lib
 | `SANFRAN.BIN` | 19/19 | |
 | `SHELL.BIN` | 0/19 built (18/19 matched in `src/shell/shell.cpp`) | all; the cpp is switched on once `func_801F5A0C` matches (shared rodata) |
 | `A51.BIN` | 27/28 | `func_801F82E4` (C draft under `NON_MATCHING`) |
+| `VEGAS.BIN` | 27/28 | `func_801F740C` (C draft under `NON_MATCHING`) |
 
 `MOVIE.BIN` holds no game code: it is entirely PsyQ **libpress** (`LIBPRESS.OBJ`: `DecDCTReset` ... `DecDCToutCallback`
 and their `MDEC_*` helpers; `VLC.OBJ`: `DecDCTvlcSize`, `DecDCTvlc`; `TABLE.OBJ`: the VLC tables), an older build than
