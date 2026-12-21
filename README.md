@@ -103,6 +103,9 @@ make           # build and compare every binary against disk/us (prints "<file>:
 
 Matching: replace an `INCLUDE_ASM` in `src/<main|shell|memc|a51|...>/*.c` with C (in `src/<overlay>/*.cpp` for the
 level overlays); `make` must keep printing `OK`.
+Each overlay `.cpp` includes its own header (`src/<overlay>/<overlay>.h`) holding the overlay's structs,
+prototypes and `extern` declarations; the `.cpp` keeps the global definitions (their order sets the `.data`/`.bss`
+layout), static inlines, macros and functions.
 Permuter: `tools/permuter_cc.sh` is the compile command (`compiler_type = "gcc"`); for a level-overlay function use
 `tools/permuter_cc.sh --cxx`, which compiles the permuter's plain-C `base.c` with the PsyQ 4.4 C++ front end
 (`-O2 -fvolatile`) inside `extern "C"`, so write `base.c` without the `extern "C"` wrapper of the `.cpp` file.
