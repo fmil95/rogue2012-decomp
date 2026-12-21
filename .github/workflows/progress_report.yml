@@ -1,0 +1,90 @@
+name: Publish Progress Report
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: progress-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+env:
+  SITE_URL: https://fmil95.github.io/rogue2012-decomp
+
+jobs:
+  update_progress:
+    name: Update Progress
+    if: github.repository == 'fmil95/rogue2012-decomp'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # Private image with the game's files and the PsyQ compiler (tools/build_image.sh)
+      - name: Get Game Files and SDK
+        env:
+          IMAGE: ghcr.io/fmil95/rogue2012-decomp:latest
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker create --name files "$IMAGE" none
+          mkdir -p disk include
+          docker cp files:/game disk/us
+          docker cp files:/psyq44 include/psyq44
+          docker rm files
+
+      - name: Build and Check Match
+        run: docker run --rm -v "$PWD:/repo" -w /repo ubuntu:24.04 tools/ci_build.sh
+
+      - name: Fetch Published Progress
+        run: |
+          python3 - <<'EOF'
+          import os, urllib.request
+          for name in ("progress.json", "history.json"):
+              try:
+                  urllib.request.urlretrieve(os.environ["SITE_URL"] + "/" + name, "published_" + name)
+                  print("fetched", name)
+              except Exception as e:
+                  print("could not fetch", name, "-", e)
+          EOF
+
+      - name: Write Job Summary
+        run: python3 tools/progress_site.py summary build/progress.json --base published_progress.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Progress Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: progress_report
+          path: build/progress.json
+
+      - name: Build Progress Site
+        if: github.ref == 'refs/heads/master'
+        run: python3 tools/progress_site.py site build/progress.json site --history published_history.json --commit "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
+
+      - name: Upload Progress Site
+        if: github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy_progress:
+    name: Deploy Progress Site
+    needs: update_progress
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
