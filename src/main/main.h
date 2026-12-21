@@ -4,10 +4,12 @@
 #include "game.h" /* types shared with the overlays: Car, Vec3, ... */
 #include <stdlib.h>
 #include <stdio.h>
+#include <libetc.h>
 #include <libgpu.h>
 #include <libgs.h>
 #include <libcd.h>
 #include <libpress.h>
+#include <kernel.h>
 #include <libapi.h>
 #include <libsnd.h>
 #include <libmcrd.h>
@@ -66,8 +68,10 @@ typedef struct Slot218 {
 typedef struct HdpPlane {
     s16 x, y, z, pad;
     s32 d;
-    u8 unkC, unkD;
+    u8 unkC, unkD; /* unkC: 2 for a sphere */
     u16 unkE;
+    s32 cx, cy, cz; /* 0x10 sphere: centre and squared radius */
+    s32 r2;
 } HdpPlane;
 
 /* one hit point's result (32 bytes) */
@@ -144,10 +148,19 @@ typedef struct CdPlayer {
 typedef struct U1122D0 {
     s32 unk0;
     s32 unk4;
-    u8 pad8[0x2D-8];
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    u8 pad14[0x24 - 0x14];
+    u8 unk24[7];
+    u8 pad2B;
+    u8 unk2C;
     u8 unk2D[9];
-    u8 pad36[0x4A-0x36];
+    u8 unk36[8];
+    u8 unk3E[8];
+    u8 pad46[0x4A - 0x46];
     u8 unk4A;
+    u8 unk4B;
 } U1122D0;
 
 /* one buffer of a double-buffered view */
@@ -158,9 +171,21 @@ typedef struct RenderFrame {
 } RenderFrame;
 
 typedef struct UnkB4 {
-    u8 pad0[0xAC];
+    Player *unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    u8 pad10[0x1C - 0x10];
+    s16 unk1C;
+    s16 unk1E;
+    s16 unk20;
+    u8 pad22[0xAC - 0x22];
     s16 unkAC;
-    u8 padAE[6];
+    u8 unkAE;
+    u8 unkAF;
+    u8 padB0[2];
+    u8 unkB2;
+    u8 unkB3;
 } UnkB4;
 
 typedef struct ViewMode {
@@ -229,7 +254,9 @@ typedef struct Unk5C {
 } Unk5C;
 
 typedef struct Unk3798 {
-    s32 unk0;
+    u8 pad0[2];
+    u8 unk2;
+    u8 pad3;
     u8 unk4;
 } Unk3798;
 
@@ -239,25 +266,11 @@ typedef struct FontSprite {
     u8 pad7[0x28 - 7];
 } FontSprite;
 
-typedef struct U58 {
-    u8 pad0[0x58];
-    s32 unk58;
-} U58;
-
-typedef struct UDEC {
-    u8 pad0[0xDEC];
-    s32 unkDEC;
-} UDEC;
-
-typedef struct U350 {
-    u8 pad0[0x350];
-    s32 unk350[4], unk360[4], unk370[4];
-} U350;
-
 typedef struct U428E4 {
     s32 unk0;
     u8 unk4;
     Vec3 pos;
+    s32 unk14;
 } U428E4;
 
 /* a point to test against the nested objects */
@@ -282,7 +295,8 @@ typedef struct HdpBands {
 
 /* one of the 5 light environments */
 typedef struct LightEnv {
-    u8 pad0[0x2C];
+    s32 unk0[3];
+    MATRIX color;      /* 0x0C a light per column */
     MATRIX light;      /* 0x2C a direction per row */
     s32 angles[3][3];  /* 0x4C elevation, 0, azimuth */
 } LightEnv;
@@ -304,6 +318,441 @@ typedef struct SpriteRect {
 } SpriteRect;
 
 typedef void (*HdpKindFn)(void);
+
+typedef struct U74 {
+    s32 unk0;
+    s32 unk4;
+    u8 pad8[0x74 - 0x8];
+    s32 unk74;
+    s32 unk78;
+    s32 unk7C;
+} U74;
+
+typedef struct U6C {
+    u8 pad0[0x24];
+    s32 unk24;
+    s32 unk28;
+    s32 unk2C;
+    u8 pad30[0x38 - 0x30];
+    s32 unk38;
+    u8 pad3C[0x40 - 0x3C];
+    s32 unk40;
+    u8 pad44[0x50 - 0x44];
+    s32 unk50;
+    u8 pad54[0x6C - 0x54];
+    u8 unk6C;
+} U6C;
+
+typedef struct U33 {
+    u8 pad0[4];
+    s32 unk4;
+    u8 pad8[0x33 - 0x8];
+    u8 unk33;
+} U33;
+
+/* 88-byte records at D_801C7580 */
+typedef struct Rec58 {
+    u8 pad0[0x24 - 0x0];
+    u16 unk24;
+    u8 pad26[0x4E - 0x26];
+    u8 unk4E;
+    u8 pad4F[0x55 - 0x4F];
+    u8 unk55;
+    u8 pad56[0x58 - 0x56];
+} Rec58;
+
+typedef struct Rec14 {
+    s32 unk0[5];
+} Rec14;
+
+typedef struct U18 {
+    s32 unk0;
+    u8 pad4[0x10 - 0x4];
+    s32 unk10;
+    s32 unk14;
+    s16 unk18;
+} U18;
+
+typedef struct UCar8 {
+    u8 pad0[8];
+    Obj *unk8;
+} UCar8;
+
+typedef struct U1460 {
+    u8 pad0[0x1460];
+    u8 unk1460[2];
+} U1460;
+
+typedef struct U5E {
+    u8 pad0[0x18];
+    s32 unk18;
+    u8 pad1C[0x2C - 0x1C];
+    s32 unk2C;
+    u8 pad30[0x5E - 0x30];
+    u8 unk5E;
+} U5E;
+
+typedef struct FontState {
+    u8 pad0[2];
+    u8 unk2;
+    u8 pad3[0x28 - 0x3];
+} FontState;
+
+/* an animation being played */
+typedef struct AnimPlayer {
+    Anim *anim;       /* 0x00 */
+    u8 pad4[0x1EC - 0x4];
+    s32 unk1EC;
+    s32 unk1F0;
+    s32 time;         /* 0x1F4 frame << 3 */
+    s32 unk1F8;
+    s32 unk1FC;
+    u8 pad200[0x20C - 0x200];
+    s32 unk20C;       /* the previous unk1F0 */
+} AnimPlayer;
+
+typedef struct Rec198 {
+    u8 pad0[0x100];
+    s32 unk100;
+    u8 pad104[0x198 - 0x104];
+} Rec198;
+
+typedef struct U3EE {
+    u8 pad0[0x98];
+    Rec198 unk98[2];
+    u8 pad3C8[4];
+    s32 unk3CC;
+    u8 pad3D0[0x3EC - 0x3D0];
+    u8 unk3EC[2];
+    u8 unk3EE[2];
+} U3EE;
+
+typedef struct U20 {
+    u8 pad0[0x20];
+    s32 unk20;
+} U20;
+
+typedef struct U2 {
+    u8 pad0[2];
+    u8 unk2;
+    u8 pad3;
+    u8 unk4;
+} U2;
+
+/* a stretch of a path: position and size */
+typedef struct PathNode {
+    s32 x, y, z;
+    s32 w, h;
+    u8 pad14[0x4C - 0x14];
+    s16 unk4C;
+} PathNode;
+
+typedef struct Rec4 {
+    u8 pad0[2];
+    u8 unk2;
+    u8 pad3;
+} Rec4;
+
+typedef struct U78 {
+    u8 pad0[4];
+    Rec4 *unk4;
+    u8 pad8[0x78 - 0x8];
+    s32 unk78;
+} U78;
+
+typedef struct Rec20 {
+    u8 pad0[0x1C];
+    u8 unk1C;
+    u8 pad1D[3];
+} Rec20;
+
+typedef struct Rec84 {
+    u8 pad0[0x14];
+    s16 unk14[27];
+    s16 unk4A;
+    s16 unk4C;
+    s8 unk4E[27];
+    u8 pad69[0x84 - 0x69];
+} Rec84;
+
+typedef struct U24 {
+    u8 pad0[0x24];
+    s32 unk24;
+} U24;
+
+typedef struct U309 {
+    u8 pad0[0x38];
+    U24 *unk38;
+    u8 pad3C[0x2AC - 0x3C];
+    s32 unk2AC;
+    s32 unk2B0;
+    s32 unk2B4;
+    s32 unk2B8;
+    u8 pad2BC[0x2E6 - 0x2BC];
+    s16 unk2E6;
+    u8 pad2E8[0x309 - 0x2E8];
+    u8 unk309;
+} U309;
+
+typedef struct Rec110 {
+    u8 pad0[0xF8];
+    s16 unkF8;
+    s16 unkFA;
+    s16 unkFC;
+    s16 unkFE;
+    u8 pad100[3];
+    u8 unk103;
+    u8 pad104[0x110 - 0x104];
+} Rec110;
+
+typedef struct IdPair {
+    u16 id;
+    u16 sub;
+} IdPair;
+
+typedef struct Rec12 {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} Rec12;
+
+/* a primitive of a sprite: length in words in the upper half of its second byte */
+typedef struct SpritePrim {
+    u8 pad0;
+    u8 len;
+    u8 pad2[0xE - 0x2];
+    u16 unkE;
+    u8 pad10[2];
+    u16 unk12;
+} SpritePrim;
+
+typedef struct Marker {
+    s32 unk0;
+    Vec3 pos;
+    u8 unk10;
+    u8 pad11[5];
+    s16 unk16;
+    s32 unk18;
+} Marker;
+
+typedef struct U7D0 {
+    s32 *unk0[250];
+    s32 unk3E8[250];
+    s32 unk7D0;
+} U7D0;
+
+typedef struct Window8 {
+    s16 x, y, w, h;
+    u8 unk8;
+} Window8;
+
+typedef struct Rec28 {
+    s32 unk0;
+    u8 pad4[0x24 - 0x4];
+    s32 unk24;
+} Rec28;
+
+/* raw data of a controller port */
+typedef union PadRec {
+    s32 w[9];
+    u8 b[36];
+} PadRec;
+
+typedef struct U46 {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    u8 padC[0x14 - 0xC];
+    s32 unk14;
+    s32 unk18;
+    u8 pad1C[0x46 - 0x1C];
+    u8 unk46;
+    u8 pad47[0x49 - 0x47];
+    u8 unk49;
+    u8 pad4A[0x5D - 0x4A];
+    u8 unk5D[6];
+    u8 pad63[0xE3 - 0x63];
+    u8 unkE3;
+    u8 unkE4;
+    u8 padE5[0xE6 - 0xE5];
+    s16 unkE6;
+    u8 padE8;
+    u8 unkE9;
+    u8 unkEA;
+} U46;
+
+typedef struct Rec18 {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s16 unk10;
+    u8 pad12[0x14 - 0x12];
+    s32 unk14;
+} Rec18;
+
+typedef struct Rec8 {
+    s16 unk0, unk2, unk4, unk6;
+} Rec8;
+
+typedef struct VoiceSet {
+    u8 pad0[8];
+    s32 unk8[24];
+} VoiceSet;
+
+typedef struct CdVEntry {
+    s16 delta;
+    s16 index;
+    void (*fn)(void *p, s32 a, s32 b, s32 c);
+} CdVEntry;
+
+typedef struct UDEC {
+    u8 pad0[0x34 - 0x0];
+    Vec3 *unk34;
+    u8 pad38[0x44 - 0x38];
+    GamePath *unk44;
+    u8 pad48[0x58 - 0x48];
+    s32 unk58;
+    u8 pad5C[0x1E4 - 0x5C];
+    Vec3 unk1E4;
+    u8 pad1F0[0x822 - 0x1F0];
+    u8 unk822;
+    u8 unk823;
+    u8 unk824[5];
+    u8 pad829[0x89C - 0x829];
+    s32 unk89C;
+    u8 pad8A0[0x8C4 - 0x8A0];
+    s32 unk8C4;
+    u8 pad8C8[0x8CC - 0x8C8];
+    s32 unk8CC;
+    u8 pad8D0[0x8EC - 0x8D0];
+    s32 unk8EC;
+    u8 pad8F0[0x924 - 0x8F0];
+    s32 unk924;
+    u8 pad928[0x934 - 0x928];
+    u8 unk934;
+    u8 pad935[0x941 - 0x935];
+    u8 unk941;
+    u8 pad942[0xDEC - 0x942];
+    s32 unkDEC;
+} UDEC;
+
+typedef struct U47C {
+    Rec18 unk0[24];
+    Rec8 unk240[(0x370 - 0x240) / 8];
+    s32 unk370[24];
+    s32 unk3D0;
+    u8 pad3D4[0x3DC - 0x3D4];
+    s32 unk3DC[40];
+    s32 unk47C;
+} U47C;
+
+typedef struct U17DC {
+    u8 pad0[0x1064];
+    Car *unk1064;
+    u8 pad1068[0x1478 - 0x1068];
+    struct {
+        u8 unk0;
+        u8 pad1[0xF];
+    } unk1478[30];
+    s32 unk1658[28][2];
+    s32 unk1738;
+    u8 pad173C[0x1760 - 0x173C];
+    u8 unk1760;
+    s32 unk1764;
+    Car *unk1768;
+    u8 unk176C;
+    Rec12 unk1770[4];
+    Car *unk17A0[4];
+    u8 pad17B0[0x17B8 - 0x17B0];
+    Car *unk17B8[8];
+    u8 pad17D8[0x17DA - 0x17D8];
+    u8 unk17DA[2];
+    u8 unk17DC[2];
+    u8 pad17DE[0x17E8 - 0x17DE];
+    Car *unk17E8[5];
+    u8 unk17FC[2];
+    u8 pad17FE[0x1820 - 0x17FE];
+    Car *unk1820[4][2];
+    s16 unk1840[2];
+    u8 pad1844[0x1854 - 0x1844];
+    Car *unk1854[6];
+    s16 unk186C[6];
+    u8 pad1878[0x1884 - 0x1878];
+    Car *unk1884[6];
+    s16 unk189C[6];
+} U17DC;
+
+typedef struct U4C {
+    u8 pad0[8];
+    s32 unk8;
+    u8 padC[0x34 - 0xC];
+    s16 unk34;
+    s16 unk36;
+    s16 unk38;
+    s16 unk3A;
+    s16 unk3C;
+    u8 pad3E[0x4C - 0x3E];
+    u8 unk4C;
+} U4C;
+
+typedef struct UPl18 {
+    Player *player;
+    u8 pad4[0x18 - 0x4];
+    s32 unk18;
+} UPl18;
+
+typedef struct U25C {
+    u8 pad0[0x254];
+    s32 unk254;
+    s32 unk258;
+    s32 unk25C;
+    s32 unk260;
+} U25C;
+
+/* a plane: normal and distance */
+typedef struct Plane20 {
+    u8 pad0[8];
+    Vec3 n;
+    s32 d;
+    u8 pad18[8];
+} Plane20;
+
+typedef struct LinkWord {
+    u32 unk0 : 8;
+    u32 unk1 : 8;
+    u32 unk2 : 8;
+    u32 unk3 : 8;
+} LinkWord;
+
+typedef struct U14 {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+} U14;
+
+typedef struct U12 {
+    SVECTOR unk0;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    u8 unkE;
+    u8 unkF;
+    u8 unk10;
+    u8 unk11;
+} U12;
+
+typedef struct ObjRec18 {
+    u8 pad0[8];
+    Obj *obj;
+    u8 padC[0x18 - 0xC];
+} ObjRec18;
+
+typedef struct Rec32 {
+    u8 pad0[0x20];
+} Rec32;
 
 /* ==== end of types ==== */
 
@@ -363,7 +812,7 @@ void mathMulTransVecShort(MATRIX *m, SVECTOR *in, VECTOR *out);
 void func_801652F4(void);
 void func_800EFA28(void);
 s32 fileioOpenFile(char *name, s32 *size);
-void func_80166E54(void);
+s32 func_80166E54(void);
 void func_801723EC(void); /* libsnd SsUtReverbOff (one of two copies) */
 
 /* ---- timers ---- */
@@ -380,6 +829,12 @@ extern u8 D_801B2F1C[]; /* session settings */
 s32 func_801F5794(void *settings); /* in the loaded overlay (MEMC.BIN has a function there) */
 
 /* ---- game_mode.c ---- */
+extern s32 D_801CC590[18][2];
+extern char D_801B2E1C[], D_801C3394[], D_801C339C[], D_801C33A4[];
+extern s32 D_80184D7C[];
+extern s32 D_801ACE1C[];
+extern Rec14 D_801B2EF4[];
+extern s32 D_801CC620[][2];
 void func_80132060(void);
 void rtClearScheduledEvents(void);
 void renderSelectFrame(s32 second);
@@ -393,22 +848,66 @@ void func_8016D08C(void);
 void func_8017942C(void);
 void func_8016BE08(s32);
 void func_80133658(void);
-void func_801338D4(s32, s32);
+void func_801338D4(s32 right, s32 unused);
 void screenLostALife(void);
 s32 rtUpdateScheduledEvents(void);
 
 /* ---- game_c.c ---- */
+extern u16 D_801B3A44[][2];
+void func_80140444(UnkB4 *p);
+void func_8014002C(UnkB4 *p);
+void func_80144EC0(Player *p);
+void func_800FE458(Player *p, s32 on);
+u8 func_80124A30(Game *g, s32 id, s32 *out);
+extern ObjRec18 D_8018462C[];
+s32 func_8013A06C(void);
+extern s32 D_801B432C[15];
+extern s32 D_801B4364[15];
+extern Rec28 D_801E3F78[16];
+extern char D_801CBA80[], D_801CBAF0[], D_801C3360[], D_801C3368[];
+void func_80144150(Player *p);
+void func_8014EAA8(U17DC *p, s32 v);
+void func_8017DB4C(void);
+s32 func_8016BDA8(s32 i);
+extern u8 D_801B3966;
+extern s32 D_801B48D0[];
 void func_8013B6AC(void);
 s32 func_8013B6D4(void);
-s32 func_801426A0(U350 *p);
-s32 func_801426D0(U350 *p);
-s32 func_80142700(U350 *p);
+s32 func_801426A0(Camera *p);
+s32 func_801426D0(Camera *p);
+s32 func_80142700(Camera *p);
 void func_801428E4(U428E4 *p, Vec3 *v);
 extern UnkB4 D_801B454C[5];
 s32 func_801F57BC(void *settings, s32);
-s32 func_8013B690(U350 *);
+s32 func_8013B690(Camera *);
 
 /* ---- engine_a.c ---- */
+extern s32 D_801C38BC[2], D_801C38C4[2], D_801C38CC[2];
+extern HdpKindFn D_801C2438[];
+extern Vec3 D_801F3748;
+s32 func_801718D8(void *p, s16 v);
+void func_80171658(U47C *p);
+void func_801685F8(s32 v);
+extern PadRec D_801BC218[2];
+extern HdpKindFn D_801F3108[16];
+extern U47C *D_801C34E8;
+void func_8016FDC4(void *p, Vec3 *v);
+s32 func_8016FEA4(Vec3 *a, Vec3 *b);
+void func_801718EC(U47C *p, s16 i);
+void func_8017240C(void);
+s32 func_80177D5C(s32 list, s32 a, s32 *b);
+extern s32 D_801BC170[];
+extern FontState D_801BC180[];
+extern u8 D_801BC204[];
+extern u8 D_801C38B4[];
+extern s32 D_801F3298[];
+extern u8 D_801F3338[2][0xF0];
+extern void (*D_801EC9CC)(void);
+extern s32 (*D_801EC9E4)(U46 *p);
+extern u32 D_801BC2B8[], D_801BF968[];
+void func_8016C7A4(void);
+s32 func_8016CBA8(U46 *p);
+void func_80167434(s32 font, u8 c);
 s32 grutilsParse2DSprite(SpriteSource *source, SpriteRect *rec, s32 requested);
 void clutAnimInit(void);
 void clutAnimStartSweep(s32 id, s32 sub, s32 rate);
@@ -465,8 +964,8 @@ extern Cs D_801ECD60[128];
 void csReset(Car *cs);
 extern char D_800F50A0[], D_800F50D4[], D_800F5370[];
 extern Anim *D_801F35B8[100];
-extern s32 D_801F3208[9][9];
-extern s32 D_801F2E40[4];
+extern s32 D_801F3208[4][9];
+extern u8 *D_801F2E40[4];
 extern HdpKindFn D_801F3188[16];
 extern GsIMAGE D_801CC6F0;
 extern FontSprite D_801BC188[];
@@ -490,6 +989,7 @@ void lightSetEnvDirection(s32 env, s32 l, s16 az, s16 el);
 s32 grutilsParseSpriteRects(SpriteSource *source, SpriteRect *rec, s32 requested);
 
 /* ---- view.c ---- */
+extern s32 D_801C3910[2];
 void func_8017935C(Vec3 *pos, s32 i);
 void func_801794E4(Vec3 *pos, s32 i);
 void viewSetBgColor(s32 r, s32 g, s32 b);
@@ -507,6 +1007,7 @@ void viewLoadMode(s32 mode);
 void viewCreate(ViewEnv *env, s32 mode, s32 i);
 
 /* ---- cd_audio.c ---- */
+extern CdlLOC D_801C3714;
 void cdAudioReadyCallback(u8 intr, u8 *result);
 void func_8017D234(void);
 void func_8017D4BC(void);
@@ -517,7 +1018,45 @@ s32 func_8017CD30(s32 mode, u_char *result);
 void cdAudioVSyncPoll(void);
 
 /* ---- game_a.c ---- */
-void func_800F7E84(U58 *p);
+extern Obj *D_801C3D08[][2];
+extern s32 D_801C3F98[][2];
+extern U14 D_801C3FA8;
+extern U12 D_80180D1C;
+extern Rec32 D_80180D30[];
+extern Rec12 D_801823F0[], D_80182AF8[];
+extern s32 D_801C3788, D_801C378C;
+extern u8 D_8018456C[][18];
+void func_801339B8(s32 a, s32 b, s32 c);
+void func_801072E0(Player *p, void *b);
+void func_801057B8(Player *p, void *b);
+void func_80103CE4(Player *p, void *b);
+s32 func_80133040(void);
+void func_80125518(SVECTOR *v, s16 x, s16 y, s16 z);
+void func_8011A430(Rec32 *r, void *a, void *b, s16 c, u16 d, s32 e);
+void func_8016B574(Rec12 *p, s32 i, s32 *head);
+void func_8016B504(Rec12 *p, s32 i, s32 *head);
+void func_8012EEA0(Player *p);
+void func_80121E70(Game *g, Player *p, s32 v);
+s32 func_800FF2B0(GamePath *path, Vec3 *pos, s32 i);
+void func_8014936C(Player *p);
+void func_80140BBC(Camera *cam, GamePath *path);
+void func_8012BD20(Weapons *w, s32 i, s32 n);
+u32 func_80178A70(void);
+extern Rec110 D_801C7030[5];
+extern IdPair D_801833E0[];
+extern Rec12 D_801834D8[];
+extern U2 *D_801C3918[][2];
+s32 func_800FF594(GamePath *path, Vec3 *pos);
+void func_801122A0(U1122D0 *p);
+void func_80112308(U1122D0 *p);
+void func_80112338(U1122D0 *p);
+void func_80125050(Vec3 *from, Vec3 *to, Vec3 *out);
+void func_801253C8(Vec3 *dst, Vec3 *src);
+void func_801254DC(Vec3 *v, s32 x, s32 y, s32 z);
+void func_80129AAC(Marker *m);
+extern Rec58 D_801C7580[];
+s32 func_800FED80(void *p, s32 v);
+void func_800F7E84(UDEC *p);
 void func_800FF868(UDEC *p);
 void func_801122D0(U1122D0 *p);
 void func_801143B0(void);
@@ -532,11 +1071,14 @@ void func_80125214(VECTOR *in, void *b);
 void func_80125130(VECTOR *in, VECTOR *out);
 void func_801253F4(void *b, VECTOR *in);
 extern Unk3798 *D_801C3798[2];
-void func_800F7EA8(U58 *p);
+void func_800F7EA8(UDEC *p);
 void func_8011ADE4(void);
 s32 func_80100CBC(UDEC *p);
 
 /* ---- engine_sfx.c ---- */
+void func_8017DDC8(void);
+void func_8017DD9C(s32 i);
+void func_80171998(U47C *p, s32 v);
 s32 func_8017D580(s32 id);
 extern SfxSlot D_801C310C[24];
 
@@ -551,6 +1093,11 @@ void *func_80132F98(void);
 s32 vramUploadClut(s32 w, s32 h, u_long *img, s32 col, s32 row);
 
 /* ---- timer.c ---- */
+extern s32 D_801F5088;
+extern s16 D_801C2DD8;
+extern s16 D_801C2DDA;
+extern u32 D_801C2DDC;
+extern u32 D_801C2DE0;
 u32 timerGetFrameUsec(void);
 void func_80178A8C(void);
 s32 timerTicsToFrameRate(s32 tics);
@@ -560,15 +1107,16 @@ extern u32 D_801C2DE4, D_801C2DE8;
 u32 GetCurTics(void);
 
 /* ---- engine_c.c ---- */
+extern s16 D_801F4AD8;
 void func_801798E0(s32 *p, s32 v);
-void func_80179B68(Anim *a, s32 b, s32 c, s32 d);
-void func_80179C1C(Anim *a, s32 b, s32 c, s32 d);
+void func_80179B68(AnimPlayer *a, s32 b, s32 c, s32 d);
+void func_80179C1C(AnimPlayer *a, s32 b, s32 c, s32 d);
 void func_8017A54C(void);
-void func_80179F30(Anim *a, s32);
-void func_8017A458(Anim *a, u8);
-void func_801799C0(Anim *a, s32);
-void func_80179BC0(Anim *a, s32);
-void func_80179904(s32 *p, s32 v);
+void func_80179F30(AnimPlayer *a, s32);
+void func_8017A458(AnimPlayer *a, u8);
+void func_801799C0(AnimPlayer *a, s32);
+void func_80179BC0(AnimPlayer *a, s32);
+void func_80179904(s32 *p);
 
 /* ---- movie.c ---- */
 
@@ -585,6 +1133,22 @@ void movieStrCallback(void);
 s32 moviePlay(char *name, s32 (*func)(s32, u32, s32), u8 loop, u8 rgb24, u32 end, s32 x, s32 y, s32 x2, s32 y2, s32 x3, s32 y3, DISPENV *disp, u8 *id);
 
 /* ---- game_main.c ---- */
+extern s32 D_801B38E4[4], D_801B393C[4], D_801B38F4[18];
+extern char D_800F3D30[], D_800F3D40[];
+void func_8012D130(void);
+void func_8013B5A4(s32 v);
+void func_8013B478(s32 a, s32 b);
+s32 func_801F725C(void *settings, Game *g, s32 v); /* in the loaded overlay */
+void func_801369BC(u32 buf, char *name);
+void func_80167104(s32 font);
+void func_80124B80(Game *g, s32 v);
+extern char D_801CC6B0[], D_801CC6D0[], D_801C3484[], D_801C348C[], D_801C3494[], D_801C3498[];
+void func_8013BDCC(s32 a, s32 b, s32 c);
+extern s32 D_801C3848[2];
+extern u8 D_801B3960[];
+extern u8 D_801B3967;
+extern u8 D_801B399D;
+extern u8 D_801B399E;
 void func_80138368(void);
 s32 func_8013A9CC(void);
 extern s32 D_801B379C[];
@@ -595,6 +1159,8 @@ void timIntoVRAM(u_long *tim);
 u32 shellTextureInit(u32 *data);
 
 /* ---- link_packet.c ---- */
+extern s32 D_801C32E8;
+extern s32 D_8018461C[4];
 void func_8012D78C(void);
 extern u8 D_8018459C[];
 void func_8012D1AC(void *, s32);

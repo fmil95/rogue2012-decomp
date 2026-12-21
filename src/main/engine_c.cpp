@@ -8,14 +8,14 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_c", SetGeomScreen);
 
 void func_801798E0(s32 *p, s32 v) {
     *p = v;
-    func_80179904(p, v);
+    func_80179904(p);
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_80179904);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_801799C0);
 
-void func_80179B68(Anim *a, s32 b, s32 c, s32 d) {
+void func_80179B68(AnimPlayer *a, s32 b, s32 c, s32 d) {
     func_80179F30(a, c);
     func_8017A458(a, d);
     func_801799C0(a, b);
@@ -23,7 +23,7 @@ void func_80179B68(Anim *a, s32 b, s32 c, s32 d) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_80179BC0);
 
-void func_80179C1C(Anim *a, s32 b, s32 c, s32 d) {
+void func_80179C1C(AnimPlayer *a, s32 b, s32 c, s32 d) {
     func_80179F30(a, c);
     func_8017A458(a, d);
     func_80179BC0(a, b);
@@ -31,17 +31,26 @@ void func_80179C1C(Anim *a, s32 b, s32 c, s32 d) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_80179C74);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_80179CF8);
+void func_80179CF8(AnimPlayer *a, u8 v) {
+    a->unk1EC = v;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_80179D08);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_80179F30);
+void func_80179F30(AnimPlayer *a, s32 time) {
+    a->time = time;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_80179F3C);
+void func_80179F3C(AnimPlayer *a, s32 frame, s32 sub) {
+    a->time = (frame << 3) + sub;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_80179F50);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_8017A458);
+void func_8017A458(AnimPlayer *a, u8 v) {
+    a->unk20C = a->unk1F0;
+    a->unk1F0 = v;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_8017A470);
 

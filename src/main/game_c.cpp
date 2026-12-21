@@ -2,7 +2,13 @@
 
 extern "C" {
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013B69C);
+/* this file's own variables: defined here, so reached through $gp */
+s16 D_801C385C;
+s16 D_801C385E;
+
+u8 func_8013B69C(void) {
+    return D_801B3966;
+}
 
 void func_8013B6AC(void) {
     func_801F57BC(D_801B2F1C, 2);
@@ -13,7 +19,21 @@ s32 func_8013B6D4(void) {
     return func_801F5794(D_801B2F1C);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013B6F8);
+/* an ASCII digit or letter as Shift-JIS */
+s32 func_8013B6F8(u8 c) {
+    s32 k;
+
+    if (c >= '0' && c <= '9') {
+        k = 0;
+    } else if (c >= 'A' && c <= 'Z') {
+        k = 1;
+    } else if (c >= 'a' && c <= 'z') {
+        k = 2;
+    } else {
+        return 0x8140;
+    }
+    return (u16)(D_801B3A44[k][0] + c - D_801B3A44[k][1]);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013B770);
 
@@ -27,13 +47,20 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013BB4C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013BDCC);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013BEA8);
+void func_8013BEA8(void) {
+    if (D_801C31CC.id != -1) {
+        func_8017DB4C();
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013BED8);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013C120);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013C530);
+void func_8013C530(VoiceSet *p, s32 i) {
+    p->unk8[i] = 0;
+    func_801718EC(D_801C34E8, i);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013C568);
 
@@ -51,11 +78,31 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013C9C0);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013CAE0);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013CD5C);
+void func_8013CD5C(U25C *p, s32 v, Vec3 *pos, s32 d) {
+    s32 id = 37;
+
+    D_801C31CC.id = id;
+    D_801C31CC.idx = id;
+    D_801C3100.vx = pos->vx;
+    D_801C3100.vy = pos->vy;
+    D_801C3100.vz = pos->vz;
+    D_801C31CC.pos = &D_801C3100;
+    D_801C31CC.unk18 = v;
+    p->unk260 = v;
+    p->unk254 = d;
+    p->unk25C = 1;
+    p->unk258 = 0;
+    func_8013BDCC((s32)p, 0, 0);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013CDD4);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013CEA0);
+void func_8013CEA0(U18 *p, s32 v) {
+    p->unk0 = v;
+    p->unk10 = -1;
+    p->unk14 = 0;
+    p->unk18 = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013CEBC);
 
@@ -75,7 +122,16 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013DD50);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013E2D0);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013E560);
+void func_8013E560(void) {
+    s32 i;
+
+    D_801C385E = 0;
+    D_801C385C = 0;
+    for (i = 0; i < 16; i++) {
+        D_801E3F78[i].unk24 = 3;
+        D_801E3F78[i].unk0 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013E598);
 
@@ -99,7 +155,21 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013F810);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013FD30);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013FF74);
+void func_8013FF74(void) {
+    s32 i;
+    UnkB4 *p = D_801B454C;
+
+    for (i = 0; i < 5; i++, p++) {
+        p->unkAC = 0;
+        p->unk0 = 0;
+        p->unk8 = 0;
+        p->unk4 = 0;
+        p->unkC = 0;
+        p->unk1C = p->unk1E = p->unk20 = 0;
+        p->unkAE = 0;
+        p->unkB3 = 8;
+    }
+}
 
 UnkB4 *func_8013FFD0(void) {
     s32 i;
@@ -120,17 +190,47 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014002C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80140444);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80140500);
+void func_80140500(UnkB4 *p) {
+    s32 n;
+
+    p->unkB2 = 32 - Lzc(rand() & 0xFF);
+    n = 8;
+    if (p->unkAF == 0x11) {
+        n = 24;
+    }
+    p->unkB3 = n;
+    func_80140444(p);
+    func_8014002C(p);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80140564);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80140720);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80140A84);
+void func_80140A84(Camera *p) {
+    p->unk320 = 0;
+    p->unk324 = 0;
+    p->unk330 = 0;
+    p->unk350[0] = 40;
+    p->unk350[1] = 40;
+    p->unk350[2] = 40;
+    p->unk350[3] = 60;
+    p->unk370[0] = 20;
+    p->unk370[1] = 20;
+    p->unk370[2] = 20;
+    p->unk370[3] = 8;
+    p->unk360[0] = 32;
+    p->unk360[1] = 32;
+    p->unk360[2] = 32;
+    p->unk360[3] = 24;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80140AE0);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80140BA4);
+void func_80140BA4(Player *p, Obj *o) {
+    p->unk328 = o;
+    p->unk328->state = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80140BBC);
 
@@ -142,23 +242,31 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014245C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801425C8);
 
-s32 func_801426A0(U350 *p) {
+s32 func_801426A0(Camera *p) {
     return p->unk350[func_8013B690(p)];
 }
 
-s32 func_801426D0(U350 *p) {
+s32 func_801426D0(Camera *p) {
     return p->unk360[func_8013B690(p)];
 }
 
-s32 func_80142700(U350 *p) {
+s32 func_80142700(Camera *p) {
     return p->unk370[func_8013B690(p)];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80142730);
+void func_80142730(Player *p, s32 on) {
+    if (p->unk32C) {
+        p->unk32C->state = on & 1;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80142754);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801428A8);
+void func_801428A8(U428E4 *p) {
+    p->unk4 = 0;
+    func_801254DC(&p->pos, 0, 0, 0);
+    p->unk14 = 0;
+}
 
 void func_801428E4(U428E4 *p, Vec3 *v) {
     p->unk4 = 1;
@@ -173,7 +281,10 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80142AF8);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80144150);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801446AC);
+void func_801446AC(Player *p, s32 v) {
+    p->unk15C = p->unk1A2 + v;
+    func_80144150(p);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801446DC);
 
@@ -187,7 +298,24 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80144FF8);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801451E0);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80145FDC);
+s32 func_80145FDC(Player *p) {
+    s32 r = 0;
+    s32 moving = 0;
+
+    if (p->unk84) {
+        moving = 1;
+    } else {
+        s32 v = __builtin_abs(p->unk214.vz);
+
+        if (p->unkE4 < v) {
+            moving = 1;
+        }
+    }
+    if (moving && p->unk7A4 > p->unkCC) {
+        r = 1;
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80146040);
 
@@ -201,18 +329,34 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80146FA4);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80147348);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801476C0);
+void func_801476C0(Player *p) {
+    func_80144EC0(p);
+    p->unkAD = 1;
+    p->unk154 -= p->unk7D4;
+    if (p->unk154 < 0) {
+        p->unk87 = 0;
+        func_800FE458(p, 0);
+    }
+}
 
 void func_80147724(Player *car) {
     func_80147764(car, 180);
     car->unk818 = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80147750);
+void func_80147750(Player *p, s32 unused, s16 v) {
+    p->unk8F = 1;
+    p->unk17E = v;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80147764);
+void func_80147764(Player *p, s32 frames) {
+    p->unk154 = frames;
+    p->unk87 = 1;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80147778);
+void func_80147778(Player *p) {
+    p->unk154 = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80147784);
 
@@ -240,23 +384,44 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80148DB0);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801490D4);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014936C);
+void func_8014936C(Player *p) {
+    p->unk82A = 0;
+    if (p->unk7B8 == 2) {
+        func_800F7E84((UDEC *)p);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801493A0);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80149444);
+void func_80149444(Player *p, s32 v) {
+    p->unk7F4 += v;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014945C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80149628);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80149950);
+void func_80149950(Player *p, s32 v) {
+    p->unk808 = 1800;
+    p->unk82B = 1;
+    p->unk73C = v;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014996C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80149BA4);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80149D40);
+void func_80149D40(U17DC *p, s32 i, s32 v, s32 j) {
+    if (i == 8) {
+        if (j == 2) {
+            p->unk1738 = v;
+        } else {
+            p->unk1658[i][j] = v;
+        }
+    } else {
+        p->unk1658[i][j] = v;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80149D84);
 
@@ -264,7 +429,9 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014A344);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014A5F8);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014B7BC);
+s32 func_8014B7BC(void *p, s32 i) {
+    return D_801B48D0[i];
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014B7D8);
 
@@ -278,9 +445,19 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014C81C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014CB30);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014D1F8);
+void func_8014D1F8(void *unused, U5E *p) {
+    if (func_80124A30(D_801C34EC, p->unk18, &p->unk2C)) {
+        p->unk5E = 1;
+    } else {
+        p->unk2C = -1;
+        p->unk5E = 0;
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014D250);
+void func_8014D250(void *p, U5E *q) {
+    q->unk5E = 0;
+    q->unk18 = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014D260);
 
@@ -294,11 +471,32 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014E9F4);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014EAA8);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014F1BC);
+void func_8014F1BC(void *unused, FocusTarget *p) {
+    SVECTOR *rot = &p->unk14->rot;
+    MATRIX *mat = &p->unk14->mat;
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014F214);
+    mathBoundSAngle(&rot->vx);
+    mathBoundSAngle(&rot->vz);
+    RotMatrixYXZ(rot, mat);
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014F27C);
+/* the point of plane i nearest to the origin */
+void func_8014F214(void *unused, Vec3 *out, Plane20 *planes, s16 i) {
+    Plane20 *p = &planes[i];
+
+    out->vx = (p->d * -p->n.vx) >> 12;
+    out->vy = (p->d * -p->n.vy) >> 12;
+    out->vz = (p->d * -p->n.vz) >> 12;
+}
+
+void func_8014F27C(U17DC *p, Car *cs, s32 i) {
+    p->unk17A0[i] = cs;
+    p->unk17A0[i]->unkC = 0;
+    p->unk17A0[i]->unkD = 0;
+    p->unk1770[i].unk0 = 0;
+    p->unk1770[i].unk4 = 160;
+    p->unk1770[i].unk8 = 24;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014F2CC);
 
@@ -306,7 +504,14 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014F35C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8015027C);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8015069C);
+void func_8015069C(U17DC *p, Car *cs, s32 i) {
+    p->unk17B8[i] = cs;
+    p->unk17B8[i]->unkC = 0;
+    p->unk17B8[i]->unkD = 0;
+    p->unk17B8[i]->unk48 = 2;
+    func_80125518(&p->unk17B8[i]->unk4C, 0, 0, -56);
+    func_80125518(&p->unk17B8[i]->unk54, 0, 0, -24);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80150710);
 
@@ -314,11 +519,19 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801507E0);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80150BB8);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80150E7C);
+void func_80150E7C(U17DC *p, s32 i) {
+    p->unk17DC[i] = 1;
+    p->unk17DA[i] = 0;
+    p->unk1760 = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80150E98);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80150FE0);
+void func_80150FE0(U17DC *p, Car *cs, s32 i) {
+    p->unk17E8[i] = cs;
+    p->unk17E8[i]->unkC = 0;
+    p->unk17E8[i]->unkD = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8015100C);
 
@@ -326,7 +539,12 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8015112C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80151864);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8015190C);
+void func_8015190C(U17DC *p, Car *cs, s32 i, s32 j) {
+    p->unk1820[i][j] = cs;
+    p->unk1820[i][j]->unkC = 0;
+    p->unk1820[i][j]->unkD = 0;
+    p->unk1840[j] = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80151944);
 
@@ -334,13 +552,23 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80151B60);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801520B4);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80152404);
+void func_80152404(U17DC *p, Car *cs, s32 i) {
+    p->unk1854[i] = cs;
+    p->unk1854[i]->unkC = 0;
+    p->unk1854[i]->unkD = 0;
+    p->unk186C[i] = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80152434);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801526E4);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80152BB4);
+void func_80152BB4(U17DC *p, Car *cs, s32 i) {
+    p->unk1884[i] = cs;
+    p->unk1884[i]->unkC = 0;
+    p->unk1884[i]->unkD = 0;
+    p->unk189C[i] = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80152BE4);
 
@@ -352,7 +580,16 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801532DC);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8015367C);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8015378C);
+s32 func_8015378C(U17DC *p) {
+    s32 n;
+
+    for (n = 0; p->unk1478[n].unk0; n++) {
+        if (n >= 30) {
+            break;
+        }
+    }
+    return n;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801537C0);
 
@@ -360,15 +597,38 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80153B20);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80153CA0);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80153DC8);
+void func_80153DC8(U17DC *p, UnkB4 *q) {
+    if (q->unkAF == 0x11) {
+        p->unk17FC[q->unk0->unk78] = 0;
+    } else {
+        p->unk1768->unkC = 0;
+    }
+    q->unk0->weapons.unk4 = 0;
+    q->unkAC = 0;
+    q->unkAF = 0;
+    q->unkAE = 0;
+    q->unk0 = 0;
+    q->unk4 = 0;
+    q->unk8 = 0;
+    q->unkC = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80153E34);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80153F38);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801544D8);
+void func_801544D8(U17DC *p, Car *cs) {
+    p->unk1768 = cs;
+    p->unk1768->unkC = 0;
+    p->unk1768->unkD = 0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801544FC);
+void func_801544FC(U17DC *p, Vec3 *pos, s32 v) {
+    p->unk176C = 1;
+    p->unk1768->unkC = 1;
+    func_801253C8(&p->unk1768->pos, pos);
+    p->unk1764 = v;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8015454C);
 
@@ -376,7 +636,12 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8015464C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801547DC);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801548C8);
+void func_801548C8(U17DC *p, Player *pl) {
+    func_801253C8(&p->unk1064->pos, &pl->unk1E4);
+    func_8014EAA8(p, pl->unk74C);
+    pl->unk74C = 0;
+    pl->unk89 = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80154918);
 

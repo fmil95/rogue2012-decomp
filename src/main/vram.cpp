@@ -114,9 +114,24 @@ void bitmapSetupStorage(void) {
     D_801C37F8 = func_80132F98();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/vram", func_80131AC4);
+void func_80131AC4(void) {
+    s32 i;
+    u32 *p;
 
-INCLUDE_ASM("asm/main/nonmatchings/vram", func_80131B34);
+    bitmapSetupStorage();
+    for (i = 0, p = D_801C37F0; i < 0x4000; i++) {
+        *p = 0;
+        p++;
+    }
+    D_801C335C = 1;
+    bitmapMarkRect(0, 0, 640, 256);
+    bitmapMarkRect(960, 256, 64, 64);
+    D_801C3800 = 0;
+}
+
+void func_80131B34(void) {
+    D_801C335C = 0;
+}
 
 void bitmapMarkRect(s32 x, s32 y, s32 w, s32 h) {
     s32 row, col;
@@ -176,7 +191,9 @@ s32 bitmapAddRecord(GsIMAGE *info, s32 index, s32 flag) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/vram", bitmapSetKeyTable);
+void bitmapSetKeyTable(u32 *keys) {
+    D_801C37FC = keys;
+}
 
 BitmapRecord *bitmapFindRecord(u32 key) {
     s32 i;

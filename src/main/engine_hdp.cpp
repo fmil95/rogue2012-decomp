@@ -3,6 +3,7 @@
 extern "C" {
 
 /* this file's own variables: defined here, so reached through $gp */
+s32 D_801C364C;
 void *D_801C3884;
 
 /* the first walker's handler for each of the 16 node kinds. They are labels in
@@ -35,7 +36,9 @@ void func_8016A390(void *p) {
     hdpInitKindTable2(D_801F3188);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_hdp", func_8016A3B8);
+void func_8016A3B8(s32 v) {
+    D_801C364C = v;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_hdp", func_8016A3C4);
 

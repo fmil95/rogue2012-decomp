@@ -5,8 +5,11 @@ extern "C" {
 /* this file's own variables: defined here, so reached through $gp */
 s32 D_801C3370;
 s32 D_801C3374;
+s32 D_801C3378;
+s32 D_801C3388;
 RenderFrame *D_801C380C;
 RenderFrame *D_801C3810;
+RECT D_801C3820;
 
 void func_80132060(void) {
     func_8016D08C();
@@ -20,7 +23,17 @@ INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_801327B8);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132C78);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132CF4);
+void func_80132CF4(s32 value, s32 time) {
+    s32 n;
+
+    func_80124B80(D_801C34EC, value);
+    n = D_801C3370;
+    if (n < 4) {
+        D_801CBB58[n].value = value;
+        D_801CBB58[n].time = time;
+        D_801C3370 = n + 1;
+    }
+}
 
 void rtClearScheduledEvents(void) {
     s32 i;
@@ -59,23 +72,41 @@ s32 rtUpdateScheduledEvents(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132EA4);
+void func_80132EA4(s32 v) {
+    D_801C3388 += v;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132EBC);
+void func_80132EBC(void) {
+    D_801C3388 = 0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132EC8);
+s32 func_80132EC8(void) {
+    return D_801C3388;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132ED4);
+RenderFrame *func_80132ED4(void) {
+    return D_801CBB78;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132EE0);
+s32 func_80132EE0(void) {
+    return D_801C380C == D_801CBB78;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132EF8);
+s32 func_80132EF8(void) {
+    return D_801C380C != D_801CBB78;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132F10);
+RenderFrame *func_80132F10(void) {
+    return D_801C380C;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132F1C);
+RenderFrame *func_80132F1C(void) {
+    return D_801CBC78;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132F28);
+RenderFrame *func_80132F28(void) {
+    return D_801C3810;
+}
 
 void renderSelectFrame(s32 second) {
     D_801C380C = D_801CBB78;
@@ -91,19 +122,31 @@ void renderSelectFrame1(s32 second) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132F74);
+s32 func_80132F74(void) {
+    return D_801C380C != D_801CBB78;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132F8C);
+void *func_80132F8C(void) {
+    return D_80184D7C;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132F98);
+void *func_80132F98(void) {
+    return D_801ACE1C;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132FA4);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80133034);
+RenderFrame *func_80133034(void) {
+    return D_801CBC78;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80133040);
+s32 func_80133040(void) {
+    return D_801C3378;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_8013304C);
+void func_8013304C(s32 v) {
+    D_801C3378 = v;
+}
 
 void func_80133058(void) {
 }
@@ -116,7 +159,9 @@ void renderSyncView1Frame(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80133098);
+void func_80133098(void) {
+    sprintf(D_801B2E1C, D_801C3394, D_801C339C, func_8013A9CC(), D_801C33A4);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_801330E4);
 
@@ -154,13 +199,26 @@ Unk5C *func_80133934(s32 i) {
     return &D_801B2E3C[i];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80133958);
+Rec14 *func_80133958(s32 i) {
+    return &D_801B2EF4[i];
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80133974);
+void func_80133974(void) {
+    s32 i, j;
+
+    for (i = 0; i < 18; i++) {
+        for (j = 0; j < 2; j++) {
+            D_801CC590[i][j] = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_801339B8);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80133AE0);
+s32 func_80133AE0(s32 port, s32 i) {
+    port >>= 4;
+    return D_801CC620[port][i];
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80133B08);
 

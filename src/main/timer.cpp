@@ -4,7 +4,11 @@ extern "C" {
 
 INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178810);
 
-INCLUDE_ASM("asm/main/nonmatchings/timer", func_801788A0);
+void func_801788A0(void) {
+    StopRCnt(RCntCNT2);
+    DisableEvent(D_801F5088);
+    CloseEvent(D_801F5088);
+}
 
 /* root counter 2 plus the ticks its interrupt has counted */
 u32 GetCurTics(void) {
@@ -15,27 +19,42 @@ u32 GetCurTics(void) {
 
 INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178910);
 
-INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178A00);
+u32 func_80178A00(void) {
+    return D_801C2DDC;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178A10);
+void func_80178A10(s16 v) {
+    D_801C2DD8 = v;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/timer", timerGetFrameTicks);
+s32 timerGetFrameTicks(void) {
+    return D_801C2DD8;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178A2C);
+s32 func_80178A2C(void) {
+    return D_801C2DDA;
+}
 
 u32 timerGetFrameUsec(void) {
     return D_801C2DE4 * 236 / 1000;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178A70);
+u32 func_80178A70(void) {
+    return D_801C2DE0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178A80);
+void func_80178A80(u32 v) {
+    D_801C2DE0 = v;
+}
 
 void func_80178A8C(void) {
     D_801C2DE8 = GetCurTics();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178AB0);
+/* the root counter wrapped */
+void func_80178AB0(void) {
+    D_801C2DF0 += 0xFFFF;
+}
 
 s32 timerTicsToFrameRate(s32 tics) {
     s32 div = ((u32)tics + 0x89ED) / 70618U;

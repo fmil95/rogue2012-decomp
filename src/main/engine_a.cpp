@@ -4,14 +4,19 @@ extern "C" {
 
 /* this file's own variables: defined here, so reached through $gp */
 s32 D_801C3614;
+Car *D_801C3618;
 DbScanRec *D_801C361C;
 DbScanRec *D_801C3620;
 s32 D_801C3634;
 s32 D_801C3638;
 s16 D_801C363C;
 s16 D_801C363E;
+s32 D_801C3640;
+s32 D_801C3644;
+s32 D_801C386C;
 s32 D_801C3870;
 s32 D_801C3874;
+s32 D_801C387C;
 
 void clutAnimInit(void) {
     s32 i;
@@ -173,9 +178,18 @@ void mathBoundSAngle(s16 *a) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_8016415C);
+/* the first coordinate system in the list */
+Car *func_8016415C(void) {
+    return D_801C3618;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80164168);
+/* TM2 csListAdd: put it in front of the list */
+void func_80164168(Car *cs) {
+    Car *head = D_801C3618;
+
+    D_801C3618 = cs;
+    cs->next = head;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", csReset);
 
@@ -192,13 +206,23 @@ Car *csAlloc(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80164274);
+/* TM2 csSetModel */
+void func_80164274(Car *cs, Obj *model) {
+    cs->obj = model;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80164280);
+void func_80164280(s32 v) {
+    D_801C386C = v;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_8016428C);
+void func_8016428C(void) {
+    D_801C3870 = 0;
+    D_801C3618 = 0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", csSetDrawEnable);
+void csSetDrawEnable(Car *cs, s32 on) {
+    cs->unkC = on;
+}
 
 static inline void putRec(DbScanRec *r, s32 a, s32 b, Vec3 *v, s32 c, s32 d) {
     r->a = a;
@@ -301,7 +325,15 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801652F4);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80165438);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801661D4);
+void func_801661D4(s32 *p) {
+    if (*p >= 0x400) {
+        if (*p < 0x1000) {
+            *p = (*p >> 3) + 0x380;
+        } else {
+            *p = (*p >> 8) + 0x570;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166234);
 
@@ -355,7 +387,10 @@ void func_8016679C(void) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801667BC);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801668B0);
+s32 func_801668B0(s32 fd) {
+    fd &= 3;
+    return *D_801F2E40[fd]++;
+}
 
 s32 func_801668E0(s32 unused, s32 i) {
     i &= 3;
@@ -364,7 +399,9 @@ s32 func_801668E0(s32 unused, s32 i) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166908);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801669B4);
+void func_801669B4(s32 i) {
+    D_801BC170[i] = 0;
+}
 
 s32 fileioOpenFile(char *name, s32 *size) {
     char path[40];
@@ -473,11 +510,15 @@ s32 fileioAsyncReadCompleted(void) {
     return CdReadSync(1, result) == 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166D24);
+s32 func_80166D24(void) {
+    return 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166D2C);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166DC0);
+s32 func_80166DC0(void) {
+    return 0;
+}
 
 void fileioInit(s32 a, s32 b) {
     D_801C3634 = a;
@@ -486,7 +527,9 @@ void fileioInit(s32 a, s32 b) {
     CdSetDebug(0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166DF8);
+s32 func_80166DF8(void) {
+    return 1;
+}
 
 /* format a file name into buf */
 char *fileioFormatName(char *buf, char *name) {
@@ -498,7 +541,9 @@ void func_80166E34(void) {
     func_80166E54();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166E54);
+s32 func_80166E54(void) {
+    return 0x44;
+}
 
 /* wait for the CD command to complete */
 void fileioWaitCdSync(void) {
@@ -534,13 +579,45 @@ void fontSetColor(s32 i, s32 r, s32 g, s32 b) {
     s->b = b;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801670B4);
+void func_801670B4(s32 font) {
+    FontSprite *f = &D_801BC188[font];
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80167104);
+    switch (font) {
+    case 0:
+        f->r = 50;
+        f->g = 90;
+        f->b = 60;
+        break;
+    case 1:
+        f->r = 50;
+        f->g = 90;
+        f->b = 60;
+        break;
+    }
+}
+
+void func_80167104(s32 font) {
+    FontSprite *f = &D_801BC188[font];
+
+    switch (font) {
+    case 0:
+        f->r = 62;
+        f->g = 230;
+        f->b = 46;
+        break;
+    case 1:
+        f->r = 62;
+        f->g = 230;
+        f->b = 46;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80167154);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80167208);
+void func_80167208(s32 font, u8 v) {
+    D_801BC180[font].unk2 = v;
+}
 
 void fontPrintXY(s32 font, s16 x, s16 y, char *text) {
     D_801C363C = x;
@@ -550,11 +627,19 @@ void fontPrintXY(s32 font, s16 x, s16 y, char *text) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", fontPrint);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_8016740C);
+void func_8016740C(s32 font, s16 x, s16 y, u8 c) {
+    D_801C363C = x;
+    D_801C363E = y;
+    func_80167434(font, c);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80167434);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801675F4);
+s32 func_801675F4(s32 font, s32 x, s32 y, char *text, s32 e) {
+    D_801C363C = x;
+    D_801C363E = y;
+    return func_80167698(font, text, e);
+}
 
 s32 func_80167620(s32 font, s32 x, s32 y, char *text, s32 e) {
     s32 w = fontStringWidth(font, text);
@@ -712,11 +797,19 @@ u32 bitmapParseContainer2(u32 *data) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801683EC);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801685F8);
+void func_801685F8(s32 v) {
+    D_801BC204[0] = 0;
+    D_801C387C = v;
+    hdpInitKindTable(D_801F3108);
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80168628);
+void func_80168628(s32 v) {
+    D_801C3640 = v;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80168634);
+void func_80168634(s32 v) {
+    D_801C3644 = v;
+}
 
 /* set the global hit plane */
 void hdpSetPlane(s16 *normal, s32 d, u8 unkD, u16 unkE) {
@@ -729,9 +822,20 @@ void hdpSetPlane(s16 *normal, s32 d, u8 unkD, u16 unkE) {
     D_801BC1F8.unkE = unkE;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80168678);
+/* the hit volume is a sphere */
+void func_80168678(Vec3 *centre, s32 r, u8 unkD, u16 unkE) {
+    D_801BC1F8.cx = centre->vx;
+    D_801BC1F8.cy = centre->vy;
+    D_801BC1F8.cz = centre->vz;
+    D_801BC1F8.r2 = r * r;
+    D_801BC1F8.unkD = unkD;
+    D_801BC1F8.unkE = unkE;
+    D_801BC1F8.unkC = 2;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801686BC);
+void func_801686BC(void) {
+    D_801BC204[0] = 0;
+}
 
 /* test the car's hit box corners against the global hit plane */
 void hdpTestPlane(Car *car, s32 *pos, HdpPoints *hp) {

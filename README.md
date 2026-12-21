@@ -77,7 +77,7 @@ file (splat subsegments `.rodata`/`cpp`/`.data`); calls to main-executable C lib
 | `VEGAS.BIN` | 28/28 | |
 | `AIRPORT.BIN` | 29/29 | |
 | `SOCAL.BIN` | 38/38 | |
-| `MEMC.BIN` | 26/29 | `func_801F5864`, `func_801F725C` (save and load screens), `func_801F9518` (C drafts under `NON_MATCHING`) |
+| `MEMC.BIN` | 27/29 | `func_801F5864`, `func_801F725C` (save and load screens; C drafts under `NON_MATCHING`) |
 | `DC.BIN` | 53/54 | `func_801F7104` (C draft under `NON_MATCHING`) |
 | `NUKE.BIN` | 39/42 | `func_801F6C0C`, `func_801F99A0`, `func_801FADFC` (C drafts under `NON_MATCHING`) |
 

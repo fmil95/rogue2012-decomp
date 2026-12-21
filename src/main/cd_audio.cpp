@@ -4,6 +4,7 @@ extern "C" {
 
 /* this file's own variables: defined here, so reached through $gp */
 s32 D_801C3700;
+s32 D_801C3704;
 s32 D_801C3708;
 s32 D_801C370C;
 s32 D_801C3710;
@@ -16,13 +17,28 @@ CdPlayer *cdAudioCtor(CdPlayer *p) {
     return p;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017CA2C);
+void func_8017CA2C(void) {
+    func_8017D4BC();
+    D_801C3700 = 0;
+    SsSetSerialAttr(SS_SERIAL_A, SS_REV, SS_SON);
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017CA60);
+void func_8017CA60(CdPlayer *p, s32 track) {
+    CdVEntry *e = &((CdVEntry *)p->vtbl)[5];
+
+    e->fn((u8 *)p + e->delta, track, 0, 0);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017CAA4);
 
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017CC14);
+void *func_8017CC14(s32 a, void *b) {
+    CdReadyCallback(0);
+    func_8017CD30(0, 0);
+    CdControl(CdlPause, 0, 0);
+    CdIntToPos(D_801C3708, &D_801C3714);
+    D_801C3718 = 4;
+    return b;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017CC78);
 
@@ -76,20 +92,37 @@ void cdAudioVSyncPoll(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", cdAudioRestart);
+/* play again from the start of the track */
+void cdAudioRestart(s32 mode) {
+    CdlLOC loc;
+
+    CdIntToPos(D_801C3710, &loc);
+    func_8017CD30(0, 0);
+    CdControlF(mode, (u_char *)&loc);
+    D_801C3708 = D_801C3710;
+    D_801C3704++;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017D090);
 
 void func_8017D234(void) {
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017D23C);
+void func_8017D23C(void) {
+    D_801C3700 = 0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017D248);
+s32 func_8017D248(void) {
+    return D_801C3700;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017D254);
+s32 func_8017D254(void) {
+    return D_801C3704;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017D260);
+s32 func_8017D260(void) {
+    return D_801C3708;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/cd_audio", CdGetToc);
 

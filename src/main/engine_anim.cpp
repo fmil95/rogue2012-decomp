@@ -3,11 +3,24 @@
 extern "C" {
 
 /* this file's own variables: defined here, so reached through $gp */
+u32 *D_801C3650;
+s32 D_801C3654;
+s32 D_801C3658;
 s32 D_801C3660;
 s32 D_801C3664;
+s32 D_801C3668;
 s32 D_801C3670;
 s32 D_801C3674;
+u8 D_801C3684;
+u8 D_801C3685;
+u8 D_801C3686;
+u8 D_801C3687;
+s32 D_801C38A4;
+s32 D_801C38B0;
+u8 D_801C38B8;
+s32 D_801C38D4;
 s32 D_801C38DC;
+Car *D_801C38E0;
 
 /* the second walker's handler for each of the 16 node kinds. They are labels in
  * hdp_walk2.s; the kinds it does not handle share an address */
@@ -32,11 +45,25 @@ void hdpInitKindTable2(HdpKindFn *table) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B1F0);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B320);
+/* is the bit of cell (x, y, z) clear? */
+s32 func_8016B320(s32 x, s32 y, s32 z) {
+    s32 n = z * D_801C38B0 + y * D_801C38A4 + x;
+
+    return (D_801C3650[n >> 5] & (1 << (n & 31))) == 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B374);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B4CC);
+void func_8016B4CC(Rec12 *p, s32 n, s32 *last) {
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        p[i].unk0 = 0;
+        p[i].unk8 = -1;
+        p[i].unk4 = -1;
+    }
+    *last = -1;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B504);
 
@@ -48,7 +75,15 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B6DC);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B9B8);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BB58);
+void func_8016BB58(void) {
+    for (s32 i = 0; i < 2; i++) {
+        PadRec *p = &D_801BC218[i];
+
+        for (s32 j = 0; j < 9; j++) {
+            p->w[j] = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BB9C);
 
@@ -56,29 +91,68 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BCB4);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BCEC);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BD24);
+s32 func_8016BD24(s32 i) {
+    s32 *p = &D_801BC218[D_801C38B4[i]].w[0];
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BD5C);
+    return *p;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BD94);
+s32 func_8016BD5C(s32 i) {
+    s32 *p = &D_801BC218[D_801C38B4[i]].w[1];
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BDA8);
+    return *p;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BDC0);
+void func_8016BD94(s32 i, u8 v) {
+    D_801C38B4[i] = v;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BE08);
+s32 func_8016BDA8(s32 i) {
+    return D_801C38B4[i] < 2;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BE60);
+/* the type of the controller */
+s32 func_8016BDC0(s32 i) {
+    PadRec *p;
+
+    if (D_801C38B8 == 1) {
+        i = D_801C38B4[i];
+    }
+    p = &D_801BC218[i];
+    return p->b[1] >> 4;
+}
+
+void func_8016BE08(s32 on) {
+    s32 i;
+
+    if (!(D_801C38B8 = on)) {
+        for (i = 0; i < 2; i++) {
+            D_801C38CC[i] = 0;
+            D_801C38BC[i] = 16;
+            D_801C38C4[i] = 0;
+        }
+    }
+}
+
+u8 func_8016BE60(s32 i) {
+    return D_801C38B4[i];
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BE78);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BF3C);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016C064);
+void func_8016C064(s32 v) {
+    D_801C38D4 = v;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016C070);
+void func_8016C070(s32 v, s32 i) {
+    D_801F3298[i] = v;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016C088);
+s32 *func_8016C088(s32 i) {
+    return D_801F3208[i];
+}
 
 s32 func_8016C0A4(s32 i, s32 j) {
     return D_801F3208[i][j];
@@ -88,9 +162,17 @@ void func_8016C0CC(s32 i, s32 j, s32 v) {
     D_801F3208[i][j] = v;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016C0F0);
+s32 func_8016C0F0(s32 i) {
+    return D_801F3298[i];
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016C10C);
+/* a controller is connected */
+s32 func_8016C10C(s32 i) {
+    if (D_801C38B8 == 1) {
+        i = D_801C38B4[i];
+    }
+    return D_801BC218[i].b[0] == 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016C150);
 
@@ -122,19 +204,41 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016CBE0);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016CD60);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016CDEC);
+void func_8016CDEC(void) {
+    func_801685F8((s32)D_801BC2B8);
+    func_8016A390(D_801BC2B8);
+    hdpInitKindTable3(D_801C2438);
+    D_801C3685 = 0;
+    D_801C3684 = 0;
+    D_801C3687 = 0;
+    D_801C3668 = 0;
+    D_801C38E0 = csAlloc();
+    animClearList();
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016CE50);
+void *func_8016CE50(void) {
+    return D_801BC2B8;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016CE5C);
+void *func_8016CE5C(void) {
+    return D_801BF968;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016CE68);
+void func_8016CE68(s32 v) {
+    D_801C3654 = D_801C3658 = v;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016CE78);
+void func_8016CE78(u8 v) {
+    D_801C3686 = v;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016CE84);
+u8 func_8016CE84(void) {
+    return D_801C3686;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016CE90);
+void func_8016CE90(void) {
+    D_801C3687 = 1;
+}
 
 void animClearList(void) {
     s32 i;
@@ -190,9 +294,13 @@ void animRegister(Anim *a) {
     D_801C3670++;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016D08C);
+void func_8016D08C(void) {
+    D_801C3674 = 0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016D098);
+void func_8016D098(void) {
+    D_801C3674 = 1;
+}
 
 void animUpdateOne(Anim *a) {
     if (a->manual == 0) {
@@ -378,6 +486,8 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016D9A0);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016DA7C);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016DBFC);
+void func_8016DBFC(s32 v) {
+    D_801C3668 = v;
+}
 
 } /* extern "C" */

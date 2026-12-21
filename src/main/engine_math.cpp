@@ -4,6 +4,8 @@ extern "C" {
 
 /* this file's own variables: defined here, so reached through $gp */
 s32 D_801C3688;
+s16 D_801C38EC;
+s16 D_801C38EE;
 
 /* the third walker's handler for each of the 16 node kinds. They are labels in
  * hdp_walk3.s; the kinds it does not handle share an address */
@@ -46,9 +48,22 @@ void lightSetEnvDirection(s32 env, s32 l, s16 az, s16 el) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016EFC0);
+/* the colour of a light: a column of the environment's colour matrix */
+void func_8016EFC0(s32 env, s32 l, s32 r, s32 g, s16 b) {
+    if (env < 5 && l < 3) {
+        D_801F37C8[env].color.m[0][l] = r << 4;
+        D_801F37C8[env].color.m[1][l] = g << 4;
+        D_801F37C8[env].color.m[2][l] = b << 4;
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016F018);
+void func_8016F018(s32 env, s16 a, s16 b, s16 c) {
+    if (env < 5) {
+        D_801F37C8[env].unk0[0] = a;
+        D_801F37C8[env].unk0[1] = b;
+        D_801F37C8[env].unk0[2] = c;
+    }
+}
 
 void func_8016F064(void) {
     D_801C3688 = 0;
@@ -57,13 +72,28 @@ void func_8016F064(void) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016F088);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016F168);
+LightEnv *func_8016F168(s32 i) {
+    return &D_801F37C8[i];
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016F184);
+s32 *func_8016F184(s32 env, s32 l) {
+    return D_801F37C8[env].angles[l];
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016F1B0);
+Vec3 *func_8016F1B0(s32 env, s32 l) {
+    D_801F3748.vx = D_801F37C8[env].color.m[0][l] >> 4;
+    D_801F3748.vy = D_801F37C8[env].color.m[1][l] >> 4;
+    D_801F3748.vz = D_801F37C8[env].color.m[2][l] >> 4;
+    return &D_801F3748;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016F210);
+LightEnv *func_8016F210(s32 i) {
+    if (i < 4) {
+        return &D_801F37C8[i];
+    } else {
+        return D_801F37C8;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016F240);
 
@@ -128,11 +158,24 @@ void memCopyWords(s32 *dst, s32 *src, s32 n) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016FDC4);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016FEA4);
+/* the approximate distance on two axes: the longer one plus half the other */
+s32 func_8016FEA4(Vec3 *a, Vec3 *b) {
+    s32 dx = a->vx - b->vx;
+    s32 dy = a->vy - b->vy;
+
+    dx = __builtin_abs(dx);
+    dy = __builtin_abs(dy);
+    if (dy < dx) {
+        return dx + (dy >> 1);
+    }
+    return dy + (dx >> 1);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016FEF8);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016FF7C);
+void func_8016FF7C(void) {
+    D_801C38EC = D_801C38EE = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016FF8C);
 
@@ -146,7 +189,16 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80170598);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80170704);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80170C14);
+void func_80170C14(U47C *p, s16 n) {
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        p->unk240[i].unk0 = -1;
+        p->unk240[i].unk2 = -1;
+        p->unk240[i].unk4 = -1;
+        p->unk240[i].unk6 = -1;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80170C50);
 
@@ -160,32 +212,93 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80171580);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80171658);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_801716DC);
+s32 func_801716DC(U47C *p, s32 i) {
+    return p->unk370[i];
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_801716F0);
+s32 func_801716F0(U47C *p) {
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8017173C);
+    for (i = 0; i < 24; i++) {
+        if (p->unk0[i].unk0 == -1) {
+            p->unk3D0--;
+            return i;
+        }
+    }
+    return -1;
+}
+
+void func_8017173C(U47C *p, s16 i) {
+    Rec18 *r;
+
+    p->unk3D0++;
+    r = &p->unk0[i];
+    r->unk14 = 0;
+    if (r->unk0 != -1) {
+        r->unk0 = -1;
+        r->unk4 = -1;
+        r->unk8 = -1;
+        r->unk10 = -1;
+        r->unkC = -1;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80171790);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80171864);
+s32 func_80171864(U47C *p, u_char *head, u_char *body, s16 i) {
+    p->unk3DC[i] = SsVabTransfer(head, body, -1, 1);
+    if (p->unk3DC[i] < 0) {
+        return 0;
+    }
+    SsVabTransCompleted(SS_WAIT_COMPLETED);
+    return 1;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_801718D8);
+s32 func_801718D8(void *p, s16 v) {
+    return v != -1;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_801718EC);
+void func_801718EC(U47C *p, s16 i) {
+    if (func_801718D8(p, p->unk3DC[i])) {
+        SsVabClose(p->unk3DC[i]);
+        p->unk3DC[i] = -1;
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8017194C);
+void func_8017194C(U47C *p) {
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80171998);
+    for (i = 0; i < 40; i++) {
+        func_801718EC(p, i);
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_801719A4);
+void func_80171998(U47C *p, s32 v) {
+    p->unk47C = v;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_801719D0);
+void func_801719A4(void *p, s16 type) {
+    SsUtSetReverbType(type);
+    func_8017240C();
+}
+
+void func_801719D0(void *p, s16 depth) {
+    SsUtSetReverbDepth(depth, depth);
+}
 
 void func_801719F8(void) {
     func_801723EC();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80171A18);
+s32 func_80171A18(U47C *p, s32 v) {
+    s32 i;
+
+    for (i = 0; i < 24; i++) {
+        if (p->unk0[i].unk0 == v) {
+            return p->unk0[i].unkC;
+        }
+    }
+    return -1;
+}
 
 } /* extern "C" */

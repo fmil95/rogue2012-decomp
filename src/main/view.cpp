@@ -3,6 +3,8 @@
 extern "C" {
 
 /* this file's own variables: defined here, so reached through $gp */
+s32 D_801C3698;
+s32 D_801C369C;
 s32 D_801C3908[2];
 
 INCLUDE_ASM("asm/main/nonmatchings/view", func_80178CB8);
@@ -61,13 +63,23 @@ Vec3 *func_8017929C(s32 i) {
     return &D_801F5090[i].unk14;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_801792C0);
+s32 func_801792C0(s32 i) {
+    return D_801C3908[i];
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_801792DC);
+SVECTOR *func_801792DC(s32 i) {
+    return &D_801C38F8[i]->rot;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_801792F8);
+Vec3 *func_801792F8(s32 i) {
+    return &D_801C38F8[i]->pos;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_80179314);
+void func_80179314(SVECTOR *rot, s32 i) {
+    D_801C38F8[i]->rot.vx = rot->vx;
+    D_801C38F8[i]->rot.vy = rot->vy;
+    D_801C38F8[i]->rot.vz = rot->vz;
+}
 
 void func_8017935C(Vec3 *pos, s32 i) {
     D_801C38F8[i]->pos.vx = pos->vx;
@@ -75,21 +87,48 @@ void func_8017935C(Vec3 *pos, s32 i) {
     D_801C38F8[i]->pos.vz = pos->vz;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_801793A4);
+Car *func_801793A4(s32 i) {
+    return D_801C38F8[i];
+}
 
 View *func_801793C0(s32 i) {
     return &D_801F5090[i];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_801793E4);
+void func_801793E4(s32 v) {
+    D_801F5090[0].unk0 = v;
+    D_801F5090[1].unk0 = v;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_801793F8);
+s32 func_801793F8(s32 i) {
+    return D_801C3910[i];
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_80179414);
+void func_80179414(s32 v, s32 i) {
+    D_801C3910[i] = v;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_8017942C);
+void func_8017942C(void) {
+    s32 v = 220;
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_80179454);
+    for (i = 1; i >= 0; i--) {
+        D_801C3910[i] = v;
+    }
+}
+
+void func_80179454(Car *cs, s32 v) {
+    D_801F5090[0].unk4 = cs;
+    D_801C369C = v;
+    if (cs) {
+        Car *c = csAlloc();
+
+        D_801F5090[1].unk4 = c;
+        func_80164274(c, cs->obj);
+    } else {
+        D_801F5090[1].unk4 = 0;
+    }
+}
 
 Car *func_801794B8(s32 i) {
     return D_801F5090[i].unk4;
@@ -123,9 +162,25 @@ void viewSetBgColor(s32 r, s32 g, s32 b) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_801795BC);
+/* the background colour of view i, in both buffers */
+void func_801795BC(s32 i, u8 r, u8 g, u8 b) {
+    if (D_801C38F8[i]) {
+        ViewEnv *env = D_801C3900[i];
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_80179610);
+        env->b[0].draw.r0 = r;
+        env->b[0].draw.g0 = g;
+        env->b[0].draw.b0 = b;
+        env->b[1].draw.r0 = r;
+        env->b[1].draw.g0 = g;
+        env->b[1].draw.b0 = b;
+    }
+}
+
+void func_80179610(s32 *r, s32 *g, s32 *b) {
+    *r = D_801C30D4[0];
+    *g = D_801C30D4[1];
+    *b = D_801C30D4[2];
+}
 
 void viewGetCentre(s32 i, s32 *x, s32 *y) {
     *x = D_801C2E34[D_801C3908[i]].w / 2;
@@ -134,13 +189,25 @@ void viewGetCentre(s32 i, s32 *x, s32 *y) {
 
 INCLUDE_ASM("asm/main/nonmatchings/view", func_801796BC);
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_8017976C);
+s32 func_8017976C(void) {
+    return D_801C369C;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_80179778);
+void func_80179778(void) {
+    D_801C369C = 1;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_80179788);
+/* PAL: lower on the screen, and 256 lines */
+void func_80179788(DISPENV *disp) {
+    disp->screen.y += 16;
+    disp->screen.h = 256;
+    disp->screen.w = 256;
+    disp->pad0 = 1;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_801797B4);
+s32 func_801797B4(s32 i) {
+    return D_801C3910[i];
+}
 
 s32 viewGetProjH(s32 i) {
     return D_801C2E34[D_801C3908[i]].projH;
@@ -151,7 +218,9 @@ void viewGetDisplaySize(s32 *w, s32 *h) {
     *h = D_801C2E34[D_801C3908[0]].dispH;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_8017985C);
+s32 func_8017985C(void) {
+    return D_801C3698;
+}
 
 /* a second copy of memCopyWords */
 void memCopyWords2(s32 *dst, s32 *src, s32 n) {
@@ -162,6 +231,8 @@ void memCopyWords2(s32 *dst, s32 *src, s32 n) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_80179894);
+ViewEnv *func_80179894(s32 i) {
+    return D_801C3900[i];
+}
 
 } /* extern "C" */

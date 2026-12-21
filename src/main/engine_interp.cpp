@@ -2,6 +2,9 @@
 
 extern "C" {
 
+/* this file's own variables: defined here, so reached through $gp */
+s16 D_801C38F0;
+
 INCLUDE_ASM("asm/main/nonmatchings/engine_interp", func_80176C1C);
 
 s32 func_80176CBC(s32 a, s32 b, s32 t) {
@@ -10,7 +13,9 @@ s32 func_80176CBC(s32 a, s32 b, s32 t) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_interp", func_80176CF0);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_interp", func_80176DCC);
+void func_80176DCC(void) {
+    D_801C38F0 = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_interp", func_80176DD8);
 

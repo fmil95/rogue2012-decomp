@@ -1558,13 +1558,12 @@ void func_801F94E4(Cards *cards) {
     func_801F9518(cards, 1);
 }
 
-#ifdef NON_MATCHING
-/* score 12: card and card << 6 get each other's saved registers */
 void func_801F9518(Cards *cards, s32 card) {
     s32 i;
+    s32 port = card;
 
     for (i = 0; i < 15; i++) {
-        Slot *s = &cards->slot[card][i];
+        Slot *s = &cards->slot[port][i];
         s32 r;
         u16 tp;
 
@@ -1576,22 +1575,19 @@ void func_801F9518(Cards *cards, s32 card) {
         setSprt16(&s->icon);
         setRGB0(&s->icon, 0x80, 0x80, 0x80);
         setUV0(&s->icon, 0, i * 16);
-        s->tx = card << 6;
+        s->tx = port << 6;
         s->ty = i * 16 + 0x100;
         func_8015B7B4(&s->icon, 0);
         tp = func_8015B5AC(0, 0, s->tx, 0x100);
         setDrawTPage(&s->tpage, 0, 0, tp);
-        s->cx = (card << 6) + 0x80;
+        s->cx = (port << 6) + 0x80;
         s->cy = i + 0x100;
         s->icon.clut = func_8015B5E8(s->cx, s->cy);
-        s->x = i % 3 * 28 + (card != 0 ? 0xC0 : 0x35);
+        s->x = i % 3 * 28 + (port != 0 ? 0xC0 : 0x35);
         s->y = i / 3 * 27 + 0x34;
         setXY0(&s->icon, s->x, s->y);
     }
 }
-#else
-INCLUDE_ASM("asm/memc/nonmatchings/memc", func_801F9518);
-#endif
 
 void func_801F96E8(void *self, s32 db, u8 *show) {
     s32 i;
