@@ -36,7 +36,7 @@ file (splat subsegments `.rodata`/`cpp`/`.data`); calls to main-executable C lib
 | `FUN.BIN` | 6/7 | `func_801F57C8` (C draft under `NON_MATCHING`) |
 | `PARK.BIN` | 19/19 | |
 | `SANFRAN.BIN` | 19/19 | |
-| `SHELL.BIN` | 0/19 built (18/19 matched in `src/shell/shell.cpp`) | all; the cpp is switched on once `func_801F5A0C` matches (shared rodata) |
+| `SHELL.BIN` | 18/19 | `func_801F5A0C` (C draft under `NON_MATCHING`) |
 | `A51.BIN` | 27/28 | `func_801F82E4` (C draft under `NON_MATCHING`) |
 | `VEGAS.BIN` | 27/28 | `func_801F740C` (C draft under `NON_MATCHING`) |
 | `AIRPORT.BIN` | 29/29 | |

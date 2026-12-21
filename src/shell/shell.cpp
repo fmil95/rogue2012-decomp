@@ -156,9 +156,8 @@ void func_801F59F8(void) {
 /* options menu
  * NON_MATCHING: same instruction count and layout as the target; what is left is loop-invariant
  * motion (the target never hoists D_801F92DC / D_801C36C0 out of the main loop, yet keeps &pw in a
- * stack slot) and the register choices that follow from it. Every other function in this file matches.
- * SHELL.BIN still builds from src/shell/shell.c: this function's rodata shares "SHELL\\OPT.TMS" with
- * func_801F6BCC, so the cpp layout can only be switched on once this function matches. */
+ * stack slot) and the register choices that follow from it. */
+#ifdef NON_MATCHING
 s32 func_801F5A0C(void *buf, Options *opt) {
     s32 done = 0;
     s32 music;
@@ -501,6 +500,30 @@ s32 func_801F5A0C(void *buf, Options *opt) {
     opt->ctrl[1] = ctrl[1];
     return 1;
 }
+#else
+INCLUDE_ASM("asm/shell/nonmatchings/shell", func_801F5A0C);
+
+/* the rest of func_801F5A0C's rodata; "SHELL\\OPT.TMS" is shared with func_801F6BCC */
+INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F571C);
+
+INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F572C);
+
+INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F5730);
+
+INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F5734);
+
+INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F573C);
+
+INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F574C);
+
+INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F5754);
+
+INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F5760);
+
+INCLUDE_RODATA("asm/shell/nonmatchings/shell", jtbl_801F576C);
+#endif
+
+extern const char D_801F571C[];
 
 /* extras menu */
 void func_801F6BCC(s32 db, s32 *ys, s32 pad, void *buf) {
@@ -550,7 +573,7 @@ void func_801F6BCC(s32 db, s32 *ys, s32 pad, void *buf) {
                 func_801F7994(db, buf, pad);
                 break;
             }
-            func_8013841C(buf, "SHELL\\OPT.TMS", D_801F92DC);
+            func_8013841C(buf, D_801F571C, D_801F92DC);
             func_80133658();
             func_80138370(0, D_801F92DC[0], 0, 0);
             func_80138370(1, D_801F92DC[0], 0, 0);
@@ -1399,5 +1422,9 @@ s32 func_801F8F70(s32 first, void *buf, Options *opt) {
     }
     return 8;
 }
+
+
+/* two stray bytes ("c ") that pad .rodata out to .text in the original */
+extern const u16 D_801F59F6 = 0x2063; /* "c " */
 
 }
