@@ -43,6 +43,7 @@ file (splat subsegments `.rodata`/`cpp`/`.data`); calls to main-executable C lib
 | `SOCAL.BIN` | 37/38 | `func_801F8234` (C draft under `NON_MATCHING`) |
 | `MEMC.BIN` | 25/29 | `func_801F5864`, `func_801F725C` (save and load screens, still asm); `func_801F9518`, `func_801F9958` (C drafts under `NON_MATCHING`) |
 | `DC.BIN` | 51/54 | `func_801F55C8`, `func_801F5F44`, `func_801F7104` (C drafts under `NON_MATCHING`) |
+| `NUKE.BIN` | 35/42 | `func_801F6C0C`, `func_801F7210`, `func_801F99A0`, `func_801FA148`, `func_801FA318`, `func_801FA4EC`, `func_801FADFC` (C drafts under `NON_MATCHING`) |
 
 `MOVIE.BIN` holds no game code: it is entirely PsyQ **libpress** (`LIBPRESS.OBJ`: `DecDCTReset` ... `DecDCToutCallback`
 and their `MDEC_*` helpers; `VLC.OBJ`: `DecDCTvlcSize`, `DecDCTvlc`; `TABLE.OBJ`: the VLC tables), an older build than

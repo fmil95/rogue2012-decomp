@@ -1096,7 +1096,7 @@ void func_801F77C8(Beam *b) {
                 }
             }
         }
-        func_8010B62C(D_801C34EC->unk6220, 0x5C, 0);
+        func_8010B62C(D_801C34EC->unk6220.vals, 0x5C, 0);
     } else {
         b->timer = 301;
         for (i = 0; i < nc; i++) {
@@ -1124,7 +1124,7 @@ void func_801F77C8(Beam *b) {
             func_801253C8(&b->lift->pos, &pl->unk1E4);
         }
         b->lift->pos.vz -= 8000;
-        func_8010B62C(D_801C34EC->unk6220, 0x5D, 10);
+        func_8010B62C(D_801C34EC->unk6220.vals, 0x5D, 10);
     }
 }
 

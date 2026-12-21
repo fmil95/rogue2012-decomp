@@ -721,7 +721,7 @@ void func_801F6854(Slot *s) {
                 case 7:
                     s->pl->score = 0;
                     func_801F6D08(s);
-                    func_8010B62C(D_801C34EC->unk6220, 0x61, 0);
+                    func_8010B62C(D_801C34EC->unk6220.vals, 0x61, 0);
                     break;
                 }
                 if (s->unk9 >= 2 && s->unk9 <= 3) {
@@ -845,7 +845,7 @@ void func_801F71E8(Slot *s, Player *pl) {
         func_801254DC(&D_801F94AC, 0x650, -0x11A8, 0x898);
         func_801544FC(D_801C34EC->unk496C, &pl->unk1E4, &D_801F94AC);
     } else if (pl->score <= 1000) {
-        func_8010B62C(D_801C34EC->unk6220, 0x60, 0);
+        func_8010B62C(D_801C34EC->unk6220.vals, 0x60, 0);
         SetSound(0x1D, 0x1D);
         func_8013BDCC(D_801C34F4, 0, 0);
     }

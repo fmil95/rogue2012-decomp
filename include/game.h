@@ -42,7 +42,8 @@ typedef struct Obj {
         } f;
     } hdr;
     u8 state;
-    u8 pad5[0x10 - 0x5];
+    u8 pad5[0xC - 0x5];
+    s32 unkC;
     struct Obj *unk10;
     struct Obj *unk14;
     struct Obj *unk18;
@@ -100,15 +101,21 @@ typedef struct Player {
     u8 unk9A;
     u8 pad9B[0x9F - 0x9B];
     u8 unk9F;
-    u8 padA0[0xCC - 0xA0];
+    u8 padA0[0xBA - 0xA0];
+    u8 unkBA;
+    u8 padBB[0xCC - 0xBB];
     s32 unkCC;
     u8 padD0[0xE0 - 0xD0];
     s32 unkE0;
     u8 padE4[0xF4 - 0xE4];
     s32 unkF4;
-    u8 padF8[0x182 - 0xF8];
+    u8 padF8[0x10C - 0xF8];
+    s32 unk10C;
+    u8 pad110[0x182 - 0x110];
     s16 unk182;
-    u8 pad184[0x1E4 - 0x184];
+    u8 pad184[0x19E - 0x184];
+    u8 unk19E;
+    u8 pad19F[0x1E4 - 0x19F];
     Vec3 unk1E4; /* position */
     u8 pad1F0[0x1F8 - 0x1F0];
     s32 unk1F8;
@@ -118,7 +125,9 @@ typedef struct Player {
     Vec3 unk220;
     u8 pad22C[0x244 - 0x22C];
     Vec3 unk244;
-    u8 pad250[0x264 - 0x250];
+    u8 pad250[0x254 - 0x250];
+    s32 unk254;
+    u8 pad258[0x264 - 0x258];
     Weapons weapons;
     u8 pad2B9[0x2D0 - 0x2B9];
     s32 unk2D0;
@@ -132,7 +141,11 @@ typedef struct Player {
     s16 unk50C;
     u8 pad50E[0x537 - 0x50E];
     u8 unk537;
-    u8 pad538[0x738 - 0x538];
+    u8 pad538[0x6F0 - 0x538];
+    s16 unk6F0;
+    u8 pad6F2[0x704 - 0x6F2];
+    s16 unk704;
+    u8 pad706[0x738 - 0x706];
     Car *unk738;
     u8 pad73C[0x740 - 0x73C];
     struct Particle *unk740;
@@ -141,7 +154,8 @@ typedef struct Player {
     u8 pad7BC[0x7C0 - 0x7BC];
     s32 unk7C0;
     s32 unk7C4;
-    u8 pad7C8[0x7D0 - 0x7C8];
+    u8 pad7C8[0x7CC - 0x7C8];
+    s32 unk7CC;
     s32 unk7D0;
     u8 pad7D4[0x7DC - 0x7D4];
     s32 score;
@@ -156,6 +170,10 @@ typedef struct FocusTarget {
     u8 pad18[0x1C - 0x18];
     struct Player *unk1C;
     s32 unk20;
+    u8 pad24[0x50 - 0x24];
+    s16 unk50; /* model id */
+    u8 pad52[0x5C - 0x52];
+    s16 unk5C; /* part id */
 } FocusTarget;
 
 /* 0x20-byte entries in Game at 0x164C */
@@ -195,6 +213,12 @@ typedef struct Lane {
     u8 padC[0x11C - 0xC];
 } Lane;
 
+/* per-player values (func_801011E4) and a count walked by func_80108D60 */
+typedef struct Stats {
+    s32 vals[0xF3];
+    s32 count;
+} Stats;
+
 typedef struct Game {
     u8 pad0[0x7D8];
     s32 unk7D8; /* game type */
@@ -203,10 +227,13 @@ typedef struct Game {
     u8 pad3C2C[0x3C44 - 0x3C2C];
     u8 unk3C44[0x496C - 0x3C44];
     u8 unk496C[0x6220 - 0x496C];
-    u8 unk6220[0xB744 - 0x6220];
+    Stats unk6220;
+    u8 pad65F0[0xB744 - 0x65F0];
     Focus focus;
     Player players[10];
-    u8 pad10EB8[0x1136C - 0x10EB8];
+    u8 pad10EB8[0x1106D - 0x10EB8];
+    u8 unk1106D;
+    u8 pad1106E[0x1136C - 0x1106E];
     Lane lanes[4]; /* AIRPORT: plane lanes (unkA, unkB busy; unk6 open) */
     u8 pad117DC[0x11C08 - 0x117DC];
     Car *unk11C08;
@@ -220,7 +247,8 @@ typedef struct Game {
     s32 unk1270C;
     u8 pad12710[0x12728 - 0x12710];
     s32 unk12728; /* cars in unk1240C */
-    u8 pad1272C[0x12754 - 0x1272C];
+    s32 unk1272C;
+    u8 pad12730[0x12754 - 0x12730];
     s32 unk12754;
     u8 pad12758[0x127AE - 0x12758];
     u8 unk127AE[2];
