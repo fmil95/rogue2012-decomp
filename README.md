@@ -36,14 +36,14 @@ file (splat subsegments `.rodata`/`cpp`/`.data`); calls to main-executable C lib
 | `FUN.BIN` | 6/7 | `func_801F57C8` (C draft under `NON_MATCHING`) |
 | `PARK.BIN` | 19/19 | |
 | `SANFRAN.BIN` | 19/19 | |
-| `SHELL.BIN` | 18/19 | `func_801F5A0C` (C draft under `NON_MATCHING`) |
-| `A51.BIN` | 27/28 | `func_801F82E4` (C draft under `NON_MATCHING`) |
-| `VEGAS.BIN` | 27/28 | `func_801F740C` (C draft under `NON_MATCHING`) |
+| `SHELL.BIN` | 19/19 | |
+| `A51.BIN` | 28/28 | |
+| `VEGAS.BIN` | 28/28 | |
 | `AIRPORT.BIN` | 29/29 | |
-| `SOCAL.BIN` | 37/38 | `func_801F8234` (C draft under `NON_MATCHING`) |
-| `MEMC.BIN` | 25/29 | `func_801F5864`, `func_801F725C` (save and load screens, still asm); `func_801F9518`, `func_801F9958` (C drafts under `NON_MATCHING`) |
-| `DC.BIN` | 51/54 | `func_801F55C8`, `func_801F5F44`, `func_801F7104` (C drafts under `NON_MATCHING`) |
-| `NUKE.BIN` | 35/42 | `func_801F6C0C`, `func_801F7210`, `func_801F99A0`, `func_801FA148`, `func_801FA318`, `func_801FA4EC`, `func_801FADFC` (C drafts under `NON_MATCHING`) |
+| `SOCAL.BIN` | 38/38 | |
+| `MEMC.BIN` | 26/29 | `func_801F5864`, `func_801F725C` (save and load screens), `func_801F9518` (C drafts under `NON_MATCHING`) |
+| `DC.BIN` | 53/54 | `func_801F7104` (C draft under `NON_MATCHING`) |
+| `NUKE.BIN` | 39/42 | `func_801F6C0C`, `func_801F99A0`, `func_801FADFC` (C drafts under `NON_MATCHING`) |
 
 **`SLUS_006.43`** is split per function (`src/main/*.cpp`, one `INCLUDE_ASM` each) along the layout found by the
 Tokatta007 Rogue Trip decomp: two words at `800EFA20`, code to `800F27B0`, a rodata island (jump tables, then strings)

@@ -918,10 +918,15 @@ void func_801F82A4(Obj *obj) {
     func_801F8428(&D_801F9448[idx], obj);
 }
 
-INCLUDE_ASM("asm/a51/nonmatchings/a51", func_801F82E4);
-#ifdef NON_MATCHING
 /* Same behaviour; the original loads D_801C34F4 for the final call before it copies the
  * guard's position, and adds the array base after scaling the index. */
+/* plays the current sound at the guard's car */
+static inline void PlayAt(Guard *gd) {
+    SetSoundPos(&gd->car->pos);
+    D_801C31CC.unk18 = 0x3C;
+    func_8013BDCC(D_801C34F4, 0, 0);
+}
+
 void func_801F82E4(void) {
     s32 best = -1;
     s32 near = 0;
@@ -942,11 +947,8 @@ next:
         goto next;
     }
     SetSound(0x28, 0x2A);
-    SetSoundPos(&D_801F9448[near].car->pos);
-    D_801C31CC.unk18 = 0x3C;
-    func_8013BDCC(D_801C34F4, 0, 0);
+    PlayAt(&D_801F9448[near]);
 }
-#endif
 
 void func_801F83F4(Guard *gd, s32 idx) {
     gd->idx = idx;

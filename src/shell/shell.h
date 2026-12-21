@@ -99,6 +99,7 @@ void func_8017DE0C(void);
 
 s32 func_801F5A0C(void *buf, Options *opt);
 void func_801F6BCC(s32 db, s32 *ys, s32 pad, void *buf);
+s32 func_801F6F20(s32 pad);
 s32 func_801F7004(s32 *idx, char *pw, s32 *codes);
 void func_801F7190(Options *opt);
 void func_801F74E4(void *buf, s32 db, s32 pad);
@@ -110,7 +111,6 @@ void func_801F8858(void);
 void func_801F8988(void);
 s32 func_801F8C50(s32 n, s32 pad);
 
-extern const char D_801F571C[];
 
 #ifdef __cplusplus
 }

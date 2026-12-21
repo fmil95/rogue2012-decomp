@@ -74,8 +74,10 @@ void func_801F556C(Drop *d, Car *car) {
     func_80125518(&d->car->unk4C, 0, 0, 0);
 }
 
-/* the focus pointer and the ofs address swap registers (s3/s4) */
-#ifdef NON_MATCHING
+static inline Focus *GetFocus(Game *g) {
+    return &g->focus;
+}
+
 void func_801F55C8(Drop *d, s32 arg1, s32 arg2, s32 arg3) {
     SVECTOR ofs = { 0, 0, 100 };
     Vec3 vel = { 0 };
@@ -83,7 +85,7 @@ void func_801F55C8(Drop *d, s32 arg1, s32 arg2, s32 arg3) {
     s32 id;
     s32 state;
 
-    focus = &D_801C34EC->focus;
+    focus = GetFocus(D_801C34EC);
     if (func_80124A94(D_801C34EC, focus->unk18, &id)) {
         state = D_801C34EC->focus.unk24[id];
         if (state == 1) {
@@ -125,9 +127,6 @@ void func_801F55C8(Drop *d, s32 arg1, s32 arg2, s32 arg3) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/dc/nonmatchings/dc", func_801F55C8);
-#endif
 
 void func_801F5868(Drop *d) {
     Contact c;
@@ -264,14 +263,9 @@ void func_801F5F20(Heli *h, Car *car) {
     h->shadow->unkD = 0;
 }
 
-/* registers for car and the waypoint direction are swapped (s0/s1) */
-#ifdef NON_MATCHING
 void func_801F5F44(Heli *h) {
     Car *car;
     Vec3 *dir;
-    s32 t;
-    s32 rx;
-    bool landed;
 
     car = h->car;
     if (car == 0) {
@@ -303,10 +297,10 @@ void func_801F5F44(Heli *h) {
     case 0:
     case 1:
         if (ABS(h->rot.vz - dir->vz) < 0x200) {
-            t = func_80178A1C() * 15600 / 1000;
+            s32 t = func_80178A1C() * 15600 / 1000;
             h->vel.vy = func_80176CBC(h->vel.vy, t, 1);
             car->rot.vy = func_80176CBC(car->rot.vy, 0, 1);
-            rx = 0x2AA;
+            s32 rx = 0x2AA;
             if (h->vel.vy == t) {
                 rx = 0x71;
             }
@@ -320,9 +314,9 @@ void func_801F5F44(Heli *h) {
             h->wp++;
         }
         break;
-    case 2:
+    case 2: {
         if (car->pos.vz > 0x20) {
-            t = func_80178A1C() * 4875 / 1000;
+            s32 t = func_80178A1C() * 4875 / 1000;
             if (ABS(h->rot.vz - dir->vz) < 0x200) {
                 h->vel.vy = func_80176CBC(h->vel.vy, t, 1);
                 car->rot.vy = func_80176CBC(car->rot.vy, 0, 1);
@@ -338,7 +332,7 @@ void func_801F5F44(Heli *h) {
             h->vel.vy = 0;
             car->rot.vx = func_80176CBC(car->rot.vx, 0, 3);
         }
-        landed = func_801250C8(&car->pos, &h->wps[h->wp]) < 0x140 && car->pos.vz <= 0x20;
+        bool landed = func_801250C8(&car->pos, &h->wps[h->wp]) < 0x140 && car->pos.vz <= 0x20;
         if (landed) {
             car->pos.vz = 0x20;
             if (h->unk8++ >= 0x97) {
@@ -348,16 +342,16 @@ void func_801F5F44(Heli *h) {
             }
         }
         break;
+    }
     case 3:
         if (car->pos.vz < 400) {
-            rx = 0x155;
             h->vel.vy = func_80176CBC(h->vel.vy, func_80178A1C() * 3900 / 1000, 1);
             h->rot.vx = -0x31C;
+            car->rot.vx = func_80176CBC(car->rot.vx, 0x155, 1);
         } else {
-            rx = 0x71;
             h->vel.vy = func_80176CBC(h->vel.vy, func_80178A1C() * 9750 / 1000, 1);
+            car->rot.vx = func_80176CBC(car->rot.vx, 0x71, 1);
         }
-        car->rot.vx = func_80176CBC(car->rot.vx, rx, 1);
         if (func_801250C8(&car->pos, &h->wps[h->wp]) < 0x140) {
             h->wp = 0;
         }
@@ -368,13 +362,12 @@ void func_801F5F44(Heli *h) {
     func_80125518(&h->shadow->rot, 0, 0, car->rot.vz);
     func_801254DC(&h->shadow->pos, car->pos.vx, car->pos.vy, 0x18);
     func_8015A05C(&h->shadow->rot, &h->shadow->mat);
-    if (h->hp < 0x14 && rand() < 0x5DC) {
-        func_8011BC6C(&car->pos, &D_801FA6C0, (rand() & 0x1F) + 0x14, 8, 0, 0);
+    if (h->hp < 0x14) {
+        if (rand() < 0x5DC) {
+            func_8011BC6C(&car->pos, &D_801FA6C0, (rand() & 0x1F) + 0x14, 8, 0, 0);
+        }
     }
 }
-#else
-INCLUDE_ASM("asm/dc/nonmatchings/dc", func_801F5F44);
-#endif
 
 void func_801F66D8(Heli *h) {
     Vec3 d;

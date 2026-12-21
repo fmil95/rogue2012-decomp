@@ -33,6 +33,10 @@ static inline void SetSoundPos(Vec3 *pos) {
 
 /* the boss: a driven car following the level path */
 
+static inline Player *BossPlayer(Boss *b) {
+    return b->unk15C;
+}
+
 void func_801F54A0(Boss *b) {
     b->car = 0;
     b->unk140 = 0;
@@ -659,8 +663,6 @@ void func_801F70D4(Boss *b) {
     }
 }
 
-/* a stray load of vel.vz at the end of the push-up branch, and the ground height add is scheduled differently */
-#ifdef NON_MATCHING
 void func_801F7210(Boss *b) {
     Contact c;
     Vec3 push;
@@ -702,6 +704,7 @@ void func_801F7210(Boss *b) {
                 b->car->pos.vy += push.vy;
             }
             b->car->pos.vz += push.vz;
+            s32 vz = b->vel.vz; /* unused */
         } else {
             b->car->pos.vx += push.vx;
             b->car->pos.vy += push.vy;
@@ -715,7 +718,7 @@ void func_801F7210(Boss *b) {
         b->unk80 = 0;
         b->unk7F = 0;
     } else if (c.hits[1].hit) {
-        b->unkF0 = b->car->pos.vz + c.hits[1].depth - 0x1B8;
+        b->unkF0 = b->car->pos.vz - 0x1B8 + c.hits[1].depth;
     } else {
         b->unkF0 = -80000;
     }
@@ -723,9 +726,6 @@ void func_801F7210(Boss *b) {
         func_801F754C(b, &c);
     }
 }
-#else
-INCLUDE_ASM("asm/nuke/nonmatchings/nuke", func_801F7210);
-#endif
 
 void func_801F754C(Boss *b, Contact *c) {
     s32 n = 100;
@@ -1444,7 +1444,7 @@ void func_801F8F7C(Boss *b) {
     }
 }
 
-/* the target loads b->unk15C again for each use instead of reusing one load, which also swaps the saved registers */
+/* only the registers differ: b and the constant 1 swap s3/s4 */
 #ifdef NON_MATCHING
 void func_801F99A0(Boss *b) {
     Car *car = b->car;
@@ -1479,11 +1479,11 @@ void func_801F99A0(Boss *b) {
         func_80125518(&rot, b->unkAC, 0, b->unkA8);
         func_8015A05C(&rot, (MATRIX *)D_801FBC40);
         b->vel.vx = 0;
-        b->vel.vy = b->unk15C->unk208.vy >> 6;
+        b->vel.vy = BossPlayer(b)->unk208.vy >> 6;
         b->vel.vz = 0;
         b->unk154 = func_801129F4(&car->pos, (MATRIX *)D_801FBC40, &b->vel, 0x43);
-            rot.vy = 0;
             rot.vx = b->unkAC;
+            rot.vy = 0;
             rot.vz = b->unkA8;
             Shoot(D_801C34EC, 4, &car->pos, &rot, b->unk150, 0x212, car->obj->hdr.f.unk2);
             b->unk8C = 1;
@@ -1513,7 +1513,7 @@ void func_801F99A0(Boss *b) {
         func_80125518(&rot, b->unkAC, 0, b->unkA8);
         func_8015A05C(&rot, (MATRIX *)D_801FBC40);
         b->vel.vx = 0;
-        b->vel.vy = b->unk15C->unk208.vy >> 6;
+        b->vel.vy = BossPlayer(b)->unk208.vy >> 6;
         b->vel.vz = 0;
         b->unk154 = func_801129F4(&car->pos, (MATRIX *)D_801FBC40, &b->vel, 0x43);
         } else if (b->unk98 > 60) {
@@ -1571,11 +1571,11 @@ void func_801F99A0(Boss *b) {
             if (b->unk94 > 250) {
                 b->car->obj = b->unk140;
             }
-        } else if (b->unk15C->unk208.vy == 0) {
+        } else if (BossPlayer(b)->unk208.vy == 0) {
             b->unk8C = 1;
-        } else if (b->unk15C->unk208.vy < 0) {
+        } else if (BossPlayer(b)->unk208.vy < 0) {
             b->unk8C = 9;
-        } else if (b->unk15C->unk208.vy < b->unk15C->unkCC) {
+        } else if (BossPlayer(b)->unk208.vy < BossPlayer(b)->unkCC) {
             b->unk8C = 2;
         } else {
             b->unk8C = 3;
@@ -1594,8 +1594,15 @@ void func_801F99A0(Boss *b) {
 INCLUDE_ASM("asm/nuke/nonmatchings/nuke", func_801F99A0);
 #endif
 
-/* the target loads b->unk15C again for each use instead of reusing one load, which also swaps the saved registers */
-#ifdef NON_MATCHING
+
+static inline s32 GetStat(Stats *stats, s32 id) {
+    return stats->vals[id];
+}
+
+static inline void SetStat(Stats *stats, s32 id, s32 val) {
+    func_801011E4(stats->vals, id, val, 0);
+}
+
 void func_801FA148(Boss *b, s32 a1, s32 dmg, s32 a3) {
     s32 reset = 0;
 
@@ -1611,7 +1618,7 @@ void func_801FA148(Boss *b, s32 a1, s32 dmg, s32 a3) {
     } else {
         bool healed = b->unk94 >= 250 && b->unk7B;
         if (healed) {
-            func_801011E4(D_801C34EC->unk6220.vals, b->unk15C->unk7CC, 6, 0);
+            SetStat(&D_801C34EC->unk6220, BossPlayer(b)->unk7CC, 6);
             b->unk7B = 0;
             b->car->obj = b->unk140;
             reset = 1;
@@ -1619,7 +1626,7 @@ void func_801FA148(Boss *b, s32 a1, s32 dmg, s32 a3) {
         } else {
             bool dead = b->unk94 <= 0 && b->unk15C->unk8C == 0;
             if (dead && a1) {
-                func_8014662C(b->unk15C);
+                func_8014662C(b->unk15C, a1, dmg, a3);
             }
         }
     }
@@ -1629,18 +1636,15 @@ void func_801FA148(Boss *b, s32 a1, s32 dmg, s32 a3) {
         func_80144150(b->unk15C);
         func_80147764(b->unk15C, 0xB4);
         b->unk15C->unk10C = b->unk94;
-        s32 *vals = D_801C34EC->unk6220.vals;
 
-        func_801011E4(vals, b->unk15C->unk7CC, vals[b->unk15C->unk7CC], 0);
+        Player *pl = b->unk15C;
+        Stats *stats = &D_801C34EC->unk6220;
+
+        SetStat(stats, pl->unk7CC, GetStat(stats, BossPlayer(b)->unk7CC));
     }
     b->unk15C->unk10C = b->unk94;
 }
-#else
-INCLUDE_ASM("asm/nuke/nonmatchings/nuke", func_801FA148);
-#endif
 
-/* the target loads b->unk15C again for each use instead of reusing one load, which also swaps the saved registers */
-#ifdef NON_MATCHING
 void func_801FA318(Boss *b) {
     Vec3 pos;
     Vec3 d;
@@ -1670,7 +1674,7 @@ void func_801FA318(Boss *b) {
     b->unk7E ^= 1;
     func_80124FC8(&car->pos, &pos, &pos);
     func_80125464(&rot, &car->rot);
-    rot.vx = rot.vx - (b->unk15C->unk6F0 + b->unk15C->unk704) + 0xC1;
+    rot.vx = rot.vx - (BossPlayer(b)->unk6F0 + BossPlayer(b)->unk704) + 0xC1;
     b->unk150 = func_80123940(D_801C34EC, b->unk15C, 2, &car->pos, &rot);
     if (b->unk150) {
         func_80125050(&pos, &b->unk150->pos, &d);
@@ -1681,11 +1685,7 @@ void func_801FA318(Boss *b) {
     }
     Shoot(D_801C34EC, 0x18, &pos, &rot, b->unk150, 0x212, car->obj->hdr.f.unk2);
 }
-#else
-INCLUDE_ASM("asm/nuke/nonmatchings/nuke", func_801FA318);
-#endif
-/* the target loads b->unk15C again for each use instead of reusing one load, which also swaps the saved registers */
-#ifdef NON_MATCHING
+
 void func_801FA4EC(Boss *b) {
     Car *car = b->car;
     Vec3 pos;
@@ -1695,8 +1695,8 @@ void func_801FA4EC(Boss *b) {
     s32 i;
 
     func_80125464(&rot, &car->rot);
-    rot.vx = rot.vx - (b->unk15C->unk6F0 + b->unk15C->unk704) + 0xC1;
-    bool back = b->unk15C->unkBA && b->unk7B;
+    rot.vx = rot.vx - (BossPlayer(b)->unk6F0 + BossPlayer(b)->unk704) + 0xC1;
+    bool back = BossPlayer(b)->unkBA && b->unk7B;
     if (back) {
         rot.vx += 0x800;
         rot.vz += 0x800;
@@ -1712,7 +1712,7 @@ void func_801FA4EC(Boss *b) {
         b->unkAA = car->rot.vz - dir.vz;
         mathBoundSAngle(&b->unkAA);
         b->unkAC = dir.vx;
-        bool grab = b->unk15C->unkBA && b->unk7B == 0;
+        bool grab = BossPlayer(b)->unkBA && b->unk7B == 0;
         if (grab) {
             if (!b->unk82) {
                 b->unk82 = 1;
@@ -1736,12 +1736,8 @@ void func_801FA4EC(Boss *b) {
             rot.vy = 0;
             rot.vx = dir.vx - 0x71;
             rot.vz = dir.vz;
-            i = 0;
-        loop:
-            if (i < 10) {
-                i++;
+            for (i = 0; i < 10; i++) {
                 Shoot(D_801C34EC, 0x1A, &pos, &rot, b->unk150, 0x212, car->obj->hdr.f.unk2);
-                goto loop;
             }
         } else if (b->unkEC < 0x1900) {
             if (b->unk7B == 0) {
@@ -1755,8 +1751,8 @@ void func_801FA4EC(Boss *b) {
             func_80125050(&pos, &b->unk150->pos, &d);
             func_80125130(&d, &dir);
             rot.vy = 0;
-            rot.vz = dir.vz;
             rot.vx = dir.vx;
+            rot.vz = dir.vz;
             Shoot(D_801C34EC, 0x17, &pos, &rot, b->unk150, 0x212, car->obj->hdr.f.unk2);
         }
     } else {
@@ -1771,9 +1767,6 @@ void func_801FA4EC(Boss *b) {
         Shoot(D_801C34EC, 0x17, &pos, &rot, b->unk150, 0x212, car->obj->hdr.f.unk2);
     }
 }
-#else
-INCLUDE_ASM("asm/nuke/nonmatchings/nuke", func_801FA4EC);
-#endif
 
 /* play a sound at pos (0: no position) */
 void func_801FA92C(void *self, s32 id, Vec3 *pos) {

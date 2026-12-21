@@ -93,9 +93,8 @@ void func_801F56F8(Obj *obj, s32 arg1) {
 /* a target was hit: score its bonus, count hits on the five big targets */
 INCLUDE_ASM("asm/fun/nonmatchings/fun", func_801F57C8);
 #ifdef NON_MATCHING
-/* Same behaviour; still differs in register use: the original keeps `focus` in two
- * registers (s0 for the sparkle, s1 afterwards) and reads player->score before the
- * object type. */
+/* Same behaviour; one copy is missing: the original keeps `focus` in s0 for the sparkle and
+ * in s1 afterwards. */
 static inline void Sparkle(Focus *focus) {
     Vec3 pos;
 
@@ -136,8 +135,10 @@ void func_801F57C8(s32 arg0, Obj *obj) {
                     pl = actor->unk7D0;
                     game = D_801C34EC;
                     player = &game->players[pl];
-                    player->score += pts = bonus[OBJ_TYPE(obj) - 0x2A9];
+                    s32 score = player->score;
+                    pts = bonus[OBJ_TYPE(obj) - 0x2A9];
                     D_801F5BB8[pl] += pts;
+                    player->score = score + pts;
                     if (pts > 0) {
                         func_801544FC(game->unk496C, focus->pos, &actor->unk1E4);
                         D_801F5BFC = pts;

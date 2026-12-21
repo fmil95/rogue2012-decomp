@@ -644,31 +644,25 @@ s16 func_801F7358(Slot *s, s16 ang) {
     return ang;
 }
 
-#ifdef NON_MATCHING
-/* score 29: the target walks the reels with an end pointer, and tests a == 3, 2, 1 one at a time */
-static inline bool IsEven(SVECTOR *r) {
-    return r->vx == 0 || r->vx == 0x600 || r->vx == -0x400;
-}
-
-static inline bool IsOdd(SVECTOR *r) {
-    return r->vx == 0x400 || r->vx == -0x600 || r->vx == -0x200;
-}
-
 void func_801F740C(Slot *s) {
-    s32 a = 0;
-    s32 b = 0;
-    SVECTOR *r;
+    s8 a = 0;
+    s8 b = 0;
+    s32 i;
 
-    for (r = s->reel; r < &s->reel[3]; r++) {
-        if (IsEven(r)) {
+    for (i = 0; i < 3; i++) {
+        if (s->reel[i].vx == 0 || s->reel[i].vx == 0x600 || s->reel[i].vx == -0x400) {
             a++;
         }
-        if (IsOdd(r)) {
+        if (s->reel[i].vx == 0x400 || s->reel[i].vx == -0x600 || s->reel[i].vx == -0x200) {
             b++;
         }
     }
-    if (a == 3 || a == 2 || a == 1) {
-        s->unk9 = a;
+    if (a == 3) {
+        s->unk9 = 3;
+    } else if (a == 2) {
+        s->unk9 = 2;
+    } else if (a == 1) {
+        s->unk9 = 1;
     } else {
         s->unk9 = 0;
     }
@@ -676,9 +670,6 @@ void func_801F740C(Slot *s) {
         s->unk9 = 7;
     }
 }
-#else
-INCLUDE_ASM("asm/vegas/nonmatchings/vegas", func_801F740C);
-#endif
 
 /* the racers */
 

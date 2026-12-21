@@ -292,7 +292,7 @@ void func_8016A274(s32, s32, Vec3 *, s32, Probe *);
 void func_801011E4(s32 *, s32, s32, s32);
 void func_8010B7C8(Player *);
 void func_80142AF8(Player *);
-void func_8014662C(Player *);
+void func_8014662C(Player *, s32, s32, s32);
 void func_80147764(Player *, s32);
 Car *func_80123940(Game *, Player *, s32, Vec3 *, SVECTOR *);
 

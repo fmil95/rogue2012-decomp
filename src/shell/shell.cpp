@@ -52,11 +52,7 @@ void func_801F59F8(void) {
     D_801F933C = 0;
 }
 
-/* options menu
- * NON_MATCHING: same instruction count and layout as the target; what is left is loop-invariant
- * motion (the target never hoists D_801F92DC / D_801C36C0 out of the main loop, yet keeps &pw in a
- * stack slot) and the register choices that follow from it. */
-#ifdef NON_MATCHING
+/* options menu */
 s32 func_801F5A0C(void *buf, Options *opt) {
     s32 done = 0;
     s32 music;
@@ -73,22 +69,17 @@ s32 func_801F5A0C(void *buf, Options *opt) {
     s32 sub = 0;
     s32 db = 1;
     player = 0;
-    pad = 0;
     s32 sfx = (opt->sfx + 8) * 10 / 83;
-    diff = opt->difficulty;
     music = (opt->music + 9) * 10 / 127;
+    pad = 0;
+    diff = opt->difficulty;
     char pw[9] = "        ";
     s32 codes[20] = {
         0x0000, 0x642D, 0x28E3, 0x0B8F, 0x2BA3, 0x2CE2, 0x1964, 0x63E3, 0x10DC, 0x54E6,
         0x165F, 0x06B2, 0x4991, 0x129C, 0x2D7B, 0x031C, 0x07A6, 0x097B, 0x086F, 0x07E9,
     };
     s32 n;
-    s32 i;
-    s32 y;
-    s32 r;
-    s32 c;
 
-    s32 *py = dy;
     ctrl[0] = opt->ctrl[0];
     ctrl[1] = opt->ctrl[1];
     func_8013841C(buf, "SHELL\\OPT.TMS", D_801F92DC);
@@ -102,9 +93,7 @@ s32 func_801F5A0C(void *buf, Options *opt) {
         db = db == 0;
         func_8015C66C(func_80133934(db));
         func_8015C838(func_80133958(db));
-        n = 0;
-    item:
-        if (D_801F9238[n] != 0) {
+        for (n = 0; D_801F9238[n] != 0; n++) {
             if (n == sel) {
                 if (sub != 0) {
                     func_80167088(0, 0x64, 0x64, 0x14);
@@ -125,17 +114,18 @@ s32 func_801F5A0C(void *buf, Options *opt) {
             }
             switch (sel) {
             case 0:
-                func_80138370(db, D_801F92DC[imgs[0] + diff], 0xC8, py[diff]);
+                func_80138370(db, D_801F92DC[imgs[0] + diff], 0xC8, dy[diff]);
                 break;
             case 1:
                 if (sub != 0) {
-                    func_80138370(db, D_801F92DC[imgs[1] + pad], 0xC4, py[pad] - 6);
+                    func_80138370(db, D_801F92DC[imgs[1] + pad], 0xC4, dy[pad] - 6);
                 }
                 break;
             case 2:
                 func_80167228(2, 0xC9, 0x3E, pw + 1);
                 if (sub == 7) {
-                    r = func_801F7004(&idx, pw, codes);
+                    s32 i;
+                    s32 r = func_801F7004(&idx, pw, codes);
                     func_8013AF34(r == 0 ? 0x30 : 0x2D);
                     if (idx == 15) {
                         func_801F8988();
@@ -175,21 +165,19 @@ s32 func_801F5A0C(void *buf, Options *opt) {
                 } else if (sub == 2) {
                     func_80138370(db, D_801F92DC[imgs[3] + 2], 0xF0, 0x5D);
                 }
-                for (i = 0, y = 0x52; i < music; i++, y -= 5) {
+                for (s32 i = 0, y = 0x52; i < music; y -= 5, i++) {
                     func_80138370(db, D_801F92DC[imgs[3]], 0xCD, y);
                 }
-                for (i = 0, y = 0x52; i < sfx; i++, y -= 5) {
+                for (s32 i = 0, y = 0x52; i < sfx; y -= 5, i++) {
                     func_80138370(db, D_801F92DC[imgs[3]], 0xF0, y);
                 }
                 break;
             case 4:
                 break;
             }
-            n++;
-            goto item;
         }
         if (sel == 2 && sub != 0) {
-            c = func_801F6F20(0);
+            s32 c = func_801F6F20(0);
             if (c != 0) {
                 if (sub != 7) {
                     func_8013AF34(0x2F);
@@ -208,6 +196,8 @@ s32 func_801F5A0C(void *buf, Options *opt) {
                 }
                 pw[sub] = '!';
             } else if (func_8016B6DC(0x800, 0)) {
+                s32 i;
+
                 pw[0] = ' ';
                 for (i = 1; i < 7; i++) {
                     pw[i] = ' ';
@@ -223,9 +213,9 @@ s32 func_801F5A0C(void *buf, Options *opt) {
             if (func_8016B6DC(0x40, 0)) {
                 func_8013AF34(0x2D);
                 func_801F74E4((u8 *)buf + 0x61A80, db, pad);
-                sub = 0;
                 func_80138370(0, D_801F92DC[0], 0, 0);
                 func_80138370(1, D_801F92DC[0], 0, 0);
+                sub = 0;
             }
             if (func_8016B6DC(0x4000, 0)) {
                 pad++;
@@ -399,28 +389,6 @@ s32 func_801F5A0C(void *buf, Options *opt) {
     opt->ctrl[1] = ctrl[1];
     return 1;
 }
-#else
-INCLUDE_ASM("asm/shell/nonmatchings/shell", func_801F5A0C);
-
-/* the rest of func_801F5A0C's rodata; "SHELL\\OPT.TMS" is shared with func_801F6BCC */
-INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F571C);
-
-INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F572C);
-
-INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F5730);
-
-INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F5734);
-
-INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F573C);
-
-INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F574C);
-
-INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F5754);
-
-INCLUDE_RODATA("asm/shell/nonmatchings/shell", D_801F5760);
-
-INCLUDE_RODATA("asm/shell/nonmatchings/shell", jtbl_801F576C);
-#endif
 
 /* extras menu */
 void func_801F6BCC(s32 db, s32 *ys, s32 pad, void *buf) {
@@ -470,7 +438,7 @@ void func_801F6BCC(s32 db, s32 *ys, s32 pad, void *buf) {
                 func_801F7994(db, buf, pad);
                 break;
             }
-            func_8013841C(buf, D_801F571C, D_801F92DC);
+            func_8013841C(buf, "SHELL\\OPT.TMS", D_801F92DC);
             func_80133658();
             func_80138370(0, D_801F92DC[0], 0, 0);
             func_80138370(1, D_801F92DC[0], 0, 0);

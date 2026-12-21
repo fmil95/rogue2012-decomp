@@ -932,8 +932,6 @@ void func_801F8138(Prop *pr, s32 type) {
     }
 }
 
-#ifdef NON_MATCHING
-/* score 7: the target works out both band offsets before the first test */
 void func_801F8234(Mesh *m) {
     u8 *prim;
     Color *c;
@@ -949,9 +947,9 @@ void func_801F8234(Mesh *m) {
             for (j = 0; j < 4; j++, c++) {
                 band = c->c.r;
                 if ((u8)(band - 8) < 7) {
-                    k = band - 8;
-                    D_801F8FE8[D_801FA1C8[k] + D_801FA1A8[k]] = c;
-                    D_801FA1A8[k]++;
+                    band -= 8;
+                    D_801F8FE8[D_801FA1C8[band] + D_801FA1A8[band]] = c;
+                    D_801FA1A8[band]++;
                 } else if ((u8)(band - 1) < 7) {
                     k = band - 1;
                     D_801F98C8[D_801FA1C8[k] + D_801FA1B8[k]] = c;
@@ -963,9 +961,6 @@ void func_801F8234(Mesh *m) {
         m->dirty = 0;
     }
 }
-#else
-INCLUDE_ASM("asm/socal/nonmatchings/socal", func_801F8234);
-#endif
 
 void func_801F8374(s32 dt) {
     Color col;
