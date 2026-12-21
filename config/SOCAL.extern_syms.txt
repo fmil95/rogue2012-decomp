@@ -1,0 +1,2 @@
+memset = 0x80154ABC;
+rand = 0x80154ACC;
