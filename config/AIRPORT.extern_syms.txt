@@ -1,1 +1,3 @@
 rand = 0x80154ACC;
+dbInitCsForAModel = 0x80114368;
+mathBoundAngle = 0x8016408C;

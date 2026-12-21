@@ -1,12 +1,4 @@
-#include "common.h"
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_801770C8);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80177830);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80177884);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80177A98);
+#include "main.h"
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80177B1C);
 
@@ -14,7 +6,22 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80177C2C);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80177C7C);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80177CC4);
+/* is point p within radius r of centre c? (a radius too large to square says yes) */
+s32 hdpIsPtInSphere(s32 *p, s32 r, s32 *c) {
+    s32 d[3];
+    s32 sum;
+
+    if (r <= 0xB504) {
+        d[0] = p[0] - c[0];
+        d[1] = p[1] - c[1];
+        d[2] = p[2] - c[2];
+        sum = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+        if (sum < 0 || sum >= r * r) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80177D5C);
 
@@ -34,7 +41,12 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80178810);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_801788A0);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_801788E4);
+/* root counter 2 plus the ticks its interrupt has counted */
+u32 GetCurTics(void) {
+    u32 low = GetRCnt(RCntCNT2);
+
+    return D_801C2DF0 + low;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80178910);
 
@@ -139,7 +151,14 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80179808);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017985C);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80179868);
+/* a second copy of memCopyWords */
+void memCopyWords2(s32 *dst, s32 *src, s32 n) {
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        *dst++ = *src++;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80179894);
 
@@ -175,7 +194,11 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017A458);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017A470);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017A54C);
+/* stop the sound library and the memory card library */
+void func_8017A54C(void) {
+    SsEnd();
+    MemCardEnd();
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", SsEnd);
 
@@ -259,7 +282,9 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017CC14);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017CC78);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017CD30);
+s32 func_8017CD30(s32 mode, u_char *result) {
+    return CdSync(mode, result);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017CD50);
 
@@ -291,6 +316,11 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_b", CdGetToc2);
 void func_8017D4BC(void) {
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017D4C4);
+/* TM2's cdPlayerBaseCtor has this shape, with the table pointer first */
+CdPlayer *func_8017D4C4(CdPlayer *p) {
+    p->vtbl = D_800F54F4;
+    p->track = -1;
+    return p;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017D4E4);

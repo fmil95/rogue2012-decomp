@@ -275,6 +275,13 @@ extern SoundReq D_801C31CC;
 
 int rand(void); /* func_80154ACC */
 
+/* main executable engine functions (names from TM2-Decomp, docs/TM2_CARRYOVER.md) */
+Car *dbInitCsForAModel(Obj *model); /* a coordinate system for a model */
+Car *csAlloc(void);
+void mathBoundSVector(SVECTOR *v);  /* wrap angles into [-2048, 2048) */
+void mathBoundAngle(s32 *a);
+void mathBoundSAngle(s16 *a);
+
 #ifdef __cplusplus
 }
 #endif

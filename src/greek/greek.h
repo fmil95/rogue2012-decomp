@@ -87,7 +87,6 @@ struct Statue : Driver, Listener {
 
 void func_80100630(Statue *);
 void func_8010FCF0(Player *, s32);
-Car *func_80114368(Obj *);
 void func_80116204(Statue *, Car *, void *, s32, s32, s32);
 void func_801174C8(Statue *, s32);
 void func_801181F0(Statue *);
@@ -101,7 +100,6 @@ void func_8013CEA0(Sfx *, s32);
 void func_8013CEBC(Sfx *, Vec3 *, s32);
 void func_8013CF68(Sfx *);
 void func_8015A05C(SVECTOR *, MATRIX *); /* RotMatrixYXZ */
-void func_8016408C(s32 *);
 void func_801683EC(Car *, void *, s32, MATRIX *, Vec3 *);
 s32 func_80176C1C(s32, s32, s32);
 s32 func_80176CBC(s32, s32, s32);

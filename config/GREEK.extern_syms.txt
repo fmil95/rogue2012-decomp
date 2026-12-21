@@ -1,2 +1,4 @@
 /* main-executable C library stubs that GREEK.BIN calls by name (BIOS A0 table entries) */
 rand = 0x80154ACC;
+dbInitCsForAModel = 0x80114368;
+mathBoundAngle = 0x8016408C;

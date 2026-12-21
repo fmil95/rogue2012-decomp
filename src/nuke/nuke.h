@@ -11,7 +11,6 @@ extern "C" {
 
 void func_8010B62C(void *, s32, s32);
 void func_8010FCF0(Player *, s32);
-Car *func_80114368(Obj *);
 void func_8011B7D4(Vec3 *, s32, s32);
 void func_8011B93C(s32);
 s32 func_8011BC6C(Vec3 *, Vec3 *, s32, s32, s32, s32);
@@ -53,10 +52,7 @@ void func_8014A344(void *, s32, Vec3 *, SVECTOR *, Car *, s32, s32, s32);
 void func_801544FC(void *, Vec3 *, void *);
 void func_8015A05C(SVECTOR *, MATRIX *); /* RotMatrixYXZ */
 s32 func_8015A62C(s32, s32); /* ratan2 */
-void func_8016408C(s32 *);
-void func_801640EC(s16 *);
 void func_80164168(Car *);
-Car *func_801641F8(void);
 void func_80164274(Car *, Obj *);
 void func_80164F34(Obj *, Vec3 *, SVECTOR *, s32, s32);
 void func_8016D6BC(Obj *, s32);
@@ -299,7 +295,6 @@ void func_80142AF8(Player *);
 void func_8014662C(Player *);
 void func_80147764(Player *, s32);
 Car *func_80123940(Game *, Player *, s32, Vec3 *, SVECTOR *);
-void func_80163F4C(SVECTOR *);
 
 void func_8013C9C0(s32, s32, Vec3 *, s32);
 

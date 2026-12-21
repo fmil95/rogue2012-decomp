@@ -153,7 +153,7 @@ Vec3 *func_801F5918(Blimp *b, s8 i) {
     d.vy = b->wps[i].vy - b->car->pos.vy;
     d.vz = b->wps[i].vz - b->car->pos.vz;
     func_80125130(&d, &D_801F896C);
-    func_8016408C(&D_801F896C.vz);
+    mathBoundAngle(&D_801F896C.vz);
     return &D_801F896C;
 }
 
@@ -308,7 +308,7 @@ void func_801F5F34(Boat *bt) {
                 pl->unk4FC = car;
                 pl->unk86 = 1;
                 pl->unk450 = 0x200 - (rand() & 0x3FF);
-                func_8016408C(&pl->unk450);
+                mathBoundAngle(&pl->unk450);
                 pl->unk537 = 1;
                 pl->unk50C = 0x3C;
                 func_80148A00(pl, 4);
@@ -784,7 +784,7 @@ void func_801F7C5C(Racer *rc, s32 idx) {
 void func_801F7C6C(Racer *rc, Obj *obj, s32 arg2) {
     Racer *self;
 
-    rc->car = func_80114368(obj);
+    rc->car = dbInitCsForAModel(obj);
     self = &D_801F8984[rc->idx];
     D_801F8FCC[rc->idx] = func_8012A0B8(D_801C34F0, 2, self, &rc->car->pos);
     rc->unk31C = 3;
@@ -911,7 +911,7 @@ void func_801F8138(Prop *pr, s32 type) {
         func_801254DC(&pr->pos, -0x1000, 0x2420, 0);
         break;
     case 0xFDD:
-        D_801FA1DC = func_80114368((Obj *)pr);
+        D_801FA1DC = dbInitCsForAModel((Obj *)pr);
         D_801FA1DC->unkD = 3;
         func_801254DC(&D_801FA1DC->pos, -0x1000, 0x18E0, 0);
         break;

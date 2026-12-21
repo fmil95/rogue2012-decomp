@@ -163,7 +163,6 @@ void func_8013CEBC(void *, Vec3 *, s32);
 s32 func_8015A62C(s32, s32); /* ratan2 */
 s32 func_8011BC6C(Vec3 *, Vec3 *, s32, s32, s32, s32);
 void func_8011FE34(Game *, s32, s32);
-Car *func_80114368(Obj *);
 s32 func_8012A0B8(s32, s32, Listener *, Vec3 *);
 void func_8012376C(Game *, Car *, s32);
 Player *func_801244FC(Game *, s32);
@@ -177,7 +176,6 @@ void func_8012A154(s32, SVECTOR *, s32, s32, s32, s32);
 void func_801253F4(SVECTOR *, Vec3 *);
 void func_80144150(Player *);
 void func_80148A00(Player *, s32);
-void func_801640EC(s16 *);
 s32 func_801250C8(Vec3 *, Vec3 *);
 void func_80125130(Vec3 *, Vec3 *);
 void func_801253C8(Vec3 *, Vec3 *);
@@ -192,7 +190,6 @@ void func_8013CF68(void *);
 void func_801544FC(void *, Vec3 *, void *);
 void func_8014A344(void *, s32, Vec3 *, SVECTOR *, s32, s32, s32, s32);
 void func_8015A05C(SVECTOR *, MATRIX *); /* RotMatrixYXZ */
-void func_8016408C(s32 *);
 void func_80164F34(Obj *, Vec3 *, SVECTOR *, s32, s32);
 void func_8016D6BC(Obj *, s32);
 void func_8016F740(MATRIX *, Vec3 *, Vec3 *);
@@ -298,7 +295,6 @@ struct Boat : Listener {
     Obj *unk50;
 };
 
-Car *func_801641F8(void);
 void func_80164168(Car *);
 void func_80164274(Car *, Obj *);
 void func_801F795C(Boat *b);

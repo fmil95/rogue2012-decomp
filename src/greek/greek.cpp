@@ -52,7 +52,7 @@ void func_801F553C(Statue *st, Obj *obj, s32 type) {
 
     switch (type) {
     case 0x186:
-        st->car = func_80114368(obj);
+        st->car = dbInitCsForAModel(obj);
         self = &D_801F5E64[st->idx];
         D_801F6504[st->idx] = func_8012A0B8(D_801C34F0, 2, self, &st->car->pos);
         break;
@@ -185,7 +185,7 @@ void func_801F565C(Statue *st) {
         }
         st->unk344 = func_80176C1C(st->unk344, turn, 3);
         v = st->car->rot.vz - st->unk1C;
-        func_8016408C(&v);
+        mathBoundAngle(&v);
         turn = v * 0x2AA / 1024;
         if (turn > 0x2AA) {
             turn = 0x2AA;

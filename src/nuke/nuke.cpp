@@ -226,9 +226,9 @@ void func_801F59F0(Boss *b) {
     func_80125050(&car->pos, &b->unk150->pos, &d);
     func_80125130(&d, &dir);
     b->unkA8 = dir.vz;
-    func_801640EC(&b->unkA8);
+    mathBoundSAngle(&b->unkA8);
     b->unkAA = car->rot.vz - dir.vz;
-    func_801640EC(&b->unkAA);
+    mathBoundSAngle(&b->unkAA);
     b->unkAC = dir.vx;
     if (b->unk90 == 3) {
         b->unkA0++;
@@ -460,7 +460,7 @@ void func_801F67DC(Boss *b) {
         }
         car->rot.vz = func_80176C1C(car->rot.vz, b->unk1C, 3);
         d = car->rot.vz - b->unk1C;
-        func_801640EC(&d);
+        mathBoundSAngle(&d);
         if (ABS(d) <= 0x70) {
             car->rot.vy = func_80176CBC(car->rot.vy, 0, 3);
         } else {
@@ -498,7 +498,7 @@ void func_801F6A00(Boss *b) {
         }
         car->rot.vz = func_80176C1C(car->rot.vz, b->unk1C, 5);
         d = car->rot.vz - b->unk1C;
-        func_801640EC(&d);
+        mathBoundSAngle(&d);
         if (ABS(d) <= 0x70) {
             car->rot.vy = func_80176CBC(car->rot.vy, 0, 3);
         } else {
@@ -577,7 +577,7 @@ void func_801F6C0C(Boss *b) {
             b->unk7F = 0;
             car->rot.vz = func_80176C1C(car->rot.vz, b->unk1C, 5);
             d = car->rot.vz - b->unk1C;
-            func_801640EC(&d);
+            mathBoundSAngle(&d);
             tgt = 0;
             if (ABS(d) > 0x70) {
                 tgt = -0xE3;
@@ -935,7 +935,7 @@ void func_801F7C4C(Boss *b) {
         car->rot.vx = func_80176C1C(car->rot.vx, 0, 1);
         car->rot.vz = func_80176C1C(car->rot.vz, b->unk1C, 9);
         d = car->rot.vz - b->unk1C;
-        func_801640EC(&d);
+        mathBoundSAngle(&d);
         if (ABS(d) <= 0x70) {
             car->rot.vy = func_80176CBC(car->rot.vy, 0, 3);
         } else {
@@ -1078,7 +1078,7 @@ void func_801F8444(Boss *b) {
     } else {
         car->rot.vz = func_80176C1C(car->rot.vz, b->unk1C, 5);
         d = car->rot.vz - b->unk1C;
-        func_801640EC(&d);
+        mathBoundSAngle(&d);
         if (ABS(d) <= 0x70) {
             car->rot.vy = func_80176CBC(car->rot.vy, 0, 3);
         } else {
@@ -1472,9 +1472,9 @@ void func_801F99A0(Boss *b) {
         b->unkEC = func_801250C8(&d, 0);
         func_80125130(&d, &dir);
         b->unkA8 = dir.vz;
-        func_801640EC(&b->unkA8);
+        mathBoundSAngle(&b->unkA8);
         b->unkAA = car->rot.vz - dir.vz;
-        func_801640EC(&b->unkAA);
+        mathBoundSAngle(&b->unkAA);
         b->unkAC = dir.vx;
         func_80125518(&rot, b->unkAC, 0, b->unkA8);
         func_8015A05C(&rot, (MATRIX *)D_801FBC40);
@@ -1506,9 +1506,9 @@ void func_801F99A0(Boss *b) {
         b->unkEC = func_801250C8(&d, 0);
         func_80125130(&d, &dir);
         b->unkA8 = dir.vz;
-        func_801640EC(&b->unkA8);
+        mathBoundSAngle(&b->unkA8);
         b->unkAA = car->rot.vz - dir.vz;
-        func_801640EC(&b->unkAA);
+        mathBoundSAngle(&b->unkAA);
         b->unkAC = dir.vx;
         func_80125518(&rot, b->unkAC, 0, b->unkA8);
         func_8015A05C(&rot, (MATRIX *)D_801FBC40);
@@ -1701,16 +1701,16 @@ void func_801FA4EC(Boss *b) {
         rot.vx += 0x800;
         rot.vz += 0x800;
     }
-    func_80163F4C(&rot);
+    mathBoundSVector(&rot);
     b->unk150 = func_80123940(D_801C34EC, b->unk15C, 2, &car->pos, &rot);
     if (b->unk150) {
         func_80125050(&car->pos, &b->unk150->pos, &d);
         b->unkEC = func_801250C8(&d, 0);
         func_80125130(&d, &dir);
         b->unkA8 = dir.vz;
-        func_801640EC(&b->unkA8);
+        mathBoundSAngle(&b->unkA8);
         b->unkAA = car->rot.vz - dir.vz;
-        func_801640EC(&b->unkAA);
+        mathBoundSAngle(&b->unkAA);
         b->unkAC = dir.vx;
         bool grab = b->unk15C->unkBA && b->unk7B == 0;
         if (grab) {

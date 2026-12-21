@@ -122,9 +122,12 @@ stubs, GPU/GTE setters and vector math. Facts it established that apply here:
 
 ## Suggested order for the PS-EXE
 
-1. Split `SLUS_006.43` into functions following the layout above (today `main_rest.s` is one blob).
+1. Split `SLUS_006.43` into functions following the layout above (done).
 2. Mark the SDK addresses as library code and leave them in asm (done: `config/SLUS_006.43.sdk.tsv`, checked by `make`).
 3. Port the 49 tier-1 functions, renaming globals to Rogue Trip's; rename the overlay prototypes in the
-   table above at the same time.
+   table above at the same time (done: 47 are C, and every one matched at once with `-O2 -fvolatile`. The
+   two left, renderNearSplitTri and renderNearSplitQuad, are hand-written asm in TM2 as well; with
+   renderNearPolys and renderNearLinkPrims they are now `src/main/near_pass.s`, kept as asm. Functions that only share TM2's shape keep their address names. The five engine functions the
+   overlays call are declared in `include/game.h`).
 4. Use tier 2 as drafts; for the rewritten game code, use TM2's `docs/` (car record blocks, game events,
    main loop) for meaning only.

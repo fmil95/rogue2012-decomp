@@ -15,6 +15,11 @@ mipsel-linux-gnu-cpp -Iinclude -I"$sdk_include" -undef -Wall -Wno-endif-labels "
     -D__GNUC__=2 -Dmips -D__mips__ -D__mips -Dpsx -D__psx__ -D__psx \
     -D_PSYQ -D__EXTENSIONS__ -D_MIPSEL -D_LANGUAGE_C -DLANGUAGE_C -DINCLUDE_ASM_USE_MACRO_INC=1 \
     -MMD -MF "$out.d" -MT "$out" "$in" > "$tmp/in.i"
+# the object also depends on the asm files that INCLUDE_ASM/INCLUDE_RODATA pull in, so a re-split rebuilds it
+sed -nE 's/^[[:space:]]*INCLUDE_(ASM|RODATA)\("([^"]+)", *([A-Za-z0-9_]+)\);.*/\2\/\3.s/p' "$in" | sort -u > "$tmp/asm.txt" || true
+if [[ -s $tmp/asm.txt ]]; then
+    { printf '%s:' "$out"; printf ' %s' $(cat "$tmp/asm.txt"); printf '\n'; sed 's/$/:/' "$tmp/asm.txt"; } >> "$out.d"
+fi
 WINEDEBUG=-all wine "$cc1" -quiet -mcpu=3000 -mgas -msoft-float -fgnu-linker -G"$g" "$@" "$tmp/in.i" -o "$tmp/out.s"
 # gcc puts jump tables under `.align 3`, but ASPSX left them word aligned (8 of the
 # overlays' 11 jump tables sit at 4 mod 8), so cap the alignment at a word

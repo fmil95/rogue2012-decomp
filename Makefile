@@ -36,9 +36,13 @@ PSYQ_CC1       := $(PSYQ44)/bin/cc1psx.exe
 PSYQ_CC1_MD5   := $(shell cut -d' ' -f1 tools/psyq44_cc1psx.md5)
 PSYQ_CC1PL     := $(PSYQ44)/bin/cc1plpsx.exe
 PSYQ_CC1PL_MD5 := $(shell cut -d' ' -f1 tools/psyq44_cc1plpsx.md5)
-# SLUS_006.43: -O2 -G8 with ASPSX 2.56, as found by the Tokatta007 Rogue Trip decomp (some original
-# files also used -fvolatile or -mno-split-addresses: give those their own flags when they turn up)
-CFLAGS         := -O2
+# SLUS_006.43: -O2 -G8 with ASPSX 2.56, as found by the Tokatta007 Rogue Trip decomp. The SingleTrac
+# code was built with -fvolatile, as TM2-Decomp's units are (every access through a pointer is
+# volatile: reloaded after a store, never in a delay slot); main's file was not (the Rogue Trip
+# decomp: -fvolatile breaks 801345EC there)
+CFLAGS         := -O2 -fvolatile
+# without -fvolatile: main's file, and the setters in funcs_a.c (with it, their stores move)
+$(BUILD)/src/main/game_main.o $(BUILD)/src/main/funcs_a.o: CFLAGS := -O2
 CC_ASPSX       := 2.56
 CC_G           := 8
 # the level overlays: -fvolatile, -G0, ASPSX 2.67
@@ -50,7 +54,8 @@ export PYTHON := $(abspath $(PY))
 
 C_FILES   := $(shell find src -name '*.c')
 CPP_FILES := $(shell find src -name '*.cpp')
-S_FILES   := $(shell find asm -name '*.s' -not -path '*/nonmatchings/*')
+# asm/: splat output; src/: hand-written asm (splat hasm segments), kept as asm and not counted as matched C
+S_FILES   := $(shell find asm -name '*.s' -not -path '*/nonmatchings/*') $(shell find src -name '*.s')
 O_FILES   := $(C_FILES:%.c=$(BUILD)/%.o) $(CPP_FILES:%.cpp=$(BUILD)/%.o) $(S_FILES:%.s=$(BUILD)/%.o)
 
 .PHONY: all setup check-psyq check-psyq44 check clean
@@ -75,6 +80,10 @@ check-psyq44:
 	@test "$$(md5sum $(PSYQ_CC1PL) | cut -d' ' -f1)" = "$(PSYQ_CC1PL_MD5)" || { echo "$(PSYQ_CC1PL) is not the expected PsyQ 4.4 version (md5 $(PSYQ_CC1PL_MD5)). See README.md."; exit 1; }
 
 $(BUILD)/asm/%.o: asm/%.s
+	@mkdir -p $(dir $@)
+	$(CROSS)as -EL -Iinclude -march=r3000 -mtune=r3000 -no-pad-sections -G0 -o $@ $<
+
+$(BUILD)/src/%.o: src/%.s
 	@mkdir -p $(dir $@)
 	$(CROSS)as -EL -Iinclude -march=r3000 -mtune=r3000 -no-pad-sections -G0 -o $@ $<
 

@@ -1,4 +1,4 @@
-#include "common.h"
+#include "main.h"
 
 INCLUDE_ASM("asm/main/nonmatchings/game_main", main);
 
@@ -26,7 +26,25 @@ INCLUDE_ASM("asm/main/nonmatchings/game_main", func_8013689C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_main", func_801369BC);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_main", func_80136A1C);
+/* upload a TIM image (and its CLUT, if it has one) to VRAM */
+void timIntoVRAM(u_long *tim) {
+    RECT rect;
+    GsIMAGE img;
+
+    GsGetTimInfo(tim + 1, &img);
+    rect.x = img.px;
+    rect.y = img.py;
+    rect.w = img.pw;
+    rect.h = img.ph;
+    LoadImage(&rect, img.pixel);
+    if ((img.pmode >> 3) & 1) {
+        rect.x = img.cx;
+        rect.y = img.cy;
+        rect.w = img.cw;
+        rect.h = img.ch;
+        LoadImage(&rect, img.clut);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_main", func_80136AAC);
 
@@ -121,7 +139,10 @@ INCLUDE_ASM("asm/main/nonmatchings/game_main", func_8013B69C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_main", func_8013B6AC);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_main", func_8013B6D4);
+/* TM2's gameGetLevel calls sessionGetLevel(&sessionSettings) here; Rogue Trip calls into the overlay */
+s32 func_8013B6D4(void) {
+    return func_801F5794(D_801B2F1C);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_main", func_8013B6F8);
 

@@ -227,7 +227,7 @@ void func_801F5EF8(Racer *rc, s32 idx) {
 void func_801F5F08(Racer *rc, Obj *obj, s32 kind) {
     Racer *self;
 
-    rc->car = func_80114368(obj);
+    rc->car = dbInitCsForAModel(obj);
     self = &D_801F6D84[rc->idx];
     D_801F7A44[rc->idx] = func_8012A0B8(D_801C34F0, 2, self, &rc->car->pos);
     rc->kind = kind;
@@ -322,7 +322,7 @@ void func_801F5FE8(Racer *rc) {
                 rot.vx = rc->unk328;
                 rot.vy = 0;
                 rot.vz = rc->car->rot.vz;
-                func_801640EC(&rot.vz);
+                mathBoundSAngle(&rot.vz);
                 if (rc->unk32C == 0) {
                     v.vx = 0x20;
                 } else {

@@ -1,2 +1,4 @@
 rand = 0x80154ACC;
 memset = 0x80154ABC; /* emitted by the compiler for zero-initialized locals */
+mathBoundSVector = 0x80163F4C;
+mathBoundSAngle = 0x801640EC;

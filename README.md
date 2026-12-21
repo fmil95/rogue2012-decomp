@@ -55,6 +55,12 @@ is grouped by what it is: `main_a`, `funcs_a`, `main_b`, `game_a` and `game_main
 code after a lone `break` stub at `8017D4E4`. The group edges are a first estimate: move `INCLUDE_ASM` lines between
 files as original file boundaries come out. 5 functions are C (`funcs_a.c`) plus 8 empty ones splat wrote.
 
+**Hand-written assembly is kept as asm in `src/`.** The near-polygon pass (`renderNearPolys`, `renderNearSplitTri`,
+`renderNearLinkPrims`, `renderNearSplitQuad`) was written in assembly by SingleTrac; TM2-Decomp keeps the same four as
+asm. It is a splat `hasm` segment, `src/main/near_pass.s`, which splat writes once and never overwrites. Such files
+carry no `nonmatching` markers and are not counted as decompiled: completion counts C functions against the asm left
+in `asm/*/nonmatchings/`.
+
 **PsyQ library code in `SLUS_006.43` is not decompiled.** `tools/psyq_libmatch.py` reads the PsyQ 4.3/4.4/4.5 `.LIB`
 archives and finds their objects in the executable (immediates and jump targets masked, whole objects first, then
 single exported functions, then opcode similarity for older builds). The result is `config/SLUS_006.43.sdk.tsv`:

@@ -1,2 +1,5 @@
 rand = 0x80154ACC;
 memset = 0x80154ABC; /* emitted by the compiler for zero-initialized locals */
+dbInitCsForAModel = 0x80114368;
+mathBoundAngle = 0x8016408C;
+mathBoundSAngle = 0x801640EC;

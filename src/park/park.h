@@ -87,7 +87,6 @@ void func_80116204(Racer *, Car *, void *, s32, s32, s32);
 void func_801174C8(Racer *, SVECTOR *);
 void func_80119BF4(Racer *);
 void func_8011BC6C(Vec3 *, Vec3 *, s32, s32, s32, s32);
-Car *func_80114368(Obj *);
 s32 func_8012A0B8(s32, s32, Listener *, Vec3 *);
 void func_8012376C(Game *, Car *, s32);
 Player *func_801244FC(Game *, s32);

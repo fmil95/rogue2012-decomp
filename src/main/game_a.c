@@ -1,4 +1,4 @@
-#include "common.h"
+#include "main.h"
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800F56B0);
 
@@ -402,7 +402,14 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80113D0C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011425C);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80114368);
+/* a coordinate system for a model, added to the active list */
+Car *dbInitCsForAModel(Obj *model) {
+    Car *cs = csAlloc();
+
+    func_80164168(cs);
+    func_80164274(cs, model);
+    return cs;
+}
 
 void func_801143B0(void) {
 }
@@ -890,13 +897,47 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DCA0);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DD0C);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DE04);
+/* wait for the next frame and VLC-decode it into the other buffer (Sony's strNextVlc) */
+s32 movieStrNextVlc(DECENV *dec, u32 end) {
+    s32 cnt = 0x800000;
+    u_long *next;
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DEA4);
+    while ((next = movieStrNext(dec, end)) == 0) {
+        if (--cnt == 0) {
+            return -1;
+        }
+    }
+    dec->vlcid = dec->vlcid ? 0 : 1;
+    DecDCTvlc(next, dec->vlcbuf[dec->vlcid]);
+    StFreeRing(next);
+    return 0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DFD8);
+INCLUDE_ASM("asm/main/nonmatchings/game_a", movieStrNext);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012E080);
+/* wait for the frame decode to finish; on a timeout, switch buffers anyway (Sony's strSync, whose
+ * busy-wait counter is volatile) */
+void movieStrSync(DECENV *dec, s32 mode) {
+    volatile u32 cnt = 0x800000;
+
+    while (dec->isdone == 0) {
+        if (--cnt == 0) {
+            dec->isdone = 1;
+            dec->rectid = dec->rectid ? 0 : 1;
+            dec->slice.x = dec->rect[dec->rectid].x;
+            dec->slice.y = dec->rect[dec->rectid].y;
+        }
+    }
+    dec->isdone = 0;
+}
+
+/* seek to loc and start the streaming read */
+void movieStrKickCd(CdlLOC *loc) {
+    while (CdControl(CdlSeekL, (u_char *)loc, 0) == 0) {
+    }
+    while (CdRead2(CdlModeStream | CdlModeSpeed | CdlModeRT) == 0) {
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012E0C8);
 
@@ -954,7 +995,7 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80130C7C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80130CCC);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80130F58);
+INCLUDE_ASM("asm/main/nonmatchings/game_a", vramPlaceTexture);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131240);
 
@@ -968,23 +1009,83 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131AC4);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131B34);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131B40);
+INCLUDE_ASM("asm/main/nonmatchings/game_a", bitmapMarkRect);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131BEC);
+/* is VRAM cell (x, y) free? */
+s32 bitmapIsFreeXY(s32 x, s32 y) {
+    return bitmapIsFree(y, x);
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131C14);
+INCLUDE_ASM("asm/main/nonmatchings/game_a", bitmapIsFree);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131C5C);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131CA8);
+INCLUDE_ASM("asm/main/nonmatchings/game_a", bitmapAddRecord);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131E04);
+INCLUDE_ASM("asm/main/nonmatchings/game_a", bitmapSetKeyTable);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131E10);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131E58);
+/* register a TIM image: upload its pixels (and CLUT) to VRAM and mark the area used, or hand it to
+ * vramPlaceTexture when flag is set; then record it */
+s32 bitmapRegisterTim(u_long *tim, s32 flag, s32 index) {
+    RECT rect;
+    GsIMAGE info;
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131F64);
+    GsGetTimInfo(tim + 1, &info);
+    if (flag != 0) {
+        vramPlaceTexture(&info, index, flag);
+    } else {
+        rect.x = info.px;
+        rect.y = info.py;
+        rect.w = info.pw;
+        rect.h = info.ph;
+        LoadImage(&rect, info.pixel);
+        bitmapMarkRect(rect.x, rect.y, rect.w, rect.h);
+        if ((info.pmode >> 3) & 1) { /* the TIM has a CLUT */
+            rect.x = info.cx;
+            rect.y = info.cy;
+            rect.w = info.cw;
+            rect.h = info.ch;
+            LoadImage(&rect, info.clut);
+            bitmapMarkRect(rect.x, rect.y, rect.w, rect.h);
+        }
+    }
+    return bitmapAddRecord(&info, index, flag);
+}
+
+/* parse a TIM container ("TXSP", version 0x43): result word, entry count, the key table, then the
+ * entries, each preceded by its size */
+s32 bitmapParseContainer(u32 *data, s32 flag) {
+    u32 size;
+    s32 result;
+    s32 count;
+    s32 i;
+
+    if (data == 0) {
+        return 0;
+    }
+    if (*data != 0x50535854) {
+        exit(-1);
+    }
+    data++;
+    if (*data != 0x43) {
+        exit(-1);
+    }
+    data++;
+    result = *data++;
+    count = *data++;
+    bitmapSetKeyTable(data);
+    data += count;
+    size = *data;
+    for (i = 0; i < count; i++) {
+        data++;
+        bitmapRegisterTim((u_long *)data, flag, i);
+        data += size >> 2;
+        size = *data;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132060);
 

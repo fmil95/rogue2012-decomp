@@ -49,7 +49,7 @@ void func_801F5440(void) {
 
 void func_801F5468(Obj *obj, s32 kind) {
     if (kind == 0x150) {
-        D_801F9478 = func_80114368(obj);
+        D_801F9478 = dbInitCsForAModel(obj);
         D_801F9478->unkC = 0;
         D_801F947C = func_8012A0B8(D_801C34F0, 2, &D_801F9150, &D_801F9478->pos);
     }
@@ -157,20 +157,20 @@ void func_801F564C(Tram *r) {
         func_80125464(&r->unk318, &r->car->rot);
         if (r->unk300 != 0) {
             a = r->rot.vz - r->car->rot.vz;
-            func_8016408C(&a);
+            mathBoundAngle(&a);
             if (a > 0) {
                 b = 0x400;
             } else {
                 b = -0x400;
             }
             b -= r->car->rot.vy;
-            func_8016408C(&b);
+            mathBoundAngle(&b);
             r->unk326 = 0;
         } else {
             s32 tgt;
 
             a = r->car->rot.vz - r->unk1C;
-            func_8016408C(&a);
+            mathBoundAngle(&a);
             b = a * 0x2AA / 1024;
             if (b > 0x2AA) {
                 b = 0x2AA;
@@ -182,7 +182,7 @@ void func_801F564C(Tram *r) {
                 b = b * r->unk278 / r->unk280;
             }
             b -= r->car->rot.vy;
-            func_8016408C(&b);
+            mathBoundAngle(&b);
             if (D_801F9494 != 0) {
                 if (r->unk320 != 0) {
                     tgt = -0x31C;
@@ -200,7 +200,7 @@ void func_801F564C(Tram *r) {
                 r->unk326 = func_80176C1C(r->unk326, 0, 5);
                 r->unk320 = 0;
             }
-            func_801640EC(&r->unk326);
+            mathBoundSAngle(&r->unk326);
         }
         r->unk324 = func_80176C1C(r->unk324, b, 5);
         r->car->rot.vy += r->unk324;
@@ -617,7 +617,7 @@ void func_801F71E8(Slot *s, Player *pl) {
 }
 
 s16 func_801F7358(Slot *s, s16 ang) {
-    func_801640EC(&ang);
+    mathBoundSAngle(&ang);
     if (ang > 0) {
         if (ang < 0xFA) {
             ang = 0;
@@ -750,7 +750,7 @@ void func_801F77A0(Racer *rc, Obj *obj, s32 kind) {
 
     switch (kind) {
     case 0x14A:
-        rc->car2 = func_80114368(obj);
+        rc->car2 = dbInitCsForAModel(obj);
         D_801F9BC0[rc->idx] = func_8012A0B8(D_801C34F0, 2, &D_801F94B8[rc->idx], &rc->car2->pos);
         break;
     case 0x14B:
@@ -976,13 +976,13 @@ void func_801F7910(Racer *rc) {
                     if (rc->unk360 < rc->timer) {
                         t = func_8015A62C(rc->target->pos.vx - rc->car2->pos.vx, rc->target->pos.vy - rc->car2->pos.vy);
                         t = rc->car2->rot.vz - t;
-                        func_8016408C(&t);
+                        mathBoundAngle(&t);
                         if ((t < 0 ? -t : t) < 0x200) {
                             func_801241AC(&rc->car2->pos, rc->unk278 >> 6, rc->target, &a);
                             func_80125050(&rc->car2->pos, &a, &b);
                             u = func_8015A62C(a.vx - rc->car2->pos.vx, a.vy - rc->car2->pos.vy);
                             u = rc->rot.vz - u;
-                            func_8016408C(&u);
+                            mathBoundAngle(&u);
                             if (rc->unk37F != 0) {
                                 u >>= 2;
                             }
@@ -1011,7 +1011,7 @@ void func_801F7910(Racer *rc) {
                                         if (rc->unk370 <= 0) {
                                             func_80125130(&b, &a);
                                             t = rc->car2->rot.vx - a.vx;
-                                            func_8016408C(&t);
+                                            mathBoundAngle(&t);
                                             if ((t < 0 ? -t : t) < 0x71) {
                                                 b.vx = 0;
                                                 b.vy = 0x50;
@@ -1074,7 +1074,7 @@ void func_801F7910(Racer *rc) {
                                 r.vx = rc->unk37A = func_80176C1C(rc->unk37A, a.vx, 3);
                                 r.vy = 0;
                                 r.vz = rc->car2->rot.vz + rc->unk374;
-                                func_801640EC(&r.vz);
+                                mathBoundSAngle(&r.vz);
                                 if (rc->unk380 != 0) {
                                     b.vx = -0x18;
                                 } else {
@@ -1115,7 +1115,7 @@ void func_801F7910(Racer *rc) {
                                     if (rc->unk37E == 0) {
                                         u = func_8015A62C(rc->target->pos.vx - rc->car2->pos.vx, rc->target->pos.vy - rc->car2->pos.vy);
                                         u = rc->car2->rot.vz - u;
-                                        func_8016408C(&u);
+                                        mathBoundAngle(&u);
                                         if ((u < 0 ? -u : u) > 0x400) {
                                             func_800FFB58(rc, rc->unk5A);
                                             rc->unk66 = 1;
@@ -1164,7 +1164,7 @@ void func_801F7910(Racer *rc) {
                     }
                     rc->unk376 = func_80176C1C(rc->unk376, t, 3);
                     u = rc->car2->rot.vz - rc->unk1C;
-                    func_8016408C(&u);
+                    mathBoundAngle(&u);
                     t = u * 0x2AA / 1024;
                     if (t > 0x2AA) {
                         t = 0x2AA;
@@ -1178,7 +1178,7 @@ void func_801F7910(Racer *rc) {
                     rc->unk378 = func_80176C1C(rc->unk378, t, 3);
                     if (rc->unk37F != 0) {
                         t = func_8015A62C(rc->target->pos.vx - rc->car2->pos.vx, rc->target->pos.vy - rc->car2->pos.vy) - rc->car2->rot.vz;
-                        func_8016408C(&t);
+                        mathBoundAngle(&t);
                     } else {
                         t = 0;
                     }
@@ -1197,7 +1197,7 @@ void func_801F7910(Racer *rc) {
         }
         rc->unk350 = rc->car2->rot.vz;
         rc->unk318.vz += rc->unk340;
-        func_801640EC(&rc->unk318.vz);
+        mathBoundSAngle(&rc->unk318.vz);
         if (rc->unk32C != 0) {
             if (rc->unk32C->state) {
                 func_8015A05C(&rc->unk318, &rc->unk334->mat);
@@ -1205,7 +1205,7 @@ void func_801F7910(Racer *rc) {
                 func_8015A05C(&rc->unk318, &rc->unk330->mat);
             }
             rc->unk320.vx += rc->unk344;
-            func_801640EC(&rc->unk320.vx);
+            mathBoundSAngle(&rc->unk320.vx);
             if (rc->unk32C->state) {
                 func_8015A05C(&rc->unk320, &rc->unk33C->mat);
             } else {

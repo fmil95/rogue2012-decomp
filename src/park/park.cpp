@@ -409,7 +409,7 @@ void func_801F6628(Racer *rc, s32 idx) {
 void func_801F6638(Racer *rc, Obj *obj, s32 arg2) {
     Racer *self;
 
-    rc->car = func_80114368(obj);
+    rc->car = dbInitCsForAModel(obj);
     self = &D_801F6A04[rc->idx];
     D_801F7694[rc->idx] = func_8012A0B8(D_801C34F0, 2, self, &rc->car->pos);
     rc->unk2C0 = arg2;

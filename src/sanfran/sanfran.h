@@ -98,7 +98,6 @@ typedef struct Particle {
 } Particle;
 
 s32 func_800FF594(void *, Vec3 *);
-Car *func_80114368(Obj *);
 void func_80116204(Racer *, Car *, void *, s32, s32, s32);
 void func_80119BBC(Racer *);
 void func_80119BF4(Racer *);
@@ -122,7 +121,6 @@ void func_8013CAE0(s32, s32, Vec3 *);
 void func_8014A344(void *, s32, Vec3 *, SVECTOR *, s32, s32, s32, s32);
 void func_801544FC(void *, Vec3 *, void *);
 void func_8015A05C(SVECTOR *, MATRIX *); /* RotMatrixYXZ */
-void func_801640EC(s16 *);
 void func_80164F34(Obj *, Vec3 *, void *, s32, s32);
 void func_8016D6BC(Obj *, s32);
 void func_8016F740(MATRIX *, Vec3 *, Vec3 *);

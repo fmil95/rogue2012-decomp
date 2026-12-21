@@ -10,6 +10,7 @@ options:
 
   asm_path: asm/main
   src_path: src/main
+  hasm_in_src_path: True  # hand-written asm lives in src/main, and splat never overwrites it
   build_path: build
   # create_asm_dependencies: True
 
@@ -92,7 +93,8 @@ segments:
       - [0x65788, c, sdk_a]                 # __main, __start, BIOS stubs, PsyQ libraries, libcomb
       - [0x747A0, c, engine_a]              # SingleTrac engine (clut anim, fileio, hit detection, anim, math)
       - [0x82784, c, sdk_b]                 # PsyQ libsnd/libspu, BIOS event stubs
-      - [0x87EA8, c, engine_b]              # SingleTrac engine (near-poly render, view, sound lists)
+      - [0x87EA8, hasm, near_pass]          # SingleTrac hand-written asm: the near-polygon pass (TM2 has it as asm too)
+      - [0x888FC, c, engine_b]              # SingleTrac engine (view, sound lists)
       - [0x8E2C8, c, tail]                  # after a lone `break` stub
 
   - name: data

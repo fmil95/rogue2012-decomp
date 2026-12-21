@@ -1,10 +1,12 @@
-#include "common.h"
+#include "main.h"
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801719A4);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801719D0);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801719F8);
+void func_801719F8(void) {
+    func_801723EC();
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80171A18);
 

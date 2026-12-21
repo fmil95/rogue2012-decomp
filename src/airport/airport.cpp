@@ -69,7 +69,7 @@ void func_801F5570(Racer *rc, s32 idx) {
 void func_801F5580(Racer *rc, Obj *obj, s32 arg2) {
     Racer *self;
 
-    rc->car = func_80114368(obj);
+    rc->car = dbInitCsForAModel(obj);
     self = &D_801F9098[rc->idx];
     D_801F9D28[rc->idx] = func_8012A0B8(D_801C34F0, 2, self, &rc->car->pos);
     switch (rc->idx) {
@@ -472,7 +472,7 @@ void func_801F5FFC(Plane *p) {
                     func_801F75B8(p);
                     dir = func_801F7630(p, 9);
                     dir->vz += 0x800;
-                    func_8016408C(&dir->vz);
+                    mathBoundAngle(&dir->vz);
                     car->rot.vz = func_80176C1C(car->rot.vz, dir->vz, 1);
                     p->rot.vz = car->rot.vz;
                     if (func_801250C8(&car->pos, &p->wps[9]) < 200) {
