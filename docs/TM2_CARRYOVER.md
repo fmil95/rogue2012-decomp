@@ -123,7 +123,7 @@ stubs, GPU/GTE setters and vector math. Facts it established that apply here:
 ## Suggested order for the PS-EXE
 
 1. Split `SLUS_006.43` into functions following the layout above (today `main_rest.s` is one blob).
-2. Mark the SDK addresses as library code and leave them in asm.
+2. Mark the SDK addresses as library code and leave them in asm (done: `config/SLUS_006.43.sdk.tsv`, checked by `make`).
 3. Port the 49 tier-1 functions, renaming globals to Rogue Trip's; rename the overlay prototypes in the
    table above at the same time.
 4. Use tier 2 as drafts; for the rewritten game code, use TM2's `docs/` (car record blocks, game events,

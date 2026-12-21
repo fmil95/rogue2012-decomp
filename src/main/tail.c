@@ -90,13 +90,13 @@ INCLUDE_ASM("asm/main/nonmatchings/tail", _card_write);
 
 INCLUDE_ASM("asm/main/nonmatchings/tail", _new_card);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_8017F6D4);
+INCLUDE_ASM("asm/main/nonmatchings/tail", _card_clear);
 
 INCLUDE_ASM("asm/main/nonmatchings/tail", lseek);
 
 INCLUDE_ASM("asm/main/nonmatchings/tail", format);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", firstfile);
+INCLUDE_ASM("asm/main/nonmatchings/tail", firstfile2);
 
 INCLUDE_ASM("asm/main/nonmatchings/tail", nextfile);
 
@@ -126,7 +126,7 @@ INCLUDE_ASM("asm/main/nonmatchings/tail", func_8017F8F0);
 
 INCLUDE_ASM("asm/main/nonmatchings/tail", func_8017F904);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_8017F918);
+INCLUDE_ASM("asm/main/nonmatchings/tail", SsInitHot);
 
 INCLUDE_ASM("asm/main/nonmatchings/tail", func_8017F948);
 
@@ -146,17 +146,17 @@ INCLUDE_ASM("asm/main/nonmatchings/tail", func_8017FEDC);
 
 INCLUDE_ASM("asm/main/nonmatchings/tail", _bu_init);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_8017FF28);
-
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_8017FF94);
-
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_8017FFCC);
-
 INCLUDE_ASM("asm/main/nonmatchings/tail", InitCARD);
 
 INCLUDE_ASM("asm/main/nonmatchings/tail", StartCARD);
 
 INCLUDE_ASM("asm/main/nonmatchings/tail", StopCARD);
+
+INCLUDE_ASM("asm/main/nonmatchings/tail", InitCARD2);
+
+INCLUDE_ASM("asm/main/nonmatchings/tail", StartCARD2);
+
+INCLUDE_ASM("asm/main/nonmatchings/tail", StopCARD2);
 
 INCLUDE_ASM("asm/main/nonmatchings/tail", func_80180028);
 
@@ -164,23 +164,23 @@ INCLUDE_ASM("asm/main/nonmatchings/tail", func_80180054);
 
 INCLUDE_ASM("asm/main/nonmatchings/tail", func_80180098);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_80180154);
+INCLUDE_ASM("asm/main/nonmatchings/tail", _patch_card2);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_801801C4);
+INCLUDE_ASM("asm/main/nonmatchings/tail", _copy_memcard_patch);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_801801F8);
+INCLUDE_ASM("asm/main/nonmatchings/tail", _ExitCard);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_80180278);
+INCLUDE_ASM("asm/main/nonmatchings/tail", SetInitPadFlag);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_80180284);
+INCLUDE_ASM("asm/main/nonmatchings/tail", ReadInitPadFlag);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_80180294);
+INCLUDE_ASM("asm/main/nonmatchings/tail", PAD_init);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_80180324);
+INCLUDE_ASM("asm/main/nonmatchings/tail", InitPAD);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_801803B4);
+INCLUDE_ASM("asm/main/nonmatchings/tail", StartPAD);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_801803E4);
+INCLUDE_ASM("asm/main/nonmatchings/tail", StopPAD);
 
 INCLUDE_ASM("asm/main/nonmatchings/tail", func_8018041C);
 
@@ -196,8 +196,8 @@ INCLUDE_ASM("asm/main/nonmatchings/tail", StartPAD2);
 
 INCLUDE_ASM("asm/main/nonmatchings/tail", StopPAD2);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", PAD_init);
+INCLUDE_ASM("asm/main/nonmatchings/tail", PAD_init2);
 
-INCLUDE_ASM("asm/main/nonmatchings/tail", func_801805B8);
+INCLUDE_ASM("asm/main/nonmatchings/tail", EnablePAD);
 
 INCLUDE_ASM("asm/main/nonmatchings/tail", func_80180658);

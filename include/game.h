@@ -2,6 +2,9 @@
 #define GAME_H
 
 #include "common.h"
+#include <sys/types.h>
+#include <abs.h>    /* PsyQ: ABS() */
+#include <libgte.h> /* PsyQ: SVECTOR, CVECTOR, MATRIX */
 
 /* Types shared by the level overlays (FUN, GREEK, GHOST, ...).
  * The overlays were compiled as C++ (PsyQ 4.4 cc1plpsx, -O2 -fvolatile): the
@@ -11,23 +14,6 @@
 typedef struct Vec3 {
     s32 vx, vy, vz;
 } Vec3;
-
-typedef struct SVECTOR {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-
-/* libgte CVECTOR: a colour and a primitive code */
-typedef struct CVECTOR {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 cd;
-} CVECTOR;
-
-typedef struct MATRIX {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
 
 /* level object: kind and type packed in the first halfword */
 typedef struct Obj {

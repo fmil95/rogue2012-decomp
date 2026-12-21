@@ -1,5 +1,7 @@
 #include "common.h"
 
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", __main);
+
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", __start);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80154A5C);
@@ -22,87 +24,87 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_a", srand);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", printf);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80154AFC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", sprintf);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", strlen);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", memchr);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801553AC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", memmove);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015541C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", StSetRing);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015544C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdStatus);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015545C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdMode);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015546C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdLastCom);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015547C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdLastPos);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80155488);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdReset);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801554F4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdFlush);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80155514);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdSetDebug);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80155528);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdComstr);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015555C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdIntstr);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80155590);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdSync);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801555B0);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdReady);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801555D0);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdSyncCallback);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801555E4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdReadyCallback);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801555F8);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdControl);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80155734);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdControlF);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80155868);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdControlB);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801559B4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdMix);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801559D4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdGetSector);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801559F4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdGetSector2);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80155A14);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdDataCallback);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80155A38);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdDataSync);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80155A58);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdIntToPos);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80155B5C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdPosToInt);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80155BDC);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80156138);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CD_sync);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801563B8);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CD_ready);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80156680);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CD_cw);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80156A8C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CD_vol);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80156B14);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CD_flush);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80156BE8);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CD_initvol);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80156CD8);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CD_initintr);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80156D24);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CD_init);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80156F04);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CD_datasync);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015706C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CD_getsector);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015716C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CD_getsector2);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80157258);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CD_set_test_parmnum);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80157264);
 
@@ -110,7 +112,7 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015733C);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", puts);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015735C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdSearchFile);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80157634);
 
@@ -134,143 +136,143 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801581F8);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015828C);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015838C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdReadSync);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80158454);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80158468);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015848C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CdRead2);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80158510);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015853C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", StClearRing);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015859C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", data_ready_callback);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80158628);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", StGetBackloc);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015868C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", StSetStream);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015871C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", StFreeRing);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801587CC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", init_ring_status);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015880C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", StGetNext);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801588CC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", StSetMask);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801588EC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", StCdInterrupt);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159208);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159234);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801593DC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", GsGetTimInfo);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801594CC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", rsin);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159508);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", sin_1);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015959C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", rcos);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015963C);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159644);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", InitGeom);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801596CC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SquareRoot0);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015975C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", InvSquareRoot);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801597E8);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", VectorNormalS);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801597FC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", VectorNormal);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015982C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", VectorNormalSS);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015985C);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015991C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", MatrixNormal);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159A0C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", LoadAverage12);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159A5C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", LoadAverage0);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159AAC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", LoadAverageShort12);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159B34);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", LoadAverageShort0);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159BBC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", LoadAverageByte);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159C1C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", LoadAverageCol);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159C9C);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159CCC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", MulMatrix);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetRotMatrix);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159E0C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", LightColor);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159E34);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", DpqColorLight);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159E5C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", DpqColor3);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159E98);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", Intpl);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159EBC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", Square12);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159EE4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", Square0);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159F0C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", AverageZ3);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159F2C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", AverageZ4);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159F50);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", OuterProduct12);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80159FA8);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", OuterProduct0);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015A000);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", Lzc);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015A01C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", TransposeMatrix);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015A05C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", RotMatrixYXZ);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015A2EC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", RotMatrixX);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015A48C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", RotMatrixZ);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015A62C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", ratan2);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015A7AC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _patch_gte);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015A858);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015A974);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", LoadClut);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015A9D8);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", LoadClut2);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015AA3C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetDefDrawEnv);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015AAF0);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetDefDispEnv);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015AB2C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetDumpFnt);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015AB6C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", FntLoad);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015AC0C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", FntOpen);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015AEC4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", FntFlush);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015B1E0);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", FntPrint);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015B5AC);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015B5E8);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015B600);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", DumpTPage);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015B660);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", DumpClut);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015B6A0);
 
@@ -326,13 +328,13 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015B930);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015B950);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015B970);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetLineF4);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015B990);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015B9B0);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015B9DC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetDrawMove);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015BA3C);
 
@@ -340,67 +342,67 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015BAA8);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015BAE0);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015BBE4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", DumpDispEnv);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015BC8C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", ResetGraph);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015BE00);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetGraphDebug);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015BE5C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetGraphQueue);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015BF00);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015BF10);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", DrawSyncCallback);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015BF70);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetDispMask);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C008);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", DrawSync);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C070);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C18C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", ClearImage);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C21C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", ClearImage2);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C2B4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", LoadImage);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C314);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", StoreImage);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C374);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", MoveImage);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C42C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", ClearOTag);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C4F4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", ClearOTagR);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C5A0);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", DrawPrim);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C5FC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", DrawOTag);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C66C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", PutDrawEnv);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C72C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", DrawOTagEnv);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C804);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", GetDrawEnv);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015C838);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015CC6C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", GetDispEnv);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015CCA0);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", GetODE);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015CCD0);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetTexWindow);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015CD08);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetDrawArea);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015CD88);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetDrawOffset);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015CDC8);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetPriority);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015CDF0);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetDrawStp);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015CE18);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetDrawMode);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015CE6C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetDrawEnv);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015D064);
 
@@ -450,41 +452,41 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015E588);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015E6CC);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015E76C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", LoadImage2);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015E858);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", StoreImage2);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015E944);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", MoveImage2);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EA88);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", DrawOTag2);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EB84);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EBAC);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EBDC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", VSync);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015ED54);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EDEC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", ResetCallback);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EE1C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", InterruptCallback);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EE4C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", DMACallback);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EE7C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", VSyncCallback);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EEB0);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", VSyncCallbacks);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EEE0);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", StopCallback);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EF10);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", RestartCallback);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EF40);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", CheckCallback);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EF50);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", GetIntrMask);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EF68);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetIntrMask);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015EF80);
 
@@ -500,7 +502,7 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015F488);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", setjmp);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015F4BC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", startIntrVSync);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015F514);
 
@@ -508,7 +510,7 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015F580);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015F5AC);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015F5DC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", startIntrDMA);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015F628);
 
@@ -516,9 +518,9 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015F7A8);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015F854);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015F87C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetVideoMode);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015F890);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", GetVideoMode);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", InitHeap);
 
@@ -540,7 +542,7 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_a", EnterCriticalSection);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", ExitCriticalSection);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015F94C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SetSp);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", open);
 
@@ -554,58 +556,57 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_a", ChangeClearPAD);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", ChangeClearRCnt);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015F9BC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", __builtin_delete);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", free);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015F9F0);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SsGetMVol);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015FA70);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SsSetSerialAttr);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015FB30);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SsSetMVol);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015FB80);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SsSetSerialVol);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8015FC90);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SpuSetCommonAttr);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80160010);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _spu_init);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80160290);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80160450);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _spu_FiDMA);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8016050C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _spu_Fr_);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801605B4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _spu_t);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80160834);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _spu_Fw);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801608B8);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _spu_Fr);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8016091C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _spu_FsetRXX);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80160960);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _spu_FsetRXXa);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80160A04);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _spu_FgetRXXa);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80160A40);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _spu_FsetPCR);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80160A98);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80160AC0);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80160AE8);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _spu_Fw1ts);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", DeliverEvent);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80160B60);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", SpuGetCommonAttr);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", AddCOMB);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", DelCOMB);
 
-void func_80160F00(void) {
-}
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", ChangeClearSIO);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80160F08);
 
@@ -649,21 +650,21 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162020);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162040);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162098);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", PadGetState);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162158);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", PadInfoMode);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162250);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", PadInfoAct);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162324);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", PadInfoComb);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801623CC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", PadSetActAlign);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162404);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", PadSetMainMode);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8016244C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", PadSetAct);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801624A0);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", PadEnableCom);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801625B8);
 
@@ -673,9 +674,9 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8016264C);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801627E8);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801627FC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _padStartCom);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801628C8);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _padStopCom);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8016290C);
 
@@ -687,27 +688,27 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162B10);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162CA0);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162CF4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _padClrIntSio0);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162D84);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _padWaitRXready);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162DB0);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162DBC);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162DCC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _padSendAtLoadInfo);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162E50);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _padRecvAtLoadInfo);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162F9C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _padGetActSize);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80162FD4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _padLoadActInfo);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801630A8);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_80163150);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_801633C4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_a", _padSetActAlign);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_a", func_8016342C);
 

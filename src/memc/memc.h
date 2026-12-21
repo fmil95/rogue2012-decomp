@@ -2,6 +2,7 @@
 #define MEMC_H
 
 #include "game.h"
+#include <libgpu.h> /* PsyQ: primitives, RECT, DRAWENV, DISPENV */
 
 /* MEMC.BIN: types, prototypes and external globals */
 
@@ -60,42 +61,6 @@ typedef struct DIRENTRY {
     s32 head;
     char system[4];
 } DIRENTRY;
-
-/* libgpu primitives */
-/* libgpu primitive header */
-typedef struct P_TAG {
-    u32 addr : 24;
-    u32 len : 8;
-    u8 r0, g0, b0, code;
-} P_TAG;
-
-/* libgpu TILE: a flat rectangle */
-typedef struct TILE {
-    u32 addr : 24;
-    u32 len : 8;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    s16 w, h;
-} TILE;
-
-typedef struct SPRT_16 {
-    u32 addr : 24;
-    u32 len : 8;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-} SPRT_16;
-
-typedef struct DR_MODE {
-    u32 addr : 24;
-    u32 len : 8;
-    u32 code[2];
-} DR_MODE;
-
-typedef struct RECT {
-    s16 x, y, w, h;
-} RECT;
 
 /* the header block of a memory card save */
 /* the memory card file header the BIOS reads */
@@ -204,14 +169,6 @@ void func_801F9518(Cards *cards, s32 card);
 const char *func_801F9894(void *self);
 void func_801F9958(void *self, SaveHeader *save);
 
-typedef struct DRAWENV {
-    u8 pad[0x5C];
-} DRAWENV;
-
-typedef struct DISPENV {
-    u8 pad[0x14];
-} DISPENV;
-
 extern DRAWENV D_801B2E3C[2];
 extern DISPENV D_801B2EF4[2];
 
@@ -224,6 +181,13 @@ void func_8015C838(DISPENV *); /* PutDispEnv */
 void func_80139FC4(s32);
 void func_8013B8AC(char *, const char *);
 char *func_80154A9C(const char *, const char *); /* strstr */
+
+#define LOAD_BUF ((SaveFile *)0x8006D1B0)
+#define ICON_BUF ((u8 (*)[0x200])0x800695B0) /* icon blocks of both cards' files, 15 per card */
+
+/* whether a card file is one of this game's saves */
+#define IS_GAME_FILE(f) ((f) != 0 && func_80154A9C((f)->name, "BASLUS-00643") != 0)
+
 char *strcpy(char *, const char *);
 void func_8017E018(s32);
 void func_8017E234(s32);

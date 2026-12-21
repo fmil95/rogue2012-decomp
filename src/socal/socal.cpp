@@ -57,7 +57,6 @@ static inline void SetSoundPos(Vec3 *pos) {
     D_801C31CC.pos = &D_801C3100;
 }
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /* the blimp */
 

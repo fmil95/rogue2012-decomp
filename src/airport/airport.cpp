@@ -259,7 +259,6 @@ void func_801F5FF0(Plane *p, Obj *x) {
     p->unk118 = x;
 }
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /* heading within a few degrees of the waypoint's (either side of the wrap) */
 static inline bool Aimed(Vec3 *dir, Car *car) {

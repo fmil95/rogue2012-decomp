@@ -4,20 +4,6 @@
 
 extern "C" {
 
-/* libgpu.h primitive macros */
-#define setlen(p, _len) (((P_TAG *)(p))->len = (u8)(_len))
-#define setcode(p, _code) (((P_TAG *)(p))->code = (u8)(_code))
-#define setTile(p) setlen(p, 3), setcode(p, 0x60)
-#define setSprt16(p) setlen(p, 3), setcode(p, 0x7C)
-#define setUV0(p, _u0, _v0) (p)->u0 = (_u0), (p)->v0 = (_v0)
-#define _get_mode(dfe, dtd, tpage) \
-    ((0xE1000000) | ((dtd) ? 0x0200 : 0) | ((dfe) ? 0x0400 : 0) | ((tpage) & 0x9FF))
-#define setDrawTPage(p, dfe, dtd, tpage) \
-    setlen(p, 1), ((u32 *)(p))[1] = _get_mode(dfe, dtd, tpage)
-#define setXY0(p, _x0, _y0) (p)->x0 = (_x0), (p)->y0 = (_y0)
-#define setWH(p, _w, _h) (p)->w = _w, (p)->h = _h
-#define setRGB0(p, _r0, _g0, _b0) (p)->r0 = _r0, (p)->g0 = _g0, (p)->b0 = _b0
-
 static inline s32 WeaponAmmo(Weapons *w, s32 j) {
     return w->unk43[j];
 }
@@ -87,12 +73,6 @@ INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F54BC);
 INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F54D0);
 
 INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F54D8);
-
-#define LOAD_BUF ((SaveFile *)0x8006D1B0)
-#define ICON_BUF ((u8 (*)[0x200])0x800695B0) /* icon blocks of both cards' files, 15 per card */
-
-/* whether a card file is one of this game's saves */
-#define IS_GAME_FILE(f) ((f) != 0 && func_80154A9C((f)->name, "BASLUS-00643") != 0)
 
 /* how many cards have their directory read */
 static inline s32 CardsOpen(s32 *open) {

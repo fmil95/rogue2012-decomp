@@ -44,7 +44,7 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80164358);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801643F8);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80164CA8);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", MulRotMatrix0);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80164D98);
 
@@ -76,41 +76,41 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_a", SetColorMatrix);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", SetTransMatrix);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", gteStoreSZ3);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", ReadSZfifo3);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", gteStoreSZ4);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", ReadSZfifo4);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", SetBackColor);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801664AC);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", LocalLight);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801664D0);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", DpqColor);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801664EC);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", NormalColor);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166508);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", NormalColor3);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166544);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", NormalColorDpq);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166568);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", NormalColorDpq3);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801665B0);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", NormalColorCol);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801665D0);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", NormalColorCol3);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166614);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", ColorDpq);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_8016663C);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", ColorCol);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166660);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", AverageSZ3);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166670);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", AverageSZ4);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_8016668C);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", RotTransPers);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801666BC);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", RotTransPers3);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_8016671C);
+INCLUDE_ASM("asm/main/nonmatchings/engine_a", RotTransPers4);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_8016679C);
 

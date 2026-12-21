@@ -198,7 +198,6 @@ void func_801F5868(Drop *d) {
 }
 /* the helicopter */
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 
 void func_801F5CD0(Heli *h) {
     h->car = 0;

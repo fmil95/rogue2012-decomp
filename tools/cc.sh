@@ -8,8 +8,10 @@ python=${PYTHON:-python3}
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 # a .cpp file goes to the C++ front end: preprocess it as C (there is no host cc1plus) with __cplusplus set
 lang=(-lang-c); [[ $in == *.cpp ]] && lang=(-x c -D__cplusplus)
+# the SDK's own headers (libgpu.h, abs.h, ...) sit next to its bin/ folder
+sdk_include=$(cd "$(dirname "$cc1")/../include" && pwd)
 
-mipsel-linux-gnu-cpp -Iinclude -undef -Wall -Wno-endif-labels "${lang[@]}" -fno-builtin \
+mipsel-linux-gnu-cpp -Iinclude -I"$sdk_include" -undef -Wall -Wno-endif-labels "${lang[@]}" -fno-builtin \
     -D__GNUC__=2 -Dmips -D__mips__ -D__mips -Dpsx -D__psx__ -D__psx \
     -D_PSYQ -D__EXTENSIONS__ -D_MIPSEL -D_LANGUAGE_C -DLANGUAGE_C -DINCLUDE_ASM_USE_MACRO_INC=1 \
     -MMD -MF "$out.d" -MT "$out" "$in" > "$tmp/in.i"

@@ -233,6 +233,7 @@ void func_801F75A0(Racer *rc, s32 mode);
 void func_801F83F4(Guard *gd, s32 idx);
 void func_801F8428(Guard *gd, Obj *obj);
 void func_801F8558(Guard *gd);
+void func_801F8C98(Guard *gd);
 void func_801F8F04(Guard *gd);
 
 #ifdef __cplusplus

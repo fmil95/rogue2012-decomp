@@ -89,7 +89,7 @@ segments:
     subsegments:
       - [0x6490, c, game_a]                 # game code
       - [0x44CA0, c, game_main]             # from main (80133EC0)
-      - [0x65790, c, sdk_a]                 # __start, BIOS stubs, PsyQ libraries, libcomb
+      - [0x65788, c, sdk_a]                 # __main, __start, BIOS stubs, PsyQ libraries, libcomb
       - [0x747A0, c, engine_a]              # SingleTrac engine (clut anim, fileio, hit detection, anim, math)
       - [0x82784, c, sdk_b]                 # PsyQ libsnd/libspu, BIOS event stubs
       - [0x87EA8, c, engine_b]              # SingleTrac engine (near-poly render, view, sound lists)

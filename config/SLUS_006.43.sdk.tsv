@@ -1,0 +1,493 @@
+va	words	name	lib	object	sdk_name	sdk	score	match	status
+80147724	11	func_80147724	libgpu.lib	PARAM	GetTexWindow	psyq_4.3	0.917	similar	likely
+801549A8	2	__main	8mbyte.obj	8mbyte.obj	__main	psyq_4.3	1.000	object	confirmed
+801549B0	43	__start	8mbyte.obj	8mbyte.obj	stup2	psyq_4.3	1.000	object	confirmed
+80154A6C	4	exit	libc.lib	A56	exit	psyq_4.3	1.000	object	confirmed
+80154A7C	4	strcmp	libc.lib	C23	strcmp	psyq_4.3	1.000	object	confirmed
+80154A8C	4	strcpy	libc.lib	C25	strcpy	psyq_4.3	1.000	object	confirmed
+80154A9C	4	strstr	libc.lib	C36	strstr	psyq_4.3	1.000	object	confirmed
+80154AAC	4	memcpy	libc.lib	C42	memcpy	psyq_4.3	1.000	object	confirmed
+80154ABC	4	memset	libc.lib	C43	memset	psyq_4.3	1.000	object	confirmed
+80154ACC	4	rand	libc.lib	C47	rand	psyq_4.3	1.000	object	confirmed
+80154ADC	4	srand	libc.lib	C48	srand	psyq_4.3	1.000	object	confirmed
+80154AEC	4	printf	libc.lib	C63	printf	psyq_4.3	1.000	object	confirmed
+80154AFC	545	sprintf	libc.lib	SPRINTF	sprintf	psyq_4.3	1.000	object	confirmed
+8015538C	4	strlen	libc.lib	C27	strlen	psyq_4.3	1.000	object	confirmed
+8015539C	4	memchr	libc.lib	C46	memchr	psyq_4.3	1.000	object	confirmed
+801553AC	27	memmove	libc.lib	MEMMOVE	memmove	psyq_4.3	1.000	object	confirmed
+8015541C	11	StSetRing	libcd.lib	CDROM	StSetRing	psyq_4.3	1.000	object	confirmed
+8015544C	4	CdStatus	libcd.lib	SYS	CdStatus	psyq_4.3	1.000	object	confirmed
+8015545C	4	CdMode	libcd.lib	SYS	CdMode	psyq_4.3	1.000	object	confirmed
+8015546C	4	CdLastCom	libcd.lib	SYS	CdLastCom	psyq_4.3	1.000	object	confirmed
+8015547C	3	CdLastPos	libcd.lib	SYS	CdLastPos	psyq_4.3	1.000	object	confirmed
+80155488	27	CdReset	libcd.lib	SYS	CdReset	psyq_4.3	1.000	object	confirmed
+801554F4	8	CdFlush	libcd.lib	SYS	CdFlush	psyq_4.3	1.000	object	confirmed
+80155514	5	CdSetDebug	libcd.lib	SYS	CdSetDebug	psyq_4.3	1.000	object	confirmed
+80155528	13	CdComstr	libcd.lib	SYS	CdComstr	psyq_4.3	1.000	object	confirmed
+8015555C	13	CdIntstr	libcd.lib	SYS	CdIntstr	psyq_4.3	1.000	object	confirmed
+80155590	8	CdSync	libcd.lib	SYS	CdSync	psyq_4.3	1.000	object	confirmed
+801555B0	8	CdReady	libcd.lib	SYS	CdReady	psyq_4.3	1.000	object	confirmed
+801555D0	5	CdSyncCallback	libcd.lib	SYS	CdSyncCallback	psyq_4.3	1.000	object	confirmed
+801555E4	5	CdReadyCallback	libcd.lib	SYS	CdReadyCallback	psyq_4.3	1.000	object	confirmed
+801555F8	79	CdControl	libcd.lib	SYS	CdControl	psyq_4.3	1.000	object	confirmed
+80155734	77	CdControlF	libcd.lib	SYS	CdControlF	psyq_4.3	1.000	object	confirmed
+80155868	83	CdControlB	libcd.lib	SYS	CdControlB	psyq_4.3	1.000	object	confirmed
+801559B4	8	CdMix	libcd.lib	SYS	CdMix	psyq_4.3	1.000	object	confirmed
+801559D4	8	CdGetSector	libcd.lib	SYS	CdGetSector	psyq_4.3	1.000	object	confirmed
+801559F4	8	CdGetSector2	libcd.lib	SYS	CdGetSector2	psyq_4.3	1.000	object	confirmed
+80155A14	9	CdDataCallback	libcd.lib	SYS	CdDataCallback	psyq_4.3	1.000	object	confirmed
+80155A38	8	CdDataSync	libcd.lib	SYS	CdDataSync	psyq_4.3	1.000	object	confirmed
+80155A58	65	CdIntToPos	libcd.lib	SYS	CdIntToPos	psyq_4.3	1.000	object	confirmed
+80155B5C	32	CdPosToInt	libcd.lib	SYS	CdPosToInt	psyq_4.3	1.000	object	confirmed
+80155BDC	343	func_80155BDC	libcd.lib	BIOS		psyq_4.3	1.000	object	confirmed
+80156138	160	CD_sync	libcd.lib	BIOS	CD_sync	psyq_4.3	1.000	object	confirmed
+801563B8	178	CD_ready	libcd.lib	BIOS	CD_ready	psyq_4.3	1.000	object	confirmed
+80156680	259	CD_cw	libcd.lib	BIOS	CD_cw	psyq_4.3	1.000	object	confirmed
+80156A8C	34	CD_vol	libcd.lib	BIOS	CD_vol	psyq_4.3	1.000	object	confirmed
+80156B14	53	CD_flush	libcd.lib	BIOS	CD_flush	psyq_4.3	1.000	object	confirmed
+80156BE8	60	CD_initvol	libcd.lib	BIOS	CD_initvol	psyq_4.3	1.000	object	confirmed
+80156CD8	19	CD_initintr	libcd.lib	BIOS	CD_initintr	psyq_4.3	1.000	object	confirmed
+80156D24	120	CD_init	libcd.lib	BIOS	CD_init	psyq_4.3	1.000	object	confirmed
+80156F04	90	CD_datasync	libcd.lib	BIOS	CD_datasync	psyq_4.3	1.000	object	confirmed
+8015706C	64	CD_getsector	libcd.lib	BIOS	CD_getsector	psyq_4.3	1.000	object	confirmed
+8015716C	59	CD_getsector2	libcd.lib	BIOS	CD_getsector2	psyq_4.3	1.000	object	confirmed
+80157258	3	CD_set_test_parmnum	libcd.lib	BIOS	CD_set_test_parmnum	psyq_4.3	1.000	object	confirmed
+80157264	54	func_80157264	libcd.lib	BIOS		psyq_4.3	1.000	object	confirmed
+80157344	4	puts	libapi.lib	A07	DeliverEvent	psyq_4.3	0.750	weak	likely
+8015735C	182	CdSearchFile	libcd.lib	ISO9660	CdSearchFile	psyq_4.3	1.000	object	confirmed
+80157634	8	func_80157634	libcd.lib	ISO9660		psyq_4.3	1.000	object	confirmed
+80157654	177	func_80157654	libcd.lib	ISO9660		psyq_4.3	1.000	object	confirmed
+80157918	41	func_80157918	libcd.lib	ISO9660		psyq_4.3	1.000	object	confirmed
+801579BC	167	func_801579BC	libcd.lib	ISO9660		psyq_4.3	1.000	object	confirmed
+80157C58	26	func_80157C58	libcd.lib	ISO9660		psyq_4.3	1.000	object	confirmed
+80157CCC	4	strncmp	libc.lib	C24	strncmp	psyq_4.3	1.000	object	confirmed
+8015828C	64	func_8015828C	libcd.lib	CDREAD	CdRead	psyq_4.3	0.969	similar	likely
+8015838C	50	CdReadSync	libcd.lib	CDREAD	CdReadSync	psyq_4.3	1.000	function	confirmed
+8015848C	33	CdRead2	libcd.lib	CDREAD2	CdRead2	psyq_4.3	1.000	object	confirmed
+80158510	8	func_80158510	libcd.lib	CDREAD2		psyq_4.3	1.000	object	confirmed
+8015853C	24	StClearRing	libcd.lib	C_002	StClearRing	psyq_4.3	1.000	object	confirmed
+8015859C	35	data_ready_callback	libcd.lib	C_004	data_ready_callback	psyq_4.3	1.000	object	confirmed
+80158628	22	StGetBackloc	libcd.lib	C_004	StGetBackloc	psyq_4.3	1.000	object	confirmed
+8015868C	33	StSetStream	libcd.lib	C_005	StSetStream	psyq_4.3	1.000	object	confirmed
+8015871C	43	StFreeRing	libcd.lib	C_007	StFreeRing	psyq_4.3	1.000	object	confirmed
+801587CC	13	init_ring_status	libcd.lib	C_008	init_ring_status	psyq_4.3	1.000	object	confirmed
+8015880C	46	StGetNext	libcd.lib	C_009	StGetNext	psyq_4.3	1.000	object	confirmed
+801588CC	7	StSetMask	libcd.lib	C_010	StSetMask	psyq_4.3	1.000	object	confirmed
+801588EC	583	StCdInterrupt	libcd.lib	C_011	StCdInterrupt	psyq_4.3	1.000	object	confirmed
+80159208	11	func_80159208	libcd.lib	C_011		psyq_4.3	1.000	object	confirmed
+80159234	106	func_80159234	libcd.lib	C_011		psyq_4.3	1.000	object	confirmed
+801593DC	57	GsGetTimInfo	libgs.lib	GS_122	GsGetTimInfo	psyq_4.3	1.000	object	confirmed
+801594CC	15	rsin	libgte.lib	GEO_00	rsin	psyq_4.3	1.000	object	confirmed
+80159508	36	sin_1	libgte.lib	GEO_00	sin_1	psyq_4.3	1.000	object	confirmed
+8015959C	40	rcos	libgte.lib	GEO_01	rcos	psyq_4.3	1.000	object	confirmed
+80159644	32	InitGeom	libgte.lib	MSC00	InitGeom	psyq_4.3	1.000	function	confirmed
+801596CC	33	SquareRoot0	libgte.lib	MSC01	SquareRoot0	psyq_4.3	1.000	object	confirmed
+8015975C	35	InvSquareRoot	libgte.lib	MSC02	InvSquareRoot	psyq_4.3	1.000	object	confirmed
+801597E8	5	VectorNormalS	libgte.lib	MSC02	VectorNormalS	psyq_4.3	1.000	object	confirmed
+801597FC	12	VectorNormal	libgte.lib	MSC02	VectorNormal	psyq_4.3	1.000	object	confirmed
+8015982C	12	VectorNormalSS	libgte.lib	MSC02	VectorNormalSS	psyq_4.3	1.000	object	confirmed
+8015985C	48	func_8015985C	libgte.lib	MSC02		psyq_4.3	1.000	object	confirmed
+8015991C	58	MatrixNormal	libgte.lib	MSC02	MatrixNormal	psyq_4.3	1.000	object	confirmed
+80159A0C	20	LoadAverage12	libgte.lib	MSC06	LoadAverage12	psyq_4.3	1.000	object	confirmed
+80159A5C	20	LoadAverage0	libgte.lib	MSC06	LoadAverage0	psyq_4.3	1.000	object	confirmed
+80159AAC	34	LoadAverageShort12	libgte.lib	MSC06	LoadAverageShort12	psyq_4.3	1.000	object	confirmed
+80159B34	34	LoadAverageShort0	libgte.lib	MSC06	LoadAverageShort0	psyq_4.3	1.000	object	confirmed
+80159BBC	24	LoadAverageByte	libgte.lib	MSC06	LoadAverageByte	psyq_4.3	1.000	object	confirmed
+80159C1C	31	LoadAverageCol	libgte.lib	MSC06	LoadAverageCol	psyq_4.3	1.000	object	confirmed
+80159C9C	12	func_80159C9C	libgte.lib	MTX_005	ApplyRotMatrix	psyq_4.3	1.000	similar	likely
+80159CCC	67	MulMatrix	libgte.lib	MTX_03	MulMatrix	psyq_4.3	1.000	object	confirmed
+80159DDC	12	SetRotMatrix	libgte.lib	MTX_09	SetRotMatrix	psyq_4.3	1.000	object	confirmed
+80159E0C	10	LightColor	libgte.lib	SMP_00	LightColor	psyq_4.3	1.000	object	confirmed
+80159E34	10	DpqColorLight	libgte.lib	SMP_00	DpqColorLight	psyq_4.3	1.000	object	confirmed
+80159E5C	15	DpqColor3	libgte.lib	SMP_00	DpqColor3	psyq_4.3	1.000	object	confirmed
+80159E98	9	Intpl	libgte.lib	SMP_00	Intpl	psyq_4.3	1.000	object	confirmed
+80159EBC	10	Square12	libgte.lib	SMP_00	Square12	psyq_4.3	1.000	object	confirmed
+80159EE4	10	Square0	libgte.lib	SMP_00	Square0	psyq_4.3	1.000	object	confirmed
+80159F0C	8	AverageZ3	libgte.lib	SMP_00	AverageZ3	psyq_4.3	1.000	object	confirmed
+80159F2C	9	AverageZ4	libgte.lib	SMP_00	AverageZ4	psyq_4.3	1.000	object	confirmed
+80159F50	22	OuterProduct12	libgte.lib	SMP_00	OuterProduct12	psyq_4.3	1.000	object	confirmed
+80159FA8	22	OuterProduct0	libgte.lib	SMP_00	OuterProduct0	psyq_4.3	1.000	object	confirmed
+8015A000	6	Lzc	libgte.lib	SMP_00	Lzc	psyq_4.3	1.000	object	confirmed
+8015A01C	16	TransposeMatrix	libgte.lib	FGO_00	TransposeMatrix	psyq_4.3	1.000	object	confirmed
+8015A05C	163	RotMatrixYXZ	libgte.lib	FGO_02	RotMatrixYXZ	psyq_4.3	1.000	object	confirmed
+8015A2EC	102	RotMatrixX	libgte.lib	FGO_04	RotMatrixX	psyq_4.3	1.000	object	confirmed
+8015A48C	102	RotMatrixZ	libgte.lib	FGO_06	RotMatrixZ	psyq_4.3	1.000	object	confirmed
+8015A62C	93	ratan2	libgte.lib	RATAN	ratan2	psyq_4.3	1.000	object	confirmed
+8015A7AC	43	_patch_gte	libgte.lib	PATCHGTE	_patch_gte	psyq_4.3	1.000	object	confirmed
+8015A858	71	func_8015A858	libgte.lib	PATCHGTE		psyq_4.3	1.000	object	confirmed
+8015A974	25	LoadClut	libgpu.lib	EXT	LoadClut	psyq_4.3	1.000	object	confirmed
+8015A9D8	25	LoadClut2	libgpu.lib	EXT	LoadClut2	psyq_4.3	1.000	object	confirmed
+8015AA3C	45	SetDefDrawEnv	libgpu.lib	EXT	SetDefDrawEnv	psyq_4.3	1.000	object	confirmed
+8015AAF0	15	SetDefDispEnv	libgpu.lib	EXT	SetDefDispEnv	psyq_4.3	1.000	object	confirmed
+8015AB2C	16	SetDumpFnt	libgpu.lib	FONT	SetDumpFnt	psyq_4.3	1.000	object	confirmed
+8015AB6C	40	FntLoad	libgpu.lib	FONT	FntLoad	psyq_4.3	1.000	object	confirmed
+8015AC0C	174	FntOpen	libgpu.lib	FONT	FntOpen	psyq_4.3	1.000	object	confirmed
+8015AEC4	199	FntFlush	libgpu.lib	FONT	FntFlush	psyq_4.3	1.000	object	confirmed
+8015B1E0	240	FntPrint	libgpu.lib	FONT	FntPrint	psyq_4.3	1.000	object	confirmed
+8015B5AC	15	func_8015B5AC	libgpu.lib	P00	GetTPage	psyq_4.3	0.968	similar	likely
+8015B600	24	DumpTPage	libgpu.lib	P02	DumpTPage	psyq_4.3	1.000	object	confirmed
+8015B660	16	DumpClut	libgpu.lib	P03	DumpClut	psyq_4.3	1.000	object	confirmed
+8015B6D8	15	AddPrim	libgpu.lib	P06	AddPrim	psyq_4.3	0.968	weak	likely
+8015B714	15	func_8015B714	libgpu.lib	P06	AddPrim	psyq_4.3	0.968	weak	likely
+8015B78C	10	func_8015B78C	libgpu.lib	P10	SetSemiTrans	psyq_4.3	0.909	weak	likely
+8015B7B4	10	func_8015B7B4	libgpu.lib	P10	SetSemiTrans	psyq_4.3	0.909	weak	likely
+8015B930	8	func_8015B930	libgpu.lib	P29	SetLineF3	psyq_4.3	1.000	object	confirmed
+8015B950	8	func_8015B950	libgpu.lib	P29	SetLineF3	psyq_4.3	0.625	object	confirmed
+8015B970	8	SetLineF4	libgpu.lib	P31	SetLineF4	psyq_4.3	1.000	object	confirmed
+8015B990	8	func_8015B990	libgpu.lib	P29	SetLineF3	psyq_4.3	0.625	object	confirmed
+8015B9B0	11	func_8015B9B0	libgpu.lib	P33	SetDrawTPage	psyq_4.3	0.957	similar	likely
+8015B9DC	24	SetDrawMove	libgpu.lib	P34	SetDrawMove	psyq_4.3	1.000	object	confirmed
+8015BA3C	27	func_8015BA3C	libgpu.lib	P35	SetDrawLoad	psyq_4.3	0.982	similar	likely
+8015BAA8	14	func_8015BAA8	libgpu.lib	P36	MargePrim	psyq_4.3	0.933	similar	likely
+8015BAE0	65	func_8015BAE0	libgpu.lib	P37	DumpDrawEnv	psyq_4.3	0.931	similar	likely
+8015BBE4	40	DumpDispEnv	libgpu.lib	P37	DumpDispEnv	psyq_4.3	1.000	function	confirmed
+8015BC8C	93	ResetGraph	libgpu.lib	SYS	ResetGraph	psyq_4.3	1.000	function	confirmed
+8015BE00	23	SetGraphDebug	libgpu.lib	SYS	SetGraphDebug	psyq_4.3	1.000	function	confirmed
+8015BE5C	41	SetGraphQueue	libgpu.lib	SYS	SetGraphQueue	psyq_4.3	1.000	function	confirmed
+8015BF10	24	DrawSyncCallback	libgpu.lib	SYS	DrawSyncCallback	psyq_4.3	1.000	function	confirmed
+8015BF70	38	SetDispMask	libgpu.lib	SYS	SetDispMask	psyq_4.3	1.000	function	confirmed
+8015C008	26	DrawSync	libgpu.lib	SYS	DrawSync	psyq_4.3	1.000	function	confirmed
+8015C070	71	func_8015C070	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015C18C	36	ClearImage	libgpu.lib	SYS	ClearImage	psyq_4.3	1.000	function	confirmed
+8015C21C	38	ClearImage2	libgpu.lib	SYS	ClearImage2	psyq_4.3	1.000	function	confirmed
+8015C2B4	24	LoadImage	libgpu.lib	SYS	LoadImage	psyq_4.3	1.000	function	confirmed
+8015C314	24	StoreImage	libgpu.lib	SYS	StoreImage	psyq_4.3	1.000	function	confirmed
+8015C374	46	MoveImage	libgpu.lib	SYS	MoveImage	psyq_4.3	1.000	function	confirmed
+8015C42C	50	ClearOTag	libgpu.lib	SYS	ClearOTag	psyq_4.3	1.000	function	confirmed
+8015C4F4	43	ClearOTagR	libgpu.lib	SYS	ClearOTagR	psyq_4.3	1.000	function	confirmed
+8015C5A0	23	DrawPrim	libgpu.lib	SYS	DrawPrim	psyq_4.3	1.000	function	confirmed
+8015C5FC	28	DrawOTag	libgpu.lib	SYS	DrawOTag	psyq_4.3	1.000	function	confirmed
+8015C66C	48	PutDrawEnv	libgpu.lib	SYS	PutDrawEnv	psyq_4.3	1.000	function	confirmed
+8015C72C	54	DrawOTagEnv	libgpu.lib	SYS	DrawOTagEnv	psyq_4.3	1.000	function	confirmed
+8015C804	13	GetDrawEnv	libgpu.lib	SYS	GetDrawEnv	psyq_4.3	1.000	function	confirmed
+8015CC6C	13	GetDispEnv	libgpu.lib	SYS	GetDispEnv	psyq_4.3	1.000	function	confirmed
+8015CCA0	12	GetODE	libgpu.lib	SYS	GetODE	psyq_4.3	1.000	function	confirmed
+8015CCD0	14	SetTexWindow	libgpu.lib	SYS	SetTexWindow	psyq_4.3	1.000	function	confirmed
+8015CD08	32	SetDrawArea	libgpu.lib	SYS	SetDrawArea	psyq_4.3	1.000	function	confirmed
+8015CD88	16	SetDrawOffset	libgpu.lib	SYS	SetDrawOffset	psyq_4.3	1.000	function	confirmed
+8015CDC8	10	SetPriority	libgpu.lib	SYS	SetPriority	psyq_4.3	1.000	function	confirmed
+8015CDF0	10	SetDrawStp	libgpu.lib	SYS	SetDrawStp	psyq_4.3	1.000	function	confirmed
+8015CE18	21	SetDrawMode	libgpu.lib	SYS	SetDrawMode	psyq_4.3	1.000	function	confirmed
+8015CE6C	126	SetDrawEnv	libgpu.lib	SYS	SetDrawEnv	psyq_4.3	1.000	function	confirmed
+8015D064	156	func_8015D064	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015D2D4	8	func_8015D2D4	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015D2F4	38	func_8015D2F4	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015D38C	38	func_8015D38C	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015D424	7	func_8015D424	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015D440	32	func_8015D440	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015D4C0	6	_status	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015D4D8	56	func_8015D4D8	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015D5B8	140	func_8015D5B8	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015D7E8	143	func_8015D7E8	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015DA24	160	func_8015DA24	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015DCA4	9	func_8015DCA4	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015DCC8	5	func_8015DCC8	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015DCDC	16	func_8015DCDC	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015DD1C	18	_cwc	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015DD64	12	_param	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015DD94	9	func_8015DD94	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015DDB8	172	func_8015DDB8	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015E068	152	func_8015E068	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015E2C8	84	func_8015E2C8	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015E418	79	func_8015E418	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015E554	13	func_8015E554	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015E588	81	func_8015E588	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015E6CC	40	func_8015E6CC	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015E76C	59	LoadImage2	libgpu.lib	SYS	LoadImage2	psyq_4.3	1.000	function	confirmed
+8015E858	59	StoreImage2	libgpu.lib	SYS	StoreImage2	psyq_4.3	1.000	function	confirmed
+8015E944	81	MoveImage2	libgpu.lib	SYS	MoveImage2	psyq_4.3	1.000	function	confirmed
+8015EA88	63	DrawOTag2	libgpu.lib	SYS	DrawOTag2	psyq_4.3	1.000	function	confirmed
+8015EB84	10	func_8015EB84	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015EBAC	9	func_8015EBAC	libgpu.lib	SYS		psyq_4.3	1.000	function	confirmed
+8015EBDC	94	VSync	libetc.lib	VSYNC	VSync	psyq_4.3	1.000	object	confirmed
+8015ED54	38	func_8015ED54	libetc.lib	VSYNC		psyq_4.3	1.000	object	confirmed
+8015EDEC	12	ResetCallback	libetc.lib	INTR	ResetCallback	psyq_4.3	1.000	object	confirmed
+8015EE1C	12	InterruptCallback	libetc.lib	INTR	InterruptCallback	psyq_4.3	1.000	object	confirmed
+8015EE4C	12	DMACallback	libetc.lib	INTR	DMACallback	psyq_4.3	1.000	object	confirmed
+8015EE7C	13	VSyncCallback	libetc.lib	INTR	VSyncCallback	psyq_4.3	1.000	object	confirmed
+8015EEB0	12	VSyncCallbacks	libetc.lib	INTR	VSyncCallbacks	psyq_4.3	1.000	object	confirmed
+8015EEE0	12	StopCallback	libetc.lib	INTR	StopCallback	psyq_4.3	1.000	object	confirmed
+8015EF10	12	RestartCallback	libetc.lib	INTR	RestartCallback	psyq_4.3	1.000	object	confirmed
+8015EF40	4	CheckCallback	libetc.lib	INTR	CheckCallback	psyq_4.3	1.000	object	confirmed
+8015EF50	6	GetIntrMask	libetc.lib	INTR	GetIntrMask	psyq_4.3	1.000	object	confirmed
+8015EF68	6	SetIntrMask	libetc.lib	INTR	SetIntrMask	psyq_4.3	1.000	object	confirmed
+8015EF80	54	func_8015EF80	libetc.lib	INTR		psyq_4.3	1.000	object	confirmed
+8015F058	116	func_8015F058	libetc.lib	INTR		psyq_4.3	1.000	object	confirmed
+8015F228	82	func_8015F228	libetc.lib	INTR		psyq_4.3	1.000	object	confirmed
+8015F370	40	func_8015F370	libetc.lib	INTR		psyq_4.3	1.000	object	confirmed
+8015F410	30	func_8015F410	libetc.lib	INTR		psyq_4.3	1.000	object	confirmed
+8015F488	9	func_8015F488	libetc.lib	INTR		psyq_4.3	1.000	object	confirmed
+8015F4AC	4	setjmp	libc.lib	C19	setjmp	psyq_4.3	1.000	object	confirmed
+8015F4BC	22	startIntrVSync	libetc.lib	INTR_VB	startIntrVSync	psyq_4.3	0.981	object	confirmed
+8015F514	27	func_8015F514	libetc.lib	INTR_VB		psyq_4.3	0.981	object	confirmed
+8015F580	11	func_8015F580	libetc.lib	INTR_VB		psyq_4.3	0.981	object	confirmed
+8015F5AC	9	func_8015F5AC	libetc.lib	INTR_VB		psyq_4.3	0.981	object	confirmed
+8015F5DC	19	startIntrDMA	libetc.lib	INTR_DMA	startIntrDMA	psyq_4.3	1.000	object	confirmed
+8015F628	96	func_8015F628	libetc.lib	INTR_DMA		psyq_4.3	1.000	object	confirmed
+8015F7A8	43	func_8015F7A8	libetc.lib	INTR_DMA		psyq_4.3	1.000	object	confirmed
+8015F854	9	func_8015F854	libetc.lib	INTR_DMA		psyq_4.3	1.000	object	confirmed
+8015F87C	5	SetVideoMode	libetc.lib	VMODE	SetVideoMode	psyq_4.3	1.000	object	confirmed
+8015F890	4	GetVideoMode	libetc.lib	VMODE	GetVideoMode	psyq_4.3	1.000	object	confirmed
+8015F8AC	4	InitHeap	libapi.lib	C57	InitHeap	psyq_4.3	1.000	weak	likely
+8015F8BC	4	FlushCache	libapi.lib	C68	FlushCache	psyq_4.3	1.000	object	confirmed
+8015F8CC	4	GPU_cw	libapi.lib	C73	GPU_cw	psyq_4.3	1.000	object	confirmed
+8015F8E4	4	_96_remove	libapi.lib	C57	InitHeap	psyq_4.3	0.750	weak	likely
+8015F8FC	4	ReturnFromException	libapi.lib	A23	ReturnFromException	psyq_4.3	1.000	object	confirmed
+8015F90C	4	ResetEntryInt	libapi.lib	A24	ResetEntryInt	psyq_4.3	1.000	object	confirmed
+8015F91C	4	HookEntryInt	libapi.lib	A25	HookEntryInt	psyq_4.3	1.000	object	confirmed
+8015F92C	4	EnterCriticalSection	libapi.lib	A36	EnterCriticalSection	psyq_4.3	1.000	object	confirmed
+8015F93C	4	ExitCriticalSection	libapi.lib	A37	ExitCriticalSection	psyq_4.3	1.000	object	confirmed
+8015F94C	3	SetSp	libapi.lib	A39	SetSp	psyq_4.3	1.000	object	confirmed
+8015F95C	4	open	libapi.lib	A50	open	psyq_4.3	1.000	object	confirmed
+8015F96C	4	read	libapi.lib	A52	read	psyq_4.3	1.000	object	confirmed
+8015F97C	4	write	libapi.lib	A53	write	psyq_4.3	1.000	object	confirmed
+8015F98C	4	close	libapi.lib	A54	close	psyq_4.3	1.000	object	confirmed
+8015F99C	4	ChangeClearPAD	libapi.lib	A91	ChangeClearPAD	psyq_4.3	1.000	object	confirmed
+8015F9AC	4	ChangeClearRCnt	libapi.lib	L10	ChangeClearRCnt	psyq_4.3	1.000	object	confirmed
+8015F9BC	9	__builtin_delete	libsn.lib	_OP_DELE	__builtin_delete	psyq_4.3	1.000	object	confirmed
+8015F9E0	4	free	libc.lib	C52	free	psyq_4.3	1.000	object	confirmed
+8015F9F0	31	SsGetMVol	libsnd.lib	SSGMV	SsGetMVol	psyq_4.3	1.000	object	confirmed
+8015FA70	48	SsSetSerialAttr	libsnd.lib	SSSATTR	SsSetSerialAttr	psyq_4.3	1.000	object	confirmed
+8015FB30	20	SsSetMVol	libsnd.lib	SSSMV	SsSetMVol	psyq_4.3	1.000	object	confirmed
+8015FB80	65	SsSetSerialVol	libsnd.lib	SSSV	SsSetSerialVol	psyq_4.3	1.000	object	confirmed
+8015FC90	223	SpuSetCommonAttr	libspu.lib	S_SCA	SpuSetCommonAttr	psyq_4.3	1.000	object	confirmed
+80160010	160	_spu_init	libspu.lib	SPU	_spu_init	psyq_4.3	1.000	object	confirmed
+80160290	112	func_80160290	libspu.lib	SPU		psyq_4.3	1.000	object	confirmed
+80160450	47	_spu_FiDMA	libspu.lib	SPU	_spu_FiDMA	psyq_4.3	1.000	object	confirmed
+8016050C	42	_spu_Fr_	libspu.lib	SPU	_spu_Fr_	psyq_4.3	1.000	object	confirmed
+801605B4	160	_spu_t	libspu.lib	SPU	_spu_t	psyq_4.3	1.000	object	confirmed
+80160834	33	_spu_Fw	libspu.lib	SPU	_spu_Fw	psyq_4.3	1.000	object	confirmed
+801608B8	25	_spu_Fr	libspu.lib	SPU	_spu_Fr	psyq_4.3	1.000	object	confirmed
+8016091C	17	_spu_FsetRXX	libspu.lib	SPU	_spu_FsetRXX	psyq_4.3	1.000	object	confirmed
+80160960	41	_spu_FsetRXXa	libspu.lib	SPU	_spu_FsetRXXa	psyq_4.3	1.000	object	confirmed
+80160A04	15	_spu_FgetRXXa	libspu.lib	SPU	_spu_FgetRXXa	psyq_4.3	1.000	object	confirmed
+80160A40	22	_spu_FsetPCR	libspu.lib	SPU	_spu_FsetPCR	psyq_4.3	1.000	object	confirmed
+80160A98	10	func_80160A98	libspu.lib	SPU		psyq_4.3	1.000	object	confirmed
+80160AC0	10	func_80160AC0	libspu.lib	SPU		psyq_4.3	1.000	object	confirmed
+80160AE8	23	_spu_Fw1ts	libspu.lib	SPU	_spu_Fw1ts	psyq_4.3	1.000	object	confirmed
+80160B50	4	DeliverEvent	libapi.lib	A07	DeliverEvent	psyq_4.3	1.000	weak	likely
+80160B60	193	SpuGetCommonAttr	libspu.lib	S_GCA	SpuGetCommonAttr	psyq_4.3	1.000	object	confirmed
+80160E70	17	AddCOMB	libcomb.lib	COMB	AddCOMB	psyq_4.3	1.000	object	confirmed
+80160EB4	19	DelCOMB	libcomb.lib	COMB	DelCOMB	psyq_4.3	1.000	object	confirmed
+80160F00	2	ChangeClearSIO	libcomb.lib	COMB	ChangeClearSIO	psyq_4.3	1.000	object	confirmed
+80160F08	22	func_80160F08	libcomb.lib	COMB		psyq_4.3	1.000	object	confirmed
+80160F60	149	func_80160F60	libcomb.lib	COMB		psyq_4.3	1.000	object	confirmed
+801611B4	22	func_801611B4	libcomb.lib	COMB		psyq_4.3	1.000	object	confirmed
+8016120C	151	func_8016120C	libcomb.lib	COMB		psyq_4.3	1.000	object	confirmed
+80161468	309	_comb_control	libcomb.lib	COMB	_comb_control	psyq_4.3	1.000	object	confirmed
+8016193C	31	func_8016193C	libcomb.lib	COMB		psyq_4.3	1.000	object	confirmed
+801619B8	215	func_801619B8	libcomb.lib	COMB		psyq_4.3	1.000	object	confirmed
+80161D14	61	func_80161D14	libcomb.lib	COMB		psyq_4.3	1.000	object	confirmed
+80161E08	2	func_80161E08	libcomb.lib	COMB		psyq_4.3	1.000	object	confirmed
+80161E10	2	func_80161E10	libcomb.lib	COMB		psyq_4.3	1.000	object	confirmed
+80161E18	36	func_80161E18	libcomb.lib	COMB		psyq_4.3	1.000	object	confirmed
+80161EA8	58	func_80161EA8	libcomb.lib	COMB		psyq_4.3	1.000	object	confirmed
+80161F90	2	func_80161F90	libcomb.lib	COMB		psyq_4.3	1.000	object	confirmed
+80161FA0	4	AddDrv	libapi.lib	A71	AddDrv	psyq_4.3	1.000	object	confirmed
+80161FB0	4	DelDrv	libapi.lib	A72	DelDrv	psyq_4.3	1.000	object	confirmed
+80161FC0	4	SysEnqIntRP	libapi.lib	L02	SysEnqIntRP	psyq_4.3	1.000	object	confirmed
+80161FD0	4	SysDeqIntRP	libapi.lib	L03	SysDeqIntRP	psyq_4.3	1.000	object	confirmed
+80161FE0	8	func_80161FE0	libgs.lib	GS_106	GsSetProjection	psyq_4.3	1.000	object	confirmed
+80162000	8	func_80162000	libgs.lib	GS_106	GsSetProjection	psyq_4.3	1.000	object	confirmed
+80162020	8	func_80162020	libgs.lib	GS_106	GsSetProjection	psyq_4.3	1.000	object	confirmed
+80162098	48	PadGetState	libpad.lib	PADENTRY	PadGetState	psyq_4.3	1.000	function	confirmed
+80162158	62	PadInfoMode	libpad.lib	PADENTRY	PadInfoMode	psyq_4.3	1.000	function	confirmed
+80162250	53	PadInfoAct	libpad.lib	PADENTRY	PadInfoAct	psyq_4.3	1.000	function	confirmed
+80162324	42	PadInfoComb	libpad.lib	PADENTRY	PadInfoComb	psyq_4.3	1.000	function	confirmed
+801623CC	14	PadSetActAlign	libpad.lib	PADENTRY	PadSetActAlign	psyq_4.3	1.000	function	confirmed
+80162404	18	PadSetMainMode	libpad.lib	PADENTRY	PadSetMainMode	psyq_4.3	1.000	function	confirmed
+8016244C	18	PadSetAct	libpad.lib	PADENTRY	PadSetAct	psyq_4.4	1.000	function	confirmed
+801624A0	70	PadEnableCom	libpad.lib	PADMAIN	PadEnableCom	psyq_4.3	1.000	function	confirmed
+801627FC	51	_padStartCom	libpad.lib	PADMAIN	_padStartCom	psyq_4.3	1.000	function	confirmed
+801628C8	17	_padStopCom	libpad.lib	PADMAIN	_padStopCom	psyq_4.3	1.000	function	confirmed
+80162CF4	36	_padClrIntSio0	libpad.lib	PADMAIN	_padClrIntSio0	psyq_4.3	1.000	function	confirmed
+80162D84	10	_padWaitRXready	libpad.lib	PADMAIN	_padWaitRXready	psyq_4.3	1.000	function	confirmed
+80162DCC	33	_padSendAtLoadInfo	libpad.lib	PADCMD	_padSendAtLoadInfo	psyq_4.3	1.000	function	confirmed
+80162E50	83	_padRecvAtLoadInfo	libpad.lib	PADCMD	_padRecvAtLoadInfo	psyq_4.3	1.000	function	confirmed
+80162F9C	14	_padGetActSize	libpad.lib	PADCMD	_padGetActSize	psyq_4.3	1.000	function	confirmed
+80162FD4	53	_padLoadActInfo	libpad.lib	PADCMD	_padLoadActInfo	psyq_4.3	1.000	function	confirmed
+801630A8	42	func_801630A8	libpad.lib	PADCMD		psyq_4.3	1.000	function	confirmed
+80163150	157	func_80163150	libpad.lib	PADCMD		psyq_4.3	1.000	function	confirmed
+801633C4	26	_padSetActAlign	libpad.lib	PADCMD	_padSetActAlign	psyq_4.3	1.000	function	confirmed
+8016342C	7	func_8016342C	libpad.lib	PADCMD		psyq_4.3	1.000	function	confirmed
+80163448	50	func_80163448	libpad.lib	PADCMD		psyq_4.3	1.000	function	confirmed
+80163710	8	func_80163710	libsnd.lib	UT_RON	SsUtReverbOn	psyq_4.3	0.857	object	confirmed
+80164CA8	57	MulRotMatrix0	libgte.lib	MTX_002	MulRotMatrix0	psyq_4.3	1.000	object	confirmed
+801663CC	12	SetLightMatrix	libgte.lib	MTX_10	SetLightMatrix	psyq_4.3	1.000	object	confirmed
+801663FC	12	SetColorMatrix	libgte.lib	MTX_11	SetColorMatrix	psyq_4.3	1.000	object	confirmed
+8016642C	8	SetTransMatrix	libgte.lib	MTX_12	SetTransMatrix	psyq_4.3	1.000	object	confirmed
+8016644C	5	ReadSZfifo3	libgte.lib	REG04	ReadSZfifo3	psyq_4.3	1.000	object	confirmed
+8016646C	6	ReadSZfifo4	libgte.lib	REG05	ReadSZfifo4	psyq_4.3	1.000	object	confirmed
+8016648C	8	SetBackColor	libgte.lib	REG10	SetBackColor	psyq_4.3	1.000	object	confirmed
+801664AC	9	LocalLight	libgte.lib	SMP	LocalLight	psyq_4.3	1.000	object	confirmed
+801664D0	7	DpqColor	libgte.lib	SMP	DpqColor	psyq_4.3	1.000	object	confirmed
+801664EC	7	NormalColor	libgte.lib	SMP	NormalColor	psyq_4.3	1.000	object	confirmed
+80166508	15	NormalColor3	libgte.lib	SMP	NormalColor3	psyq_4.3	1.000	object	confirmed
+80166544	9	NormalColorDpq	libgte.lib	SMP	NormalColorDpq	psyq_4.3	1.000	object	confirmed
+80166568	18	NormalColorDpq3	libgte.lib	SMP	NormalColorDpq3	psyq_4.3	1.000	object	confirmed
+801665B0	8	NormalColorCol	libgte.lib	SMP	NormalColorCol	psyq_4.3	1.000	object	confirmed
+801665D0	17	NormalColorCol3	libgte.lib	SMP	NormalColorCol3	psyq_4.3	1.000	object	confirmed
+80166614	10	ColorDpq	libgte.lib	SMP	ColorDpq	psyq_4.3	1.000	object	confirmed
+8016663C	9	ColorCol	libgte.lib	SMP	ColorCol	psyq_4.3	1.000	object	confirmed
+80166660	4	AverageSZ3	libgte.lib	SMP	AverageSZ3	psyq_4.3	1.000	object	confirmed
+80166670	4	AverageSZ4	libgte.lib	SMP	AverageSZ4	psyq_4.3	1.000	object	confirmed
+8016668C	11	RotTransPers	libgte.lib	SMP_02	RotTransPers	psyq_4.3	1.000	object	confirmed
+801666BC	21	RotTransPers3	libgte.lib	SMP_03	RotTransPers3	psyq_4.3	1.000	object	confirmed
+8016671C	30	RotTransPers4	libgte.lib	CMB_00	RotTransPers4	psyq_4.3	1.000	object	confirmed
+80166F14	10	func_80166F14	libsio.lib	SIOHANDL	siocons	psyq_4.3	0.947	weak	likely
+80166F3C	10	func_80166F3C	libsio.lib	SIOHANDL	siocons	psyq_4.3	0.947	weak	likely
+80166F64	10	func_80166F64	libsio.lib	SIOHANDL	siocons	psyq_4.3	0.947	weak	likely
+8016C770	4	bzero	libc.lib	C40	bzero	psyq_4.3	1.000	object	confirmed
+80171A4C	15	SsUtFlush	libsnd.lib	UT_F	SsUtFlush	psyq_4.3	1.000	object	confirmed
+80171A8C	58	_SsInit	libsnd.lib	SSINIT	_SsInit	psyq_4.3	1.000	object	confirmed
+80171B7C	65	SsUtGetProgAtr	libsnd.lib	UT_GPA	SsUtGetProgAtr	psyq_4.3	1.000	object	confirmed
+80171C8C	142	SsUtGetVagAtr	libsnd.lib	UT_GVA	SsUtGetVagAtr	psyq_4.3	1.000	object	confirmed
+80171ECC	216	func_80171ECC	libsnd.lib	UT_KEYV	SsUtKeyOnV	psyq_4.3	0.986	similar	likely
+8017222C	29	SsUtKeyOffV	libsnd.lib	UT_KEYV	SsUtKeyOffV	psyq_4.3	1.000	function	confirmed
+801722AC	35	SsUtSetReverbDepth	libsnd.lib	UT_RDEP	SsUtSetReverbDepth	psyq_4.3	1.000	object	confirmed
+8017233C	39	SsUtSetReverbType	libsnd.lib	UT_REV	SsUtSetReverbType	psyq_4.3	1.000	object	confirmed
+801723D8	4	SsUtGetReverbType	libsnd.lib	UT_REV	SsUtGetReverbType	psyq_4.3	1.000	object	confirmed
+801723EC	8	func_801723EC	libsnd.lib	UT_ROFF	SsUtReverbOff	psyq_4.3	1.000	object	confirmed
+8017240C	8	func_8017240C	libsnd.lib	UT_RON	SsUtReverbOn	psyq_4.3	1.000	object	confirmed
+8017242C	15	SsUtGetDetVVol	libsnd.lib	UT_VVOL	SsUtGetDetVVol	psyq_4.3	1.000	object	confirmed
+80172468	25	SsUtSetDetVVol	libsnd.lib	UT_VVOL	SsUtSetDetVVol	psyq_4.3	1.000	object	confirmed
+801724CC	43	SsUtGetVVol	libsnd.lib	UT_VVOL	SsUtGetVVol	psyq_4.3	1.000	object	confirmed
+80172578	33	SsUtSetVVol	libsnd.lib	UT_VVOL	SsUtSetVVol	psyq_4.3	1.000	object	confirmed
+801727DC	289	_SsVmFlush	libsnd.lib	VM_F	_SsVmFlush	psyq_4.3	1.000	object	confirmed
+80172C6C	209	_SsVmInit	libsnd.lib	VM_INIT	_SsVmInit	psyq_4.3	1.000	object	confirmed
+8017327C	352	vmNoiseOn	libsnd.lib	VM_NO1	vmNoiseOn	psyq_4.3	0.978	object	confirmed
+801737FC	51	_SsVmKeyOffNow	libsnd.lib	VM_NOWOF	_SsVmKeyOffNow	psyq_4.3	1.000	object	confirmed
+801738CC	308	_SsVmKeyOnNow	libsnd.lib	VM_NOWON	_SsVmKeyOnNow	psyq_4.3	0.983	object	confirmed
+80173D9C	48	_SsVmVSetUp	libsnd.lib	VM_VSU	_SsVmVSetUp	psyq_4.3	1.000	object	confirmed
+80173E5C	32	SsVabClose	libsnd.lib	VS_VAB	SsVabClose	psyq_4.3	1.000	object	confirmed
+80173EDC	32	SsVabTransfer	libsnd.lib	VS_VT	SsVabTransfer	psyq_4.3	1.000	object	confirmed
+80173FEC	243	func_80173FEC	libsnd.lib	VS_VH	_SsVabOpenHeadWithMode	psyq_4.3	0.921	similar	likely
+801743BC	46	func_801743BC	libsnd.lib	VS_VTB	SsVabTransBody	psyq_4.3	0.979	similar	likely
+8017447C	10	SsVabTransCompleted	libsnd.lib	VS_VTC	SsVabTransCompleted	psyq_4.3	1.000	object	confirmed
+801744AC	21	SpuInitMalloc	libspu.lib	S_M_INIT	SpuInitMalloc	psyq_4.3	1.000	object	confirmed
+8017450C	177	SpuMalloc	libspu.lib	S_M_M	SpuMalloc	psyq_4.3	1.000	object	confirmed
+801747DC	58	_SpuInit	libspu.lib	S_INI	_SpuInit	psyq_4.3	1.000	object	confirmed
+801748C4	28	SpuStart	libspu.lib	S_INI	SpuStart	psyq_4.3	1.000	object	confirmed
+8017493C	4	OpenEvent	libapi.lib	A08	OpenEvent	psyq_4.3	1.000	object	confirmed
+8017494C	4	EnableEvent	libapi.lib	A12	EnableEvent	psyq_4.3	1.000	object	confirmed
+8017495C	9	_SpuDataCallback	libspu.lib	S_DCB	_SpuDataCallback	psyq_4.3	1.000	object	confirmed
+8017498C	192	_spu_gcSPU	libspu.lib	S_M_INT	_spu_gcSPU	psyq_4.3	1.000	object	confirmed
+80174C8C	31	SpuFree	libspu.lib	S_M_F	SpuFree	psyq_4.3	1.000	object	confirmed
+80174D0C	9	SpuSetNoiseVoice	libspu.lib	S_SNV	SpuSetNoiseVoice	psyq_4.3	1.000	object	confirmed
+80174D3C	175	_SpuSetAnyVoice	libspu.lib	S_SAV	_SpuSetAnyVoice	psyq_4.3	1.000	object	confirmed
+80174FFC	18	SpuSetNoiseClock	libspu.lib	S_SNC	SpuSetNoiseClock	psyq_4.3	1.000	object	confirmed
+8017504C	51	SpuSetReverb	libspu.lib	S_SR	SpuSetReverb	psyq_4.3	1.000	object	confirmed
+8017511C	32	_SpuIsInAllocateArea	libspu.lib	S_M_UTIL	_SpuIsInAllocateArea	psyq_4.3	1.000	object	confirmed
+8017519C	35	_SpuIsInAllocateArea_	libspu.lib	S_M_UTIL	_SpuIsInAllocateArea_	psyq_4.3	1.000	object	confirmed
+8017522C	309	SpuSetReverbModeParam	libspu.lib	S_SRMP	SpuSetReverbModeParam	psyq_4.3	1.000	object	confirmed
+8017570C	308	_spu_setReverbAttr	libspu.lib	S_SRA	_spu_setReverbAttr	psyq_4.3	1.000	object	confirmed
+80175BDC	9	SpuSetReverbVoice	libspu.lib	S_SRV	SpuSetReverbVoice	psyq_4.3	1.000	object	confirmed
+80175C0C	101	SpuClearReverbWorkArea	libspu.lib	S_CRWA	SpuClearReverbWorkArea	psyq_4.3	1.000	object	confirmed
+80175DAC	4	WaitEvent	libapi.lib	A10	WaitEvent	psyq_4.3	1.000	object	confirmed
+80175DBC	111	SpuSetKey	libspu.lib	S_SK	SpuSetKey	psyq_4.3	1.000	object	confirmed
+80175F7C	36	SpuGetKeyStatus	libspu.lib	S_GKS	SpuGetKeyStatus	psyq_4.3	1.000	object	confirmed
+8017600C	23	SpuRead	libspu.lib	S_R	SpuRead	psyq_4.3	1.000	object	confirmed
+8017606C	23	SpuSetTransferStartAddr	libspu.lib	S_STSA	SpuSetTransferStartAddr	psyq_4.3	1.000	object	confirmed
+801760CC	12	SpuSetTransferMode	libspu.lib	S_STM	SpuSetTransferMode	psyq_4.3	1.000	object	confirmed
+801760FC	41	SpuIsTransferCompleted	libspu.lib	S_ITC	SpuIsTransferCompleted	psyq_4.3	1.000	object	confirmed
+801761AC	4	TestEvent	libapi.lib	A11	TestEvent	psyq_4.3	1.000	object	confirmed
+801761BC	10	_spu_setInTransfer	libspu.lib	S_IT	_spu_setInTransfer	psyq_4.3	1.000	object	confirmed
+801761E4	6	_spu_getInTransfer	libspu.lib	S_IT	_spu_getInTransfer	psyq_4.3	1.000	object	confirmed
+801761FC	31	SpuSetVoiceRR	libspu.lib	S_SVRR	SpuSetVoiceRR	psyq_4.3	1.000	object	confirmed
+8017627C	382	SpuSetVoiceAttr	libspu.lib	S_SVA	SpuSetVoiceAttr	psyq_4.3	1.000	object	confirmed
+80176B6C	24	SpuGetVoiceVolume	libspu.lib	S_GVV	SpuGetVoiceVolume	psyq_4.3	1.000	object	confirmed
+80176BCC	7	SpuGetVoiceEnvelope	libspu.lib	S_GVEX	SpuGetVoiceEnvelope	psyq_4.3	1.000	object	confirmed
+80176BEC	10	SpuGetVoiceRR	libspu.lib	S_GVRR	SpuGetVoiceRR	psyq_4.3	1.000	object	confirmed
+80178A00	4	func_80178A00	libgs.lib	GS_125	GsGetWorkBase	psyq_4.3	1.000	weak	likely
+80178A70	4	func_80178A70	libgs.lib	GS_125	GsGetWorkBase	psyq_4.3	1.000	weak	likely
+80178B20	4	CloseEvent	libapi.lib	A09	CloseEvent	psyq_4.3	1.000	object	confirmed
+80178B30	4	DisableEvent	libapi.lib	A13	DisableEvent	psyq_4.3	1.000	object	confirmed
+80178B40	39	SetRCnt	libapi.lib	COUNTER	SetRCnt	psyq_4.3	1.000	object	confirmed
+80178BDC	14	GetRCnt	libapi.lib	COUNTER	GetRCnt	psyq_4.3	1.000	object	confirmed
+80178C14	12	StartRCnt	libapi.lib	COUNTER	StartRCnt	psyq_4.3	1.000	object	confirmed
+80178C44	13	StopRCnt	libapi.lib	COUNTER	StopRCnt	psyq_4.3	1.000	object	confirmed
+80178C78	13	ResetRCnt	libapi.lib	COUNTER	ResetRCnt	psyq_4.3	1.000	object	confirmed
+801798B0	6	SetGeomOffset	libgte.lib	REG12	SetGeomOffset	psyq_4.3	1.000	object	confirmed
+801798D0	3	SetGeomScreen	libgte.lib	REG13	SetGeomScreen	psyq_4.3	1.000	weak	likely
+8017A574	43	SsEnd	libsnd.lib	SSEND	SsEnd	psyq_4.3	1.000	object	confirmed
+8017A624	12	MemCardInit	libmcrd.lib	INIT	MemCardInit	psyq_4.4	1.000	object	confirmed
+8017A654	8	MemCardEnd	libmcrd.lib	INIT	MemCardEnd	psyq_4.4	1.000	object	confirmed
+8017A674	140	func_8017A674	libsnd.lib	SSSTART		psyq_4.3	1.000	object	confirmed
+8017A8A4	8	SsStart	libsnd.lib	SSSTART	SsStart	psyq_4.3	1.000	object	confirmed
+8017A8C4	8	SsStart2	libsnd.lib	SSSTART	SsStart2	psyq_4.3	1.000	object	confirmed
+8017A8E4	19	func_8017A8E4	libsnd.lib	SSSTART		psyq_4.3	1.000	object	confirmed
+8017A930	18	func_8017A930	libsnd.lib	SSSTART		psyq_4.3	1.000	object	confirmed
+8017A984	156	SsSeqCalledTbyT	libsnd.lib	SSCALL	SsSeqCalledTbyT	psyq_4.3	1.000	object	confirmed
+8017B2A4	38	_SsSndPause	libsnd.lib	PAUSE	_SsSndPause	psyq_4.3	1.000	object	confirmed
+8017B344	11	_SsSndPlay	libsnd.lib	PLAY	_SsSndPlay	psyq_4.3	1.000	object	confirmed
+8017B374	63	_SsSeqPlay	libsnd.lib	MIDIREAD	_SsSeqPlay	psyq_4.3	1.000	object	confirmed
+8017B470	145	_SsSeqGetEof	libsnd.lib	MIDIREAD	_SsSeqGetEof	psyq_4.3	1.000	object	confirmed
+8017B6B4	235	_SsGetSeqData	libsnd.lib	MIDIREAD	_SsGetSeqData	psyq_4.3	1.000	object	confirmed
+8017BA64	41	_SsReadDeltaValue	libsnd.lib	MIDITIME	_SsReadDeltaValue	psyq_4.3	1.000	object	confirmed
+8017BB14	63	_SsSndNextSep	libsnd.lib	NEXT	_SsSndNextSep	psyq_4.3	1.000	object	confirmed
+8017BC14	24	_SsSndReplay	libsnd.lib	REPLAY	_SsSndReplay	psyq_4.3	1.000	object	confirmed
+8017BC74	96	_SsSndStop	libsnd.lib	SSSTOP	_SsSndStop	psyq_4.3	1.000	object	confirmed
+8017BDF4	10	SsSeqStop	libsnd.lib	SSSTOP	SsSeqStop	psyq_4.3	1.000	object	confirmed
+8017BE1C	11	SsSepStop	libsnd.lib	SSSTOP	SsSepStop	psyq_4.3	1.000	object	confirmed
+8017BE54	82	SsSetTickMode	libsnd.lib	SSTICK	SsSetTickMode	psyq_4.3	1.000	object	confirmed
+8017BFA4	135	_SsSndTempo	libsnd.lib	TEMPO	_SsSndTempo	psyq_4.3	1.000	object	confirmed
+8017C1C4	3	func_8017C1C4	libsnd.lib	VM_DOFF	_SsVmDamperOff	psyq_4.3	1.000	weak	likely
+8017C1D4	353	_SsVmSetSeqVol	libsnd.lib	VM_SEQ	_SsVmSetSeqVol	psyq_4.3	1.000	object	confirmed
+8017C758	25	_SsVmGetSeqVol	libsnd.lib	VM_SEQ	_SsVmGetSeqVol	psyq_4.3	1.000	object	confirmed
+8017C7BC	18	_SsVmGetSeqLVol	libsnd.lib	VM_SEQ	_SsVmGetSeqLVol	psyq_4.3	1.000	object	confirmed
+8017C804	18	_SsVmGetSeqRVol	libsnd.lib	VM_SEQ	_SsVmGetSeqRVol	psyq_4.3	1.000	object	confirmed
+8017C84C	46	_SsVmSeqKeyOff	libsnd.lib	VM_SEQ	_SsVmSeqKeyOff	psyq_4.3	1.000	object	confirmed
+8017C904	4	SsSetMono	libsnd.lib	VS_MONO	SsSetMono	psyq_4.3	1.000	object	confirmed
+8017C914	3	SsSetStereo	libsnd.lib	VS_MONO	SsSetStereo	psyq_4.3	1.000	object	confirmed
+8017C924	12	SsSetReservedVoice	libsnd.lib	VS_SRV	SsSetReservedVoice	psyq_4.3	1.000	object	confirmed
+8017C954	8	func_8017C954	libsnd.lib	UT_ROFF	SsUtReverbOff	psyq_4.3	1.000	object	confirmed
+8017C974	29	SpuQuit	libspu.lib	S_Q	SpuQuit	psyq_4.3	1.000	object	confirmed
+8017D26C	9	CdGetToc	libcd.lib	TOC	CdGetToc	psyq_4.3	1.000	object	confirmed
+8017D290	137	CdGetToc2	libcd.lib	TOC	CdGetToc2	psyq_4.3	1.000	object	confirmed
+8017DF34	11	func_8017DF34	libmcrd.lib	LIBMCRD	MemCardInit	psyq_4.3	0.909	similar	likely
+8017DF60	8	func_8017DF60	libgs.lib	GS_106	GsSetProjection	psyq_4.3	1.000	object	confirmed
+8017DF80	20	func_8017DF80	libmcrd.lib	LIBMCRD	MemCardStart	psyq_4.3	0.950	similar	likely
+8017F684	4	strcat	libc.lib	C21	strcat	psyq_4.3	1.000	object	confirmed
+8017F694	4	_card_info	libcard.lib	C171	_card_info	psyq_4.3	1.000	object	confirmed
+8017F6A4	4	_card_load	libcard.lib	C172	_card_load	psyq_4.3	1.000	object	confirmed
+8017F6B4	4	_card_write	libcard.lib	A78	_card_write	psyq_4.3	1.000	object	confirmed
+8017F6C4	4	_new_card	libcard.lib	A80	_new_card	psyq_4.3	1.000	object	confirmed
+8017F6D4	13	_card_clear	libcard.lib	CARD	_card_clear	psyq_4.3	1.000	object	confirmed
+8017F714	4	lseek	libapi.lib	A51	lseek	psyq_4.3	1.000	object	confirmed
+8017F724	4	format	libapi.lib	A65	format	psyq_4.3	1.000	object	confirmed
+8017F734	4	firstfile2	libapi.lib	A66	firstfile2	psyq_4.3	1.000	object	confirmed
+8017F744	4	nextfile	libapi.lib	A67	nextfile	psyq_4.3	1.000	object	confirmed
+8017F754	4	erase	libapi.lib	A69	erase	psyq_4.3	1.000	object	confirmed
+8017F918	12	SsInitHot	libsnd.lib	SSINIT_H	SsInitHot	psyq_4.3	1.000	object	confirmed
+8017FB40	8	func_8017FB40	libgs.lib	GS_106	GsSetProjection	psyq_4.3	1.000	object	confirmed
+8017FB60	46	func_8017FB60	libmcrd.lib	BIOS	_card_stop	psyq_4.3	0.967	similar	likely
+8017FC18	60	func_8017FC18	libmcrd.lib	BIOS	_clr_card_event	psyq_4.3	0.952	similar	likely
+8017FF18	4	_bu_init	libapi.lib	C112	_bu_init	psyq_4.3	1.000	object	confirmed
+8017FF28	27	InitCARD	libcard.lib	INIT	InitCARD	psyq_4.3	1.000	object	confirmed
+8017FF94	14	StartCARD	libcard.lib	INIT	StartCARD	psyq_4.3	1.000	object	confirmed
+8017FFCC	10	StopCARD	libcard.lib	INIT	StopCARD	psyq_4.3	1.000	object	confirmed
+8017FFF8	4	InitCARD2	libcard.lib	A74	InitCARD2	psyq_4.3	1.000	object	confirmed
+80180008	4	StartCARD2	libcard.lib	A75	StartCARD2	psyq_4.3	1.000	object	confirmed
+80180018	4	StopCARD2	libcard.lib	A76	StopCARD2	psyq_4.3	1.000	object	confirmed
+80180028	11	func_80180028	libcard.lib	PATCH		psyq_4.3	1.000	object	confirmed
+80180054	17	func_80180054	libcard.lib	PATCH		psyq_4.3	1.000	object	confirmed
+80180098	47	func_80180098	libcard.lib	PATCH		psyq_4.3	1.000	object	confirmed
+80180154	28	_patch_card2	libcard.lib	PATCH	_patch_card2	psyq_4.3	1.000	object	confirmed
+801801C4	13	_copy_memcard_patch	libcard.lib	PATCH	_copy_memcard_patch	psyq_4.3	1.000	object	confirmed
+801801F8	28	_ExitCard	libcard.lib	END	_ExitCard	psyq_4.3	1.000	object	confirmed
+80180278	3	SetInitPadFlag	libapi.lib	PAD	SetInitPadFlag	psyq_4.3	1.000	object	confirmed
+80180284	4	ReadInitPadFlag	libapi.lib	PAD	ReadInitPadFlag	psyq_4.3	1.000	object	confirmed
+80180294	36	PAD_init	libapi.lib	PAD	PAD_init	psyq_4.3	1.000	object	confirmed
+80180324	36	InitPAD	libapi.lib	PAD	InitPAD	psyq_4.3	1.000	object	confirmed
+801803B4	12	StartPAD	libapi.lib	PAD	StartPAD	psyq_4.3	1.000	object	confirmed
+801803E4	14	StopPAD	libapi.lib	PAD	StopPAD	psyq_4.3	1.000	object	confirmed
+8018041C	30	func_8018041C	libapi.lib	PAD		psyq_4.3	1.000	object	confirmed
+80180494	14	func_80180494	libapi.lib	PAD		psyq_4.3	1.000	object	confirmed
+801804CC	26	func_801804CC	libapi.lib	PAD		psyq_4.3	1.000	object	confirmed
+80180534	16	func_80180534	libapi.lib	PAD		psyq_4.3	1.000	object	confirmed
+80180578	4	InitPAD2	libapi.lib	A18	InitPAD2	psyq_4.3	1.000	object	confirmed
+80180588	4	StartPAD2	libapi.lib	A19	StartPAD2	psyq_4.3	1.000	object	confirmed
+80180598	4	StopPAD2	libapi.lib	A20	StopPAD2	psyq_4.3	1.000	object	confirmed
+801805A8	4	PAD_init2	libapi.lib	A21	PAD_init2	psyq_4.3	1.000	object	confirmed
+801805B8	38	EnablePAD	libapi.lib	PATCH	EnablePAD	psyq_4.3	1.000	object	confirmed
+80180658	26	func_80180658	libapi.lib	CHCLRPAD	_remove_ChgclrPAD	psyq_4.3	0.963	similar	likely

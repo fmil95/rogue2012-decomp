@@ -98,6 +98,8 @@ endef
 $(foreach t,$(TARGETS),$(eval $(call LINK,$(t))))
 
 check: $(foreach t,$(TARGETS),$(BUILD)/$(t))
+	@# PsyQ library code in SLUS_006.43 stays asm (config/SLUS_006.43.sdk.tsv)
+	@$(PY) tools/check_sdk.py config/SLUS_006.43.sdk.tsv src/main
 	@for t in $(TARGETS); do \
 	  cmp $(BUILD)/$$t disk/us/$$t && echo "$$t: OK" || { echo "$$t: MISMATCH"; exit 1; }; \
 	done

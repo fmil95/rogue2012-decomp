@@ -8,41 +8,41 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801719F8);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80171A18);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80171A4C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SsUtFlush);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80171A8C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _SsInit);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80171B7C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SsUtGetProgAtr);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80171C8C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SsUtGetVagAtr);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80171ECC);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017222C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SsUtKeyOffV);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801722AC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SsUtSetReverbDepth);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017233C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SsUtSetReverbType);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801723D8);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SsUtGetReverbType);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801723EC);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017240C);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017242C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SsUtGetDetVVol);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80172468);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SsUtSetDetVVol);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801724CC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SsUtGetVVol);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80172578);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SsUtSetVVol);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801725FC);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801727DC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _SsVmFlush);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80172C6C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _SsVmInit);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80172FBC);
 
@@ -50,17 +50,17 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80173090);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80173198);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017327C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", vmNoiseOn);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801737FC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _SsVmKeyOffNow);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801738CC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _SsVmKeyOnNow);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80173D9C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _SsVmVSetUp);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80173E5C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SsVabClose);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80173EDC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SsVabTransfer);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80173F5C);
 
@@ -72,69 +72,69 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80173FEC);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801743BC);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017447C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SsVabTransCompleted);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801744AC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuInitMalloc);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017450C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuMalloc);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801747DC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _SpuInit);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801748C4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuStart);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", OpenEvent);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", EnableEvent);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017495C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _SpuDataCallback);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017498C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _spu_gcSPU);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80174C8C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuFree);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80174D0C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuSetNoiseVoice);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80174D3C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _SpuSetAnyVoice);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80174FFC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuSetNoiseClock);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017504C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuSetReverb);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017511C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _SpuIsInAllocateArea);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017519C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _SpuIsInAllocateArea_);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017522C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuSetReverbModeParam);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017570C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _spu_setReverbAttr);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80175BDC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuSetReverbVoice);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80175C0C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuClearReverbWorkArea);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", WaitEvent);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80175DBC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuSetKey);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80175F7C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuGetKeyStatus);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017600C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuRead);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017606C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuSetTransferStartAddr);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801760CC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuSetTransferMode);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801760FC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuIsTransferCompleted);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", TestEvent);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801761BC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _spu_setInTransfer);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801761E4);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", _spu_getInTransfer);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_801761FC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuSetVoiceRR);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017627C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuSetVoiceAttr);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_8017687C);
 
@@ -142,11 +142,11 @@ INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80176908);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80176A40);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80176B6C);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuGetVoiceVolume);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80176BCC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuGetVoiceEnvelope);
 
-INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80176BEC);
+INCLUDE_ASM("asm/main/nonmatchings/sdk_b", SpuGetVoiceRR);
 
 INCLUDE_ASM("asm/main/nonmatchings/sdk_b", func_80176C1C);
 

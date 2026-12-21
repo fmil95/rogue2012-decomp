@@ -49,11 +49,24 @@ file (splat subsegments `.rodata`/`cpp`/`.data`); calls to main-executable C lib
 Tokatta007 Rogue Trip decomp: two words at `800EFA20`, code to `800F27B0`, a rodata island (jump tables, then strings)
 to `800F56B0`, code to `801806C0`, then `.data` and `.sdata` (from `$gp` `801C3240`). Each run is its own splat segment
 so the link keeps file order. Function starts and sizes (1,755) are in `config/SLUS_006.43.symbol_addrs.txt`. The code
-is grouped by what it is, from docs/TM2_CARRYOVER.md: `main_a`, `funcs_a`, `main_b`, `game_a` and `game_main` (from
-`main`) are game code; `sdk_a` (`__start`, BIOS stubs, PsyQ libraries, libcomb) and `sdk_b` (libsnd/libspu) are Sony
-library code, left as asm; `engine_a` and `engine_b` hold the SingleTrac engine shared with Twisted Metal 2; `tail`
-is the code after a lone `break` stub at `8017D4E4`. The group edges are a first estimate: move `INCLUDE_ASM` lines
-between files as original file boundaries come out. 5 functions are C (`funcs_a.c`) plus 10 empty ones splat wrote.
+is grouped by what it is: `main_a`, `funcs_a`, `main_b`, `game_a` and `game_main` (from `main`) are game code; `sdk_a`
+(`__main`, `__start`, BIOS stubs, PsyQ libraries, libcomb) and `sdk_b` (libsnd/libspu) are Sony library code;
+`engine_a` and `engine_b` hold the SingleTrac engine shared with Twisted Metal 2 (docs/TM2_CARRYOVER.md); `tail` is the
+code after a lone `break` stub at `8017D4E4`. The group edges are a first estimate: move `INCLUDE_ASM` lines between
+files as original file boundaries come out. 5 functions are C (`funcs_a.c`) plus 8 empty ones splat wrote.
+
+**PsyQ library code in `SLUS_006.43` is not decompiled.** `tools/psyq_libmatch.py` reads the PsyQ 4.3/4.4/4.5 `.LIB`
+archives and finds their objects in the executable (immediates and jump targets masked, whole objects first, then
+single exported functions, then opcode similarity for older builds). The result is `config/SLUS_006.43.sdk.tsv`:
+461 functions **confirmed** (libgpu 75, libgte 60, libcd 60, libsnd 58, libapi 50, libspu 47, libetc 28, libpad 21,
+libc 18, libcard 17, libcomb 16, libgs 6, libmcrd 2, libsn 1, `8mbyte.obj` 2) and 31 **likely** (a short object found
+in several places, or another build of an SDK function). Nearly all are identical to the 4.3 build. Confirmed functions
+with a unique SDK name carry it (`SetRCnt`, `CdGetToc2`, `SsSeqCalledTbyT`, ...). Library objects also sit inside
+`engine_a`, `engine_b` and `tail` (the engine was linked with the libraries it uses next to it), so check the table,
+not the file name. `make` runs `tools/check_sdk.py`, which fails if a confirmed library function is written as C.
+To regenerate the table:
+`tools/psyq_libmatch.py --game docs/tm2_carryover.tsv disk/us/SLUS_006.43 config/SLUS_006.43.funcs.tsv config/SLUS_006.43.sdk.tsv <psyq_4.3>/lib <psyq_4.4>/lib <psyq_4.5>/lib`
+(`--game` keeps functions that TM2's C compiles to exactly out of the similarity tier).
 
 `MOVIE.BIN` holds no game code: it is entirely PsyQ **libpress** (`LIBPRESS.OBJ`: `DecDCTReset` ... `DecDCToutCallback`
 and their `MDEC_*` helpers; `VLC.OBJ`: `DecDCTvlcSize`, `DecDCTvlc`; `TABLE.OBJ`: the VLC tables), an older build than

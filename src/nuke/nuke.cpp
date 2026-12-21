@@ -163,7 +163,6 @@ void func_801F599C(Boss *b, Obj *obj) {
     }
 }
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /* height the boss hovers at */
 static inline s32 Ground(Boss *b) {

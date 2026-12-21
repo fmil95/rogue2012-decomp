@@ -464,6 +464,3 @@ INCLUDE_ASM("asm/main/nonmatchings/game_main", func_801547DC);
 INCLUDE_ASM("asm/main/nonmatchings/game_main", func_801548C8);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_main", func_80154918);
-
-void func_801549A8(void) {
-}

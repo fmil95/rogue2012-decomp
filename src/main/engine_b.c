@@ -62,15 +62,15 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_b", CloseEvent);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", DisableEvent);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80178B40);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", SetRCnt);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80178BDC);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", GetRCnt);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80178C14);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", StartRCnt);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80178C44);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", StopRCnt);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80178C78);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", ResetRCnt);
 
 void func_80178CB0(void) {
 }
@@ -177,75 +177,75 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017A470);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017A54C);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017A574);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", SsEnd);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017A624);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", MemCardInit);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017A654);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", MemCardEnd);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017A674);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017A8A4);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", SsStart);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017A8C4);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", SsStart2);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017A8E4);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017A930);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017A984);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", SsSeqCalledTbyT);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017ABF4);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017AF04);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017B2A4);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsSndPause);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017B344);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsSndPlay);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017B374);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsSeqPlay);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017B470);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsSeqGetEof);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017B6B4);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsGetSeqData);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017BA64);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsReadDeltaValue);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017BB14);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsSndNextSep);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017BC14);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsSndReplay);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017BC74);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsSndStop);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017BDF4);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", SsSeqStop);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017BE1C);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", SsSepStop);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017BE54);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", SsSetTickMode);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017BFA4);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsSndTempo);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017C1C4);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017C1D4);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsVmSetSeqVol);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017C758);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsVmGetSeqVol);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017C7BC);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsVmGetSeqLVol);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017C804);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsVmGetSeqRVol);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017C84C);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", _SsVmSeqKeyOff);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017C904);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", SsSetMono);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017C914);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", SsSetStereo);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017C924);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", SsSetReservedVoice);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017C954);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017C974);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", SpuQuit);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017C9F4);
 
@@ -284,9 +284,9 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017D254);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017D260);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017D26C);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", CdGetToc);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_8017D290);
+INCLUDE_ASM("asm/main/nonmatchings/engine_b", CdGetToc2);
 
 void func_8017D4BC(void) {
 }
