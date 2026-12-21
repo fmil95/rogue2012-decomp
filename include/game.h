@@ -16,6 +16,14 @@ typedef struct SVECTOR {
     s16 vx, vy, vz, pad;
 } SVECTOR;
 
+/* libgte CVECTOR: a colour and a primitive code */
+typedef struct CVECTOR {
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 cd;
+} CVECTOR;
+
 typedef struct MATRIX {
     s16 m[3][3];
     s32 t[3];
@@ -26,17 +34,18 @@ typedef struct Obj {
     union {
         u32 word;
         struct {
-            u16 kind : 4;
-            u16 type : 12;
-            u8 unk2;
-            u8 level : 7;
-            u8 unk3_7 : 1;
+            u32 kind : 4;
+            u32 type : 12;
+            u32 unk2 : 8;
+            u32 level : 7;
+            u32 unk3_7 : 1;
         } f;
     } hdr;
     u8 state;
     u8 pad5[0x10 - 0x5];
     struct Obj *unk10;
     struct Obj *unk14;
+    struct Obj *unk18;
 } Obj;
 
 #define OBJ_KIND(o) ((o)->hdr.word & 0xF)
@@ -48,7 +57,8 @@ typedef struct Car {
     u8 pad4[0x8 - 0x4];
     u8 unk8;
     u8 unk9;
-    u8 padA[0xC - 0xA];
+    u8 unkA;
+    u8 padB;
     u8 unkC;
     u8 unkD;
     u8 padE[0x14 - 0xE];
@@ -61,26 +71,75 @@ typedef struct Car {
     SVECTOR unk5C;
 } Car;
 
+/* a player's weapon slots */
+typedef struct Weapons {
+    u8 pad0[0x43];
+    s8 unk43[9];
+    s8 unk4C[9];
+} Weapons;
+
 typedef struct Player {
-    u8 pad0[0x8C];
+    u8 pad0[0x7D];
+    u8 unk7D;
+    u8 pad7E;
+    u8 unk7F;
+    u8 pad80[0x86 - 0x80];
+    u8 unk86;
+    u8 pad87;
+    u8 unk88;
+    u8 pad89;
+    u8 unk8A; /* alive */
+    u8 unk8B;
     u8 unk8C;
-    u8 pad8D[0xE0 - 0x8D];
+    u8 pad8D[0x95 - 0x8D];
+    u8 unk95;
+    u8 unk96;
+    u8 pad97[0x98 - 0x97];
+    u8 unk98;
+    u8 pad99[0x9A - 0x99];
+    u8 unk9A;
+    u8 pad9B[0x9F - 0x9B];
+    u8 unk9F;
+    u8 padA0[0xCC - 0xA0];
+    s32 unkCC;
+    u8 padD0[0xE0 - 0xD0];
     s32 unkE0;
     u8 padE4[0xF4 - 0xE4];
     s32 unkF4;
-    u8 padF8[0x1E4 - 0xF8];
+    u8 padF8[0x182 - 0xF8];
+    s16 unk182;
+    u8 pad184[0x1E4 - 0x184];
     Vec3 unk1E4; /* position */
     u8 pad1F0[0x1F8 - 0x1F0];
     s32 unk1F8;
-    u8 pad1FC[0x208 - 0x1FC];
+    Vec3 unk1FC;
     Vec3 unk208;
     Vec3 unk214;
     Vec3 unk220;
-    u8 pad22C[0x738 - 0x22C];
+    u8 pad22C[0x244 - 0x22C];
+    Vec3 unk244;
+    u8 pad250[0x264 - 0x250];
+    Weapons weapons;
+    u8 pad2B9[0x2D0 - 0x2B9];
+    s32 unk2D0;
+    u8 pad2D4[0x450 - 0x2D4];
+    s32 unk450;
+    u8 pad454[0x4FC - 0x454];
+    Car *unk4FC;
+    u8 pad500[0x508 - 0x500];
+    s16 unk508;
+    s16 unk50A;
+    s16 unk50C;
+    u8 pad50E[0x537 - 0x50E];
+    u8 unk537;
+    u8 pad538[0x738 - 0x538];
     Car *unk738;
-    u8 pad73C[0x7B8 - 0x73C];
+    u8 pad73C[0x740 - 0x73C];
+    struct Particle *unk740;
+    u8 pad744[0x7B8 - 0x744];
     s32 unk7B8;
-    u8 pad7BC[0x7C4 - 0x7BC];
+    u8 pad7BC[0x7C0 - 0x7BC];
+    s32 unk7C0;
     s32 unk7C4;
     u8 pad7C8[0x7D0 - 0x7C8];
     s32 unk7D0;
@@ -92,7 +151,10 @@ typedef struct Player {
 } Player;
 
 typedef struct FocusTarget {
-    u8 pad0[0x20];
+    u8 pad0[0x14];
+    struct Car *unk14;
+    u8 pad18[0x1C - 0x18];
+    struct Player *unk1C;
     s32 unk20;
 } FocusTarget;
 
@@ -115,7 +177,9 @@ typedef struct Focus {
     struct FocusTarget *unk10;
     s32 unk14;
     s32 unk18;
-    u8 pad1C[0x22 - 0x1C];
+    u8 pad1C[0x20 - 0x1C];
+    u8 unk20;
+    u8 unk21;
     u8 unk22;
     u8 pad23;
     s32 unk24[8];
@@ -144,7 +208,9 @@ typedef struct Game {
     Player players[10];
     u8 pad10EB8[0x1136C - 0x10EB8];
     Lane lanes[4]; /* AIRPORT: plane lanes (unkA, unkB busy; unk6 open) */
-    u8 pad117DC[0x11D24 - 0x117DC];
+    u8 pad117DC[0x11C08 - 0x117DC];
+    Car *unk11C08;
+    u8 pad11C0C[0x11D24 - 0x11C0C];
     Car *unk11D24;
     u8 pad11D28[0x1240C - 0x11D28];
     Car *unk1240C[12];
@@ -156,6 +222,10 @@ typedef struct Game {
     s32 unk12728; /* cars in unk1240C */
     u8 pad1272C[0x12754 - 0x1272C];
     s32 unk12754;
+    u8 pad12758[0x127AE - 0x12758];
+    u8 unk127AE[2];
+    u8 pad127B0[0x127E5 - 0x127B0];
+    u8 unk127E5;
 } Game;
 
 /* what func_8012A0B8 registers: a 4-byte base, at the start of most level objects */

@@ -48,7 +48,7 @@ segments:
     start: 0x0
     vram: 0x801F5410
     subsegments:
-      - [0x0, rodata, dc_rodata]   # overlay id word, then .rodata
-      - [0x50, c, dc]
-      - [0x52A4, data, dc_data]
+      - [0x0, .rodata, dc]   # overlay id word, then .rodata
+      - [0x50, cpp, dc]
+      - [0x52A4, .data, dc]
   - [0x5DD8]
