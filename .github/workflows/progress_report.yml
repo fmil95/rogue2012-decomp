@@ -42,7 +42,8 @@ jobs:
       - name: Build and Check Match
         run: |
           set -o pipefail
-          if ! docker run --rm -v "$PWD:/repo" -w /repo ubuntu:24.04 tools/ci_build.sh 2>&1 | tee build.log; then
+          # docker's default seccomp filter blocks the socket calls of the 32-bit wineserver
+          if ! docker run --rm --security-opt seccomp=unconfined -v "$PWD:/repo" -w /repo ubuntu:24.04 tools/ci_build.sh 2>&1 | tee build.log; then
             # show the end of the log on the run's page
             echo "::error title=Build failed::$(tail -n 20 build.log | cut -c1-300 | sed 's/%/%25/g; s/\r//g' | sed ':a;N;$!ba;s/\n/%0A/g')"
             exit 1
