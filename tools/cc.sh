@@ -24,5 +24,6 @@ WINEDEBUG=-all wine "$cc1" -quiet -mcpu=3000 -mgas -msoft-float -fgnu-linker -G"
 # gcc puts jump tables under `.align 3`, but ASPSX left them word aligned (8 of the
 # overlays' 11 jump tables sit at 4 mod 8), so cap the alignment at a word
 sed -i 's/^\t\.align\t3\r\?$/\t.align\t2/' "$tmp/out.s"
-"$python" "$here/maspsx/maspsx.py" --aspsx-version="$aspsx" --expand-div --use-comm-section -G"$g" < "$tmp/out.s" \
+# statics become commons as well, so that the linker puts them at their retail address (the data segment is still asm)
+"$python" "$here/maspsx/maspsx.py" --aspsx-version="$aspsx" --expand-div --use-comm-section --use-comm-for-lcomm -G"$g" < "$tmp/out.s" \
   | mipsel-linux-gnu-as -EL -Iinclude -march=r3000 -mtune=r3000 -no-pad-sections -G0 -o "$out"

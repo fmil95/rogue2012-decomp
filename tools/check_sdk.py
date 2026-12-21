@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Fail if a PsyQ library function of SLUS_006.43 has been written as C.
 
-usage: check_sdk.py <sdk.tsv> <src dir>
+usage: check_sdk.py <sdk.tsv> <src dir> <asm dir>
 Library code is not decompiled here: every function that config/SLUS_006.43.sdk.tsv marks
-confirmed must stay an INCLUDE_ASM in src/main/*.c. Functions marked likely are reported too
+confirmed must be in an asm segment (asm/main/*.s) or stay an INCLUDE_ASM in src/main/*.cpp. Functions marked likely are reported too
 (as a note) when they are C, so a match there is a choice made knowingly.
 """
 import glob
@@ -11,10 +11,12 @@ import os
 import re
 import sys
 
-sdk_tsv, src = sys.argv[1:]
+sdk_tsv, src, asm_dir = sys.argv[1:]
 asm = set()
-for path in glob.glob(os.path.join(src, "*.c")):
+for path in glob.glob(os.path.join(src, "*.cpp")):
     asm.update(re.findall(r'INCLUDE_ASM\("[^"]*", (\w+)\)', open(path).read()))
+for path in glob.glob(os.path.join(asm_dir, "*.s")):
+    asm.update(re.findall(r'^glabel (\w+)', open(path).read(), re.M))
 bad, notes = [], []
 for line in open(sdk_tsv).readlines()[1:]:
     p = line.rstrip("\n").split("\t")
@@ -28,5 +30,5 @@ for n in notes:
 for b in bad:
     print(f"error: PsyQ library function written as C: {b}")
 if bad:
-    print("Library code stays asm (see README.md). Put it back as INCLUDE_ASM.")
+    print("Library code stays asm (see README.md). Put it back as asm.")
     sys.exit(1)

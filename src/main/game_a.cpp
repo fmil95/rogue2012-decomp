@@ -1,5 +1,10 @@
 #include "main.h"
 
+extern "C" {
+
+/* this file's own variables: defined here, so reached through $gp */
+s32 D_801C32BC;
+
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800F56B0);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800F587C);
@@ -22,7 +27,10 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800F6E14);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800F7A58);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800F7E84);
+void func_800F7E84(U58 *p) {
+    p->unk58 = 0;
+    func_800F7EA8(p);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800F7EA8);
 
@@ -154,7 +162,9 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FF710);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FF828);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FF868);
+void func_800FF868(UDEC *p) {
+    p->unkDEC = func_80100CBC(p);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FF890);
 
@@ -370,7 +380,19 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80111EC4);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801122A0);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801122D0);
+void func_801122D0(U1122D0 *p) {
+    p->unk2D[0] = 0;
+    p->unk2D[1] = 0;
+    p->unk2D[2] = 0;
+    p->unk2D[3] = 0;
+    p->unk2D[4] = 0;
+    p->unk2D[5] = 0;
+    p->unk2D[6] = 0;
+    p->unk2D[7] = 0;
+    p->unk2D[8] = 0;
+    p->unk4 = -1;
+    p->unk4A = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80112308);
 
@@ -458,7 +480,10 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80119F04);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011A0F4);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011A1D4);
+void func_8011A1D4(void) {
+    D_801C32BC = 0;
+    func_8011ADE4();
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011A1F8);
 
@@ -492,7 +517,9 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011B7D4);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011B8DC);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011B918);
+void func_8011B918(u8 v, s32 i) {
+    D_801C3798[i]->unk4 = v;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011B93C);
 
@@ -681,11 +708,23 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801250FC);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80125130);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801251C0);
+void func_801251C0(void *a, void *b) {
+    VECTOR w;
+    VECTOR v;
+
+    func_80125420(&v, a);
+    func_80125130(&v, &w);
+    func_801253F4(b, &w);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80125214);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012538C);
+void func_8012538C(void *a, void *b) {
+    VECTOR v;
+
+    func_80125420(&v, a);
+    func_80125214(&v, b);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801253C8);
 
@@ -789,7 +828,11 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012A088);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012A0B8);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012A120);
+void func_8012A120(s32 **tab, s32 i, s32 *p, s32 v) {
+    tab += i;
+    *tab = p;
+    **tab = v;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012A140);
 
@@ -847,323 +890,4 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012CE70);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012CEA8);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012CF24);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012CF84);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012D058);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012D130);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012D1AC);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012D290);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012D3D0);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012D45C);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012D78C);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012D7B8);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012D80C);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DA78);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DAC4);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DB48);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DB5C);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DB84);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DB94);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DBA0);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DBB0);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DBBC);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DBF8);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DC04);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DC10);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DCA0);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012DD0C);
-
-/* wait for the next frame and VLC-decode it into the other buffer (Sony's strNextVlc) */
-s32 movieStrNextVlc(DECENV *dec, u32 end) {
-    s32 cnt = 0x800000;
-    u_long *next;
-
-    while ((next = movieStrNext(dec, end)) == 0) {
-        if (--cnt == 0) {
-            return -1;
-        }
-    }
-    dec->vlcid = dec->vlcid ? 0 : 1;
-    DecDCTvlc(next, dec->vlcbuf[dec->vlcid]);
-    StFreeRing(next);
-    return 0;
-}
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", movieStrNext);
-
-/* wait for the frame decode to finish; on a timeout, switch buffers anyway (Sony's strSync, whose
- * busy-wait counter is volatile) */
-void movieStrSync(DECENV *dec, s32 mode) {
-    volatile u32 cnt = 0x800000;
-
-    while (dec->isdone == 0) {
-        if (--cnt == 0) {
-            dec->isdone = 1;
-            dec->rectid = dec->rectid ? 0 : 1;
-            dec->slice.x = dec->rect[dec->rectid].x;
-            dec->slice.y = dec->rect[dec->rectid].y;
-        }
-    }
-    dec->isdone = 0;
-}
-
-/* seek to loc and start the streaming read */
-void movieStrKickCd(CdlLOC *loc) {
-    while (CdControl(CdlSeekL, (u_char *)loc, 0) == 0) {
-    }
-    while (CdRead2(CdlModeStream | CdlModeSpeed | CdlModeRT) == 0) {
-    }
-}
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012E0C8);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012E380);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012E3AC);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012E484);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012E544);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012E738);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012E7D4);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012E9C0);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012EA50);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012EAEC);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012EB08);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012EB68);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012EEA0);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012EEE8);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012EFE4);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012F0EC);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012F320);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012FF6C);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80130198);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80130218);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801302A4);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80130430);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80130984);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80130A58);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80130B54);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80130C14);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80130C7C);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80130CCC);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", vramPlaceTexture);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131240);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801313FC);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131518);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131A7C);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131AC4);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131B34);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", bitmapMarkRect);
-
-/* is VRAM cell (x, y) free? */
-s32 bitmapIsFreeXY(s32 x, s32 y) {
-    return bitmapIsFree(y, x);
-}
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", bitmapIsFree);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131C5C);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", bitmapAddRecord);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", bitmapSetKeyTable);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80131E10);
-
-/* register a TIM image: upload its pixels (and CLUT) to VRAM and mark the area used, or hand it to
- * vramPlaceTexture when flag is set; then record it */
-s32 bitmapRegisterTim(u_long *tim, s32 flag, s32 index) {
-    RECT rect;
-    GsIMAGE info;
-
-    GsGetTimInfo(tim + 1, &info);
-    if (flag != 0) {
-        vramPlaceTexture(&info, index, flag);
-    } else {
-        rect.x = info.px;
-        rect.y = info.py;
-        rect.w = info.pw;
-        rect.h = info.ph;
-        LoadImage(&rect, info.pixel);
-        bitmapMarkRect(rect.x, rect.y, rect.w, rect.h);
-        if ((info.pmode >> 3) & 1) { /* the TIM has a CLUT */
-            rect.x = info.cx;
-            rect.y = info.cy;
-            rect.w = info.cw;
-            rect.h = info.ch;
-            LoadImage(&rect, info.clut);
-            bitmapMarkRect(rect.x, rect.y, rect.w, rect.h);
-        }
-    }
-    return bitmapAddRecord(&info, index, flag);
-}
-
-/* parse a TIM container ("TXSP", version 0x43): result word, entry count, the key table, then the
- * entries, each preceded by its size */
-s32 bitmapParseContainer(u32 *data, s32 flag) {
-    u32 size;
-    s32 result;
-    s32 count;
-    s32 i;
-
-    if (data == 0) {
-        return 0;
-    }
-    if (*data != 0x50535854) {
-        exit(-1);
-    }
-    data++;
-    if (*data != 0x43) {
-        exit(-1);
-    }
-    data++;
-    result = *data++;
-    count = *data++;
-    bitmapSetKeyTable(data);
-    data += count;
-    size = *data;
-    for (i = 0; i < count; i++) {
-        data++;
-        bitmapRegisterTim((u_long *)data, flag, i);
-        data += size >> 2;
-        size = *data;
-    }
-    return result;
-}
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132060);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132090);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801327B8);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132C78);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132CF4);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132D60);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132DA0);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132EA4);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132EBC);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132EC8);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132ED4);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132EE0);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132EF8);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132F10);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132F1C);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132F28);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132F34);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132F54);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132F74);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132F8C);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132F98);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80132FA4);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80133034);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80133040);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8013304C);
-
-void func_80133058(void) {
-}
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80133060);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80133098);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801330E4);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801333BC);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80133658);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80133708);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80133808);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801338D4);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80133934);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80133958);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80133974);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801339B8);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80133AE0);
-
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80133B08);
+} /* extern "C" */

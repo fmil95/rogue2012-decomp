@@ -45,19 +45,21 @@ file (splat subsegments `.rodata`/`cpp`/`.data`); calls to main-executable C lib
 | `DC.BIN` | 51/54 | `func_801F55C8`, `func_801F5F44`, `func_801F7104` (C drafts under `NON_MATCHING`) |
 | `NUKE.BIN` | 35/42 | `func_801F6C0C`, `func_801F7210`, `func_801F99A0`, `func_801FA148`, `func_801FA318`, `func_801FA4EC`, `func_801FADFC` (C drafts under `NON_MATCHING`) |
 
-**`SLUS_006.43`** is split per function (`src/main/*.c`, one `INCLUDE_ASM` each) along the layout found by the
+**`SLUS_006.43`** is split per function (`src/main/*.cpp`, one `INCLUDE_ASM` each) along the layout found by the
 Tokatta007 Rogue Trip decomp: two words at `800EFA20`, code to `800F27B0`, a rodata island (jump tables, then strings)
 to `800F56B0`, code to `801806C0`, then `.data` and `.sdata` (from `$gp` `801C3240`). Each run is its own splat segment
-so the link keeps file order. Function starts and sizes (1,755) are in `config/SLUS_006.43.symbol_addrs.txt`. The code
-is grouped by what it is: `main_a`, `funcs_a`, `main_b`, `game_a` and `game_main` (from `main`) are game code; `sdk_a`
-(`__main`, `__start`, BIOS stubs, PsyQ libraries, libcomb) and `sdk_b` (libsnd/libspu) are Sony library code;
-`engine_a` and `engine_b` hold the SingleTrac engine shared with Twisted Metal 2 (docs/TM2_CARRYOVER.md); `tail` is the
-code after a lone `break` stub at `8017D4E4`. The group edges are a first estimate: move `INCLUDE_ASM` lines between
-files as original file boundaries come out. 5 functions are C (`funcs_a.c`) plus 8 empty ones splat wrote.
+so the link keeps file order. Function starts and sizes (1,755) are in `config/SLUS_006.43.symbol_addrs.txt`.
+Like the overlays, its game and engine code is **C++** (`cc1plpsx`). The files group it by what it does (`game_*`,
+`link_*`, `engine_*`, `view`, `vram`, `movie`, `cd_audio`...); the list with a note on each is in
+`config/SLUS_006.43.yaml`. The edges are estimates: move `INCLUDE_ASM` lines between files as original file boundaries
+come out. Sony's library code (`sdk_a`, `sdk_b`, `sdk_c`) is plain asm segments, not source.
+A variable reached through `$gp` belongs to the file that uses it: define it there (no `extern`), or make it `static`
+when it is a struct or array. One reached by its full address is `extern`, in `src/main/main.h`.
 
 **Hand-written assembly is kept as asm in `src/`.** The near-polygon pass (`renderNearPolys`, `renderNearSplitTri`,
 `renderNearLinkPrims`, `renderNearSplitQuad`) was written in assembly by SingleTrac; TM2-Decomp keeps the same four as
-asm. It is a splat `hasm` segment, `src/main/near_pass.s`, which splat writes once and never overwrites. Such files
+asm. The three walkers over a model tree (`src/main/hdp_walk.s`, `hdp_walk2.s`, `hdp_walk3.s`) are the same case.
+They are splat `hasm` segments, which splat writes once and never overwrites. Such files
 carry no `nonmatching` markers and are not counted as decompiled: completion counts C functions against the asm left
 in `asm/*/nonmatchings/`.
 
@@ -111,11 +113,10 @@ functions. Being library code, it stays as asm (`asm/movie/`) and has nothing to
    | `SOCAL.BIN` | `5f8227ceab038cb619fd9208e51328e5437aaab3` |
    | `VEGAS.BIN` | `9851ad853e8d86c4b8110cd4afc274a36cfb19a6` |
 5. Provide the **PsyQ 4.4** SDK yourself (not distributed): copy or link it to `include/psyq44/` (so
-   `include/psyq44/bin/cc1psx.exe` and `bin/cc1plpsx.exe` exist), or run `make PSYQ44=/path/to/psyq_4.4`.
-   `make` checks their md5s against `tools/psyq44_cc1psx.md5` and `tools/psyq44_cc1plpsx.md5`.
-   `SLUS_006.43` C is built with `cc1psx.exe -O2 -G8` and ASPSX 2.56, the flags the Tokatta007 Rogue Trip decomp
-   matched 202 of its functions with (some original files add `-fvolatile` or `-mno-split-addresses`); the level
-   overlays with `cc1plpsx.exe -O2 -fvolatile` and ASPSX 2.67.
+   `include/psyq44/bin/cc1plpsx.exe` exists), or run `make PSYQ44=/path/to/psyq_4.4`.
+   `make` checks its md5 against `tools/psyq44_cc1plpsx.md5`.
+   Everything is built with `cc1plpsx.exe -O2 -fvolatile`: the level overlays with ASPSX 2.67, `SLUS_006.43` with
+   `-G8` and ASPSX 2.56 (`funcs_a` without `-fvolatile`, `timer` with `-G0`).
    PRINTVER on `SLUS_006.43` reports libmcrd 4.2.1.0, libapi 4.1.2.0, libpad 4.1.1.0 and the rest 4.1.0.0 for the
    linked Sony libraries (unchanged libs keep their old stamp); `MOVIE.BIN`: libpress 3.6.1.0.
 
@@ -130,11 +131,11 @@ make           # build and compare every binary against disk/us (prints "<file>:
 .venv/bin/python tools/asm-differ/diff.py -mw -t SHELL.BIN func_801F6BCC   # an overlay function
 ```
 
-Matching: replace an `INCLUDE_ASM` in `src/<main|shell|memc|a51|...>/*.c` with C (in `src/<overlay>/*.cpp` for the
-level overlays); `make` must keep printing `OK`.
+Matching: replace an `INCLUDE_ASM` in `src/<main|shell|memc|a51|...>/*.cpp` with C-style C++; `make` must keep printing `OK`.
 Each overlay `.cpp` includes its own header (`src/<overlay>/<overlay>.h`) holding the overlay's structs,
 prototypes and `extern` declarations; the `.cpp` keeps the global definitions (their order sets the `.data`/`.bss`
 layout), static inlines, macros and functions.
-Permuter: `tools/permuter_cc.sh` is the compile command (`compiler_type = "gcc"`); for a level-overlay function use
-`tools/permuter_cc.sh --cxx`, which compiles the permuter's plain-C `base.c` with the PsyQ 4.4 C++ front end
-(`-O2 -fvolatile`) inside `extern "C"`, so write `base.c` without the `extern "C"` wrapper of the `.cpp` file.
+Permuter: `tools/permuter_cc.sh` is the compile command (`compiler_type = "gcc"`) for `SLUS_006.43`; add `--overlay`
+for a level overlay. It compiles the permuter's plain-C `base.c` with the PsyQ 4.4 C++ front end inside `extern "C"`,
+so write `base.c` without the `extern "C"` wrapper of the `.cpp` file.
+After pulling the change from `src/main/*.c` to `*.cpp`, run `make clean` once: the old dependency files name the `.c`.

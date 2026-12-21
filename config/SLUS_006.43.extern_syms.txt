@@ -1,1 +1,6 @@
 DecDCTvlc = 0x80020B5C; /* MOVIE.BIN (libpress) */
+DecDCTReset = 0x8002027C; /* MOVIE.BIN (libpress) */
+DecDCToutCallback = 0x80020520; /* MOVIE.BIN (libpress) */
+DecDCTin = 0x800203E8; /* MOVIE.BIN (libpress) */
+DecDCTout = 0x80020464; /* MOVIE.BIN (libpress) */
+StCdIntrFlag = 0x801E473C;

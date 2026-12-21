@@ -145,7 +145,9 @@ typedef struct Player {
     s32 unk7D0;
     u8 pad7D4[0x7DC - 0x7D4];
     s32 score;
-    u8 pad7E0[0x82A - 0x7E0];
+    u8 pad7E0[0x818 - 0x7E0];
+    s32 unk818;
+    u8 pad81C[0x82A - 0x81C];
     u8 unk82A;
     u8 pad82B[0x8B8 - 0x82B];
 } Player;

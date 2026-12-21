@@ -124,12 +124,12 @@ va	words	name	lib	object	sdk_name	sdk	score	match	status
 8015AC0C	174	FntOpen	libgpu.lib	FONT	FntOpen	psyq_4.3	1.000	object	confirmed
 8015AEC4	199	FntFlush	libgpu.lib	FONT	FntFlush	psyq_4.3	1.000	object	confirmed
 8015B1E0	240	FntPrint	libgpu.lib	FONT	FntPrint	psyq_4.3	1.000	object	confirmed
-8015B5AC	15	func_8015B5AC	libgpu.lib	P00	GetTPage	psyq_4.3	0.968	similar	likely
+8015B5AC	15	GetTPage	libgpu.lib	P00	GetTPage	psyq_4.3	0.968	similar	likely
 8015B600	24	DumpTPage	libgpu.lib	P02	DumpTPage	psyq_4.3	1.000	object	confirmed
 8015B660	16	DumpClut	libgpu.lib	P03	DumpClut	psyq_4.3	1.000	object	confirmed
 8015B6D8	15	AddPrim	libgpu.lib	P06	AddPrim	psyq_4.3	0.968	weak	likely
 8015B714	15	func_8015B714	libgpu.lib	P06	AddPrim	psyq_4.3	0.968	weak	likely
-8015B78C	10	func_8015B78C	libgpu.lib	P10	SetSemiTrans	psyq_4.3	0.909	weak	likely
+8015B78C	10	SetSemiTrans	libgpu.lib	P10	SetSemiTrans	psyq_4.3	0.909	weak	likely
 8015B7B4	10	func_8015B7B4	libgpu.lib	P10	SetSemiTrans	psyq_4.3	0.909	weak	likely
 8015B930	8	func_8015B930	libgpu.lib	P29	SetLineF3	psyq_4.3	1.000	object	confirmed
 8015B950	8	func_8015B950	libgpu.lib	P29	SetLineF3	psyq_4.3	0.625	object	confirmed

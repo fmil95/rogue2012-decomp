@@ -1,0 +1,72 @@
+#include "main.h"
+
+extern "C" {
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178810);
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", func_801788A0);
+
+/* root counter 2 plus the ticks its interrupt has counted */
+u32 GetCurTics(void) {
+    u32 low = GetRCnt(RCntCNT2);
+
+    return D_801C2DF0 + low;
+}
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178910);
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178A00);
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178A10);
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", timerGetFrameTicks);
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178A2C);
+
+u32 timerGetFrameUsec(void) {
+    return D_801C2DE4 * 236 / 1000;
+}
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178A70);
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178A80);
+
+void func_80178A8C(void) {
+    D_801C2DE8 = GetCurTics();
+}
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178AB0);
+
+s32 timerTicsToFrameRate(s32 tics) {
+    s32 div = ((u32)tics + 0x89ED) / 70618U;
+    s32 rate;
+
+    if (div > 0) {
+        rate = D_801F508C / div;
+        if (rate > 0) {
+            goto out;
+        }
+    }
+    rate = 1;
+out:
+    return rate;
+}
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", CloseEvent);
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", DisableEvent);
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", SetRCnt);
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", GetRCnt);
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", StartRCnt);
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", StopRCnt);
+
+INCLUDE_ASM("asm/main/nonmatchings/timer", ResetRCnt);
+
+void func_80178CB0(void) {
+}
+
+} /* extern "C" */

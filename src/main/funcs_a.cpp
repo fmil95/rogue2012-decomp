@@ -1,5 +1,7 @@
 #include "common.h"
 
+extern "C" {
+
 typedef struct Prim {
     /* 0x00 */ u8 b0;
     /* 0x01 */ u8 pad1;
@@ -111,3 +113,5 @@ void func_800F0260(Prim *p, u8 a, u8 b) {
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/funcs_a", func_800F026C);
+
+} /* extern "C" */

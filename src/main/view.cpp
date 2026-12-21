@@ -1,0 +1,167 @@
+#include "main.h"
+
+extern "C" {
+
+/* this file's own variables: defined here, so reached through $gp */
+s32 D_801C3908[2];
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_80178CB8);
+
+void viewCreate(ViewEnv *env, s32 mode, s32 i) {
+    s32 w, h, x, y, dw, dh;
+
+    if (i >= 2) {
+        printf(D_800F5438);
+        return;
+    }
+    D_801C3908[i] = mode;
+    D_801C3900[i] = env;
+    w = D_801C2E34[mode].w;
+    h = D_801C2E34[mode].h;
+    x = D_801C2E34[mode].x;
+    y = D_801C2E34[mode].y;
+    dw = D_801C2E34[mode].dispW;
+    dh = D_801C2E34[mode].dispH;
+    SetDefDrawEnv(&env->b[0].draw, x, y, w, h);
+    SetDefDispEnv(&env->b[1].disp, 0, 0, dw, dh);
+    if (dw == 640) {
+        SetDefDrawEnv(&env->b[1].draw, x, y, w, h);
+        SetDefDispEnv(&env->b[0].disp, 0, 0, 640, dh);
+    } else {
+        SetDefDrawEnv(&env->b[1].draw, x + dw, y, w, h);
+        SetDefDispEnv(&env->b[0].disp, dw, 0, dw, dh);
+    }
+    SetGeomScreen(D_801C2E34[mode].geomScreen);
+    SetGeomOffset(w / 2, h / 2);
+    env->b[0].draw.isbg = 1;
+    env->b[1].draw.isbg = 1;
+    env->b[0].draw.dtd = 1;
+    env->b[1].draw.dtd = 1;
+    env->b[0].draw.r0 = D_801C30D4[0];
+    env->b[0].draw.g0 = D_801C30D4[1];
+    env->b[0].draw.b0 = D_801C30D4[2];
+    env->b[1].draw.r0 = D_801C30D4[0];
+    env->b[1].draw.g0 = D_801C30D4[1];
+    env->b[1].draw.b0 = D_801C30D4[2];
+    if (!D_801C38F8[i]) {
+        D_801C38F8[i] = csAlloc();
+    }
+    viewLoadMode(mode);
+}
+
+INCLUDE_ASM("asm/main/nonmatchings/view", viewLoadMode);
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_80179064);
+
+Vec3 *func_80179278(s32 i) {
+    return &D_801F5090[i].unk8;
+}
+
+Vec3 *func_8017929C(s32 i) {
+    return &D_801F5090[i].unk14;
+}
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_801792C0);
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_801792DC);
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_801792F8);
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_80179314);
+
+void func_8017935C(Vec3 *pos, s32 i) {
+    D_801C38F8[i]->pos.vx = pos->vx;
+    D_801C38F8[i]->pos.vy = pos->vy;
+    D_801C38F8[i]->pos.vz = pos->vz;
+}
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_801793A4);
+
+View *func_801793C0(s32 i) {
+    return &D_801F5090[i];
+}
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_801793E4);
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_801793F8);
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_80179414);
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_8017942C);
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_80179454);
+
+Car *func_801794B8(s32 i) {
+    return D_801F5090[i].unk4;
+}
+
+void func_801794E4(Vec3 *pos, s32 i) {
+    if (D_801F5090[i].unk4) {
+        D_801F5090[i].unk4->pos.vx = pos->vx;
+        D_801F5090[i].unk4->pos.vy = pos->vy;
+        D_801F5090[i].unk4->pos.vz = pos->vz;
+    }
+}
+
+void viewSetBgColor(s32 r, s32 g, s32 b) {
+    s32 i;
+    ViewEnv *env;
+
+    D_801C30D4[0] = r;
+    D_801C30D4[1] = g;
+    D_801C30D4[2] = b;
+    for (i = 0; i < 2; i++) {
+        if (D_801C38F8[i]) {
+            env = D_801C3900[i];
+            env->b[0].draw.r0 = r;
+            env->b[0].draw.g0 = g;
+            env->b[0].draw.b0 = b;
+            env->b[1].draw.r0 = r;
+            env->b[1].draw.g0 = g;
+            env->b[1].draw.b0 = b;
+        }
+    }
+}
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_801795BC);
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_80179610);
+
+void viewGetCentre(s32 i, s32 *x, s32 *y) {
+    *x = D_801C2E34[D_801C3908[i]].w / 2;
+    *y = D_801C2E34[D_801C3908[i]].h / 2;
+}
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_801796BC);
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_8017976C);
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_80179778);
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_80179788);
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_801797B4);
+
+s32 viewGetProjH(s32 i) {
+    return D_801C2E34[D_801C3908[i]].projH;
+}
+
+void viewGetDisplaySize(s32 *w, s32 *h) {
+    *w = D_801C2E34[D_801C3908[0]].dispW;
+    *h = D_801C2E34[D_801C3908[0]].dispH;
+}
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_8017985C);
+
+/* a second copy of memCopyWords */
+void memCopyWords2(s32 *dst, s32 *src, s32 n) {
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        *dst++ = *src++;
+    }
+}
+
+INCLUDE_ASM("asm/main/nonmatchings/view", func_80179894);
+
+} /* extern "C" */

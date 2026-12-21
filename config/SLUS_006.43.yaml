@@ -70,9 +70,9 @@ segments:
     start: 0x808
     vram: 0x800EFA28
     subsegments:
-      - [0x808, c, main_a]
-      - [0xF0C, c, funcs_a]
-      - [0x107C, c, main_b]
+      - [0x808, cpp, main_a]
+      - [0xF0C, cpp, funcs_a]
+      - [0x107C, cpp, main_b]
 
   - name: rodata1
     type: code
@@ -88,14 +88,35 @@ segments:
     start: 0x6490
     vram: 0x800F56B0
     subsegments:
-      - [0x6490, c, game_a]                 # game code
-      - [0x44CA0, c, game_main]             # from main (80133EC0)
-      - [0x65788, c, sdk_a]                 # __main, __start, BIOS stubs, PsyQ libraries, libcomb
-      - [0x747A0, c, engine_a]              # SingleTrac engine (clut anim, fileio, hit detection, anim, math)
-      - [0x82784, c, sdk_b]                 # PsyQ libsnd/libspu, BIOS event stubs
+      - [0x6490, cpp, game_a]                 # game code
+      - [0x3DD04, cpp, link_session]          # link cable: open, handshake, checksummed packets
+      - [0x3E23C, cpp, link_packet]           # link cable: the packet of each frame
+      - [0x3E9F0, cpp, movie]                 # movie streaming (libpress)
+      - [0x3F18C, cpp, link_events]           # link cable: pickup and object events
+      - [0x3FC80, cpp, game_b]                # game code
+      - [0x41AAC, cpp, vram]                  # VRAM bitmaps: textures, CLUTs, the space map, TIM containers
+      - [0x42E40, cpp, game_mode]             # game mode: race frame buffers, scheduled events, lives, car select helpers
+      - [0x44CA0, cpp, game_main]             # from main (80133EC0)
+      - [0x477FC, cpp, screen]                # textures, hit pass and screens (with -fvolatile, unlike main)
+      - [0x4C47C, cpp, game_c]                # game code
+      - [0x65788, asm, sdk_a]               # Sony: __main, __start, BIOS stubs, PsyQ libraries, libcomb
+      - [0x74770, cpp, engine_a]            # SingleTrac engine (clut anim, fileio, hit detection)
+      - [0x79BD4, hasm, hdp_walk]           # SingleTrac hand-written asm: first model-tree (hdp) walker
+      - [0x7AC20, cpp, engine_hdp]          # SingleTrac engine (hit detection, continued)
+      - [0x7B418, hasm, hdp_walk2]          # SingleTrac hand-written asm: second hdp walker
+      - [0x7BF08, cpp, engine_anim]         # SingleTrac engine (pads, animation)
+      - [0x7E9E8, hasm, hdp_walk3]          # SingleTrac hand-written asm: third hdp walker
+      - [0x7F860, cpp, engine_math]         # SingleTrac engine (lights, math, sound)
+      - [0x8282C, asm, sdk_b]               # Sony: libsnd, libspu
+      - [0x879FC, cpp, engine_interp]         # SingleTrac engine (angle and value interpolation)
       - [0x87EA8, hasm, near_pass]          # SingleTrac hand-written asm: the near-polygon pass (TM2 has it as asm too)
-      - [0x888FC, c, engine_b]              # SingleTrac engine (view, sound lists)
-      - [0x8E2C8, c, tail]                  # after a lone `break` stub
+      - [0x888FC, cpp, engine_b]              # SingleTrac engine (view, sound lists)
+      - [0x895F0, cpp, timer]                 # timers: root counter, frame time (built with -G0)
+      - [0x89A98, cpp, view]                  # views: cameras, display and draw environments
+      - [0x8A690, cpp, engine_c]              # SingleTrac engine (animation players, sound driver)
+      - [0x8D7D4, cpp, cd_audio]              # CD audio player
+      - [0x8E2C8, cpp, engine_sfx]            # SingleTrac engine (24 sound slots); after a lone `break` stub
+      - [0x8ECC8, asm, sdk_c]               # Sony: libmcrd, libcard, libpad
 
   - name: data
     type: code

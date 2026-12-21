@@ -63,6 +63,11 @@ routines (three `mathMulMatVec2`, two `timIntoVRAM`): one C function per copy.
 
 ### Tier 2: close SingleTrac functions (opcode 0.85 and up, not masked-exact: 112)
 
+Done. Of the 112, 100 are written in C++ and match; 9 are hand-written assembly in TM2 and here
+(`renderNearPolys` in `src/main/near_pass.s`; three `hdpWalkPush`, three `hdpRotVecSplit`, `hdpRotTransSVector` and
+`hdpApplyParentTransforms` in `src/main/hdp_walk*.s`); 3 turned out to be Sony library code that only looks alike
+(`DrawOTag`, `_card_clear`, `_spu_setInTransfer`) and stay asm.
+
 TM2's C is a near-complete draft: the logic is the same and a field or a branch moved. The largest are
 `renderNearPolys` `801770C8` (474 words, 0.944), `moviePlay` `8012E0C8` (0.930), `viewCreate`
 `80178D44` (0.920), `animControl` `8016D750` (0.911), `vramUploadClut` `80131240` (0.986), the `anim*`
@@ -109,7 +114,7 @@ TM2-Decomp's README links a partial decompilation of **this same executable** (S
 (libcomb, session, packets, lobby, every function that reads link state), `main` (`80133EC0`), 60 BIOS
 stubs, GPU/GTE setters and vector math. Facts it established that apply here:
 
-- **Compiler:** game code matches PsyQ 4.4 `CC1PSX.EXE` (GCC 2.8.1) with `-O2 -G8`, maspsx
+- **Compiler** (see also the C++ note below): game code matches PsyQ 4.4 `CC1PSX.EXE` (GCC 2.8.1) with `-O2 -G8`, maspsx
   `--aspsx-version=2.56`. Flags vary per original file: some units need `-fvolatile`, `game_main.c`
   (the file with `main`) must not use it, and some need `-mno-split-addresses`.
 - **Layout:** code `800EFA28`–`800F27B0` and `800F56B0`–`801806C0` with a rodata island
@@ -120,6 +125,13 @@ stubs, GPU/GTE setters and vector math. Facts it established that apply here:
 - Its `config/US/tm2_matches.tsv` (285 pairs) compares the two retail binaries; this note's table
   compiles TM2's C with Rogue Trip's compiler instead, which finds more and checks registers.
 
+## The executable is C++ too
+
+Compiled as C, many functions only match with a hand-made flag (`f = 0; if (a) f = b; if (f)`). Compiled with
+`cc1plpsx -O2 -fvolatile -G8`, the C++ front end, a plain `if (a && b)` gives that same code. So `src/main` is built
+as C++. A model-tree handler table also needed one label per node kind (`hdpKind0`...), as in TM2, even where several
+kinds share an address.
+
 ## Suggested order for the PS-EXE
 
 1. Split `SLUS_006.43` into functions following the layout above (done).
@@ -129,5 +141,5 @@ stubs, GPU/GTE setters and vector math. Facts it established that apply here:
    two left, renderNearSplitTri and renderNearSplitQuad, are hand-written asm in TM2 as well; with
    renderNearPolys and renderNearLinkPrims they are now `src/main/near_pass.s`, kept as asm. Functions that only share TM2's shape keep their address names. The five engine functions the
    overlays call are declared in `include/game.h`).
-4. Use tier 2 as drafts; for the rewritten game code, use TM2's `docs/` (car record blocks, game events,
+4. Tier 2 is done (see above). For the rewritten game code, use TM2's `docs/` (car record blocks, game events,
    main loop) for meaning only.
