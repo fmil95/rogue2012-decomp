@@ -28,19 +28,23 @@ $(foreach t,$(filter %.BIN,$(TARGETS)),$(eval $(call OVERLAY_VARS,$(t))))
 # so the last 2 (zero) bytes are added back here (--pad-to counts from load offset 0)
 SOCAL.BIN_OBJCOPY := --pad-to=0x4DE6
 
-# PsyQ SDK: not distributed, provide it yourself (see README.md)
-PSYQ         ?= include/psyq
-PSYQ_CC1     := $(PSYQ)/GNU/CC1PSX.EXE
-PSYQ_CC1_MD5 := $(shell cut -d' ' -f1 tools/psyq_cc1psx.md5)
-ASPSX_VER    := 2.67
-GVAL         := 0
-CFLAGS       := -O2
-# The level overlays (src/<overlay>/*.cpp) were built with the PsyQ 4.4 C++ front end
-# (gcc 2.8.1, SN32 BUILD 4.0.0010) and -fvolatile; the PsyQ 4.1 SDK above has an older one
+# PsyQ SDK: not distributed, provide it yourself (see README.md). Everything is built with PsyQ 4.4
+# (gcc 2.8.1, SN32 BUILD 4.0.0010): its C front end for SLUS_006.43 (src/main/*.c), its C++ front
+# end for the level overlays (src/<overlay>/*.cpp)
 PSYQ44         ?= include/psyq44
+PSYQ_CC1       := $(PSYQ44)/bin/cc1psx.exe
+PSYQ_CC1_MD5   := $(shell cut -d' ' -f1 tools/psyq44_cc1psx.md5)
 PSYQ_CC1PL     := $(PSYQ44)/bin/cc1plpsx.exe
 PSYQ_CC1PL_MD5 := $(shell cut -d' ' -f1 tools/psyq44_cc1plpsx.md5)
+# SLUS_006.43: -O2 -G8 with ASPSX 2.56, as found by the Tokatta007 Rogue Trip decomp (some original
+# files also used -fvolatile or -mno-split-addresses: give those their own flags when they turn up)
+CFLAGS         := -O2
+CC_ASPSX       := 2.56
+CC_G           := 8
+# the level overlays: -fvolatile, -G0, ASPSX 2.67
 CXXFLAGS       := -O2 -fvolatile
+ASPSX_VER      := 2.67
+GVAL           := 0
 
 export PYTHON := $(abspath $(PY))
 
@@ -63,8 +67,8 @@ setup:
 	done
 
 check-psyq:
-	@test -f $(PSYQ_CC1) || { echo "PsyQ not found at '$(PSYQ)' (needs GNU/CC1PSX.EXE). See README.md."; exit 1; }
-	@test "$$(md5sum $(PSYQ_CC1) | cut -d' ' -f1)" = "$(PSYQ_CC1_MD5)" || { echo "$(PSYQ_CC1) is not the expected PsyQ version (md5 $(PSYQ_CC1_MD5)). See README.md."; exit 1; }
+	@test -f $(PSYQ_CC1) || { echo "PsyQ 4.4 not found at '$(PSYQ44)' (needs bin/cc1psx.exe). See README.md."; exit 1; }
+	@test "$$(md5sum $(PSYQ_CC1) | cut -d' ' -f1)" = "$(PSYQ_CC1_MD5)" || { echo "$(PSYQ_CC1) is not the expected PsyQ 4.4 version (md5 $(PSYQ_CC1_MD5)). See README.md."; exit 1; }
 
 check-psyq44:
 	@test -f $(PSYQ_CC1PL) || { echo "PsyQ 4.4 not found at '$(PSYQ44)' (needs bin/cc1plpsx.exe). See README.md."; exit 1; }
@@ -76,7 +80,7 @@ $(BUILD)/asm/%.o: asm/%.s
 
 $(BUILD)/src/%.o: src/%.c | check-psyq
 	@mkdir -p $(dir $@)
-	tools/cc.sh $< $@ $(PSYQ_CC1) $(ASPSX_VER) $(GVAL) -- $(CFLAGS)
+	tools/cc.sh $< $@ $(PSYQ_CC1) $(CC_ASPSX) $(CC_G) -- $(CFLAGS)
 
 $(BUILD)/src/%.o: src/%.cpp | check-psyq44
 	@mkdir -p $(dir $@)

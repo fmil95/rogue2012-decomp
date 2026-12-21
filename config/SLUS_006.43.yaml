@@ -36,6 +36,10 @@ options:
 
   
   subalign: 2
+  # segments follow each other with no padding, or the link would shift
+  ld_align_segment_start: False
+  ld_align_segment_vram_end: False
+  ld_align_section_vram_end: False
 
   string_encoding: ASCII
   data_string_encoding: ASCII
@@ -44,17 +48,59 @@ options:
 
   include_asm_macro_style: maspsx_hack
 segments:
+  # Layout from the Tokatta007 Rogue Trip decomp (docs/TM2_CARRYOVER.md). Code, rodata and data
+  # alternate in this file, so each run is its own segment and keeps its place in the link.
+  # Function starts and sizes come from config/SLUS_006.43.symbol_addrs.txt.
   - name: header
     type: header
     start: 0x0
 
-  - name: main
+  - name: ptrs
     type: code
+    align: 4
     start: 0x800
     vram: 0x800EFA20
-    bss_size: 0x0
     subsegments:
-      - [0x800, asm, main_start]
+      - [0x800, data, ptrs_800EFA20]        # two words ahead of the first function
+
+  - name: text1
+    type: code
+    align: 4
+    start: 0x808
+    vram: 0x800EFA28
+    subsegments:
+      - [0x808, c, main_a]
       - [0xF0C, c, funcs_a]
-      - [0x107C, asm, main_rest]
-      - [0xD4800]
+      - [0x107C, c, main_b]
+
+  - name: rodata1
+    type: code
+    align: 4
+    start: 0x3590
+    vram: 0x800F27B0
+    subsegments:
+      - [0x3590, rodata, rodata_800F27B0]   # jump tables, then strings
+
+  - name: text2
+    type: code
+    align: 4
+    start: 0x6490
+    vram: 0x800F56B0
+    subsegments:
+      - [0x6490, c, game_a]                 # game code
+      - [0x44CA0, c, game_main]             # from main (80133EC0)
+      - [0x65790, c, sdk_a]                 # __start, BIOS stubs, PsyQ libraries, libcomb
+      - [0x747A0, c, engine_a]              # SingleTrac engine (clut anim, fileio, hit detection, anim, math)
+      - [0x82784, c, sdk_b]                 # PsyQ libsnd/libspu, BIOS event stubs
+      - [0x87EA8, c, engine_b]              # SingleTrac engine (near-poly render, view, sound lists)
+      - [0x8E2C8, c, tail]                  # after a lone `break` stub
+
+  - name: data
+    type: code
+    align: 4
+    start: 0x914A0
+    vram: 0x801806C0
+    subsegments:
+      - [0x914A0, data, data_801806C0]
+      - [0xD4020, sdata, sdata_801C3240]    # $gp base
+  - [0xD4800]
