@@ -4,6 +4,7 @@ extern "C" {
 
 /* this file's own variables: defined here, so reached through $gp */
 s32 D_801C3688;
+static RECT D_801C38E4;
 s16 D_801C38EC;
 s16 D_801C38EE;
 
@@ -30,7 +31,24 @@ void hdpInitKindTable3(HdpKindFn *table) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016EB48);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016EC58);
+void func_8016EC58(s32 env, s32 l, s32 az, s32 el, s16 r, s16 g, s16 b) {
+    if (env < 5 && l < 3) {
+        s32 x, y, z;
+
+        D_801F37C8[env].angles[l][0] = el;
+        D_801F37C8[env].angles[l][1] = 0;
+        D_801F37C8[env].angles[l][2] = az;
+        x = -(rsin(az * 4096 / 360) * rcos(el * 4096 / 360)) / 4096;
+        y = -(rcos(az * 4096 / 360) * rcos(el * 4096 / 360)) / 4096;
+        z = rsin(-el * 4096 / 360);
+        D_801F37C8[env].light.m[l][0] = -x;
+        D_801F37C8[env].light.m[l][1] = -y;
+        D_801F37C8[env].light.m[l][2] = -z;
+        D_801F37C8[env].color.m[0][l] = r << 4;
+        D_801F37C8[env].color.m[1][l] = g << 4;
+        D_801F37C8[env].color.m[2][l] = b << 4;
+    }
+}
 
 void lightSetEnvDirection(s32 env, s32 l, s16 az, s16 el) {
     s32 x, y, z;
@@ -70,7 +88,13 @@ void func_8016F064(void) {
     func_8016F088(0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016F088);
+void func_8016F088(s32 i) {
+    func_8016F018(D_801C3688, D_801F3758[0], D_801F3758[1], D_801F3758[2]);
+    func_8016EC58(D_801C3688, 0, D_801F3768[0][2], D_801F3768[0][0], D_801F3798[0][0], D_801F3798[0][1], D_801F3798[0][2]);
+    func_8016EC58(D_801C3688, 1, D_801F3768[1][2], D_801F3768[1][0], D_801F3798[1][0], D_801F3798[1][1], D_801F3798[1][2]);
+    func_8016EC58(D_801C3688, 2, D_801F3768[2][2], D_801F3768[2][0], D_801F3798[2][0], D_801F3798[2][1], D_801F3798[2][2]);
+    func_8016F490(0);
+}
 
 LightEnv *func_8016F168(s32 i) {
     return &D_801F37C8[i];
@@ -97,7 +121,21 @@ LightEnv *func_8016F210(s32 i) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016F240);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016F490);
+void func_8016F490(s32 unused) {
+    s32 i;
+
+    D_801F3758[0] = D_801F37C8[D_801C3688].unk0[0];
+    D_801F3758[1] = D_801F37C8[D_801C3688].unk0[1];
+    D_801F3758[2] = D_801F37C8[D_801C3688].unk0[2];
+    for (i = 0; i < 3; i++) {
+        D_801F3768[i][0] = D_801F37C8[D_801C3688].angles[i][0];
+        D_801F3768[i][1] = D_801F37C8[D_801C3688].angles[i][1];
+        D_801F3768[i][2] = D_801F37C8[D_801C3688].angles[i][2];
+        D_801F3798[i][0] = D_801F37C8[D_801C3688].color.m[0][i] >> 4;
+        D_801F3798[i][1] = D_801F37C8[D_801C3688].color.m[1][i] >> 4;
+        D_801F3798[i][2] = D_801F37C8[D_801C3688].color.m[2][i] >> 4;
+    }
+}
 
 /* the first light environment's */
 void func_8016F564(void) {
@@ -168,7 +206,23 @@ void mathNormalizeVec(VECTOR *in, VECTOR *out) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016FC78);
+/* scale a vector to a length */
+s32 func_8016FC78(Vec3 *in, Vec3 *out, s32 len) {
+    s32 l = SquareRoot0(in->vx * in->vx + in->vy * in->vy + in->vz * in->vz);
+
+    if (l > 0 && len > 0) {
+        s32 k = (len << 12) / l;
+
+        out->vx = k * in->vx >> 12;
+        out->vy = k * in->vy >> 12;
+        out->vz = k * in->vz >> 12;
+        return 1;
+    }
+    out->vx = 0;
+    out->vy = 0;
+    out->vz = 0;
+    return 0;
+}
 
 /* copy n words */
 void memCopyWords(s32 *dst, s32 *src, s32 n) {
@@ -218,13 +272,124 @@ void func_8016FF7C(void) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016FF8C);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_801701E4);
+void func_801701E4(s16 frames) {
+    RECT rc;
+    s32 i, k, n;
+    Scroll *s;
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80170388);
+    for (i = 0; i < D_801C38EE; i++) {
+        s = &D_801F3988[i];
+        n = 0;
+        for (k = frames; k != 0; k--) {
+            s->unkE -= s->unkC;
+            if (s->unkE < 0) {
+                n++;
+                s->unkE += 60;
+            }
+            n += s->speed;
+        }
+        if (n > D_801C38E4.h) {
+            n = D_801C38E4.h;
+        }
+        if (n != 0) {
+            rc.x = s->rc.x;
+            rc.y = s->rc.y;
+            rc.w = s->rc.w;
+            rc.h = n;
+            MoveImage(&rc, D_801C38E4.x, D_801C38E4.y);
+            rc.y = s->rc.y + n;
+            rc.h = s->rc.h - n;
+            MoveImage(&rc, s->rc.x, s->rc.y);
+            rc.x = D_801C38E4.x;
+            rc.y = D_801C38E4.y;
+            rc.w = s->rc.w;
+            rc.h = n;
+            MoveImage(&rc, s->rc.x, s->rc.y + s->rc.h - n);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8017046C);
+void func_80170388(U47C *p) {
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80170598);
+    p->unk3D0 = 24;
+    p->unk3D4 = 0;
+    p->unk3D8 = 0;
+    for (i = 0; i < 24; i++) {
+        func_8017173C(p, i);
+        SsUtKeyOffV(i);
+    }
+    func_80170C14(p, 24);
+    SsUtFlush();
+    for (i = 0; i < 24; i++) {
+        p->unk370[i] = 0;
+    }
+    for (i = 0; i < 40; i++) {
+        p->unk3DC[i] = -1;
+    }
+    for (i = 0; i < 16; i++) {
+        SsVabClose(i);
+    }
+    func_80171998(p, -1);
+}
+
+s32 func_8017046C(U484 *p, s32 i, Vec3 *pos) {
+    Vec3 e;
+    Vec3 v;
+    SVECTOR *n = (SVECTOR *)func_8017929C(i);
+    Vec3 *o = func_80179278(i);
+    s32 r, d;
+
+    v.vx = -o->vx;
+    v.vy = -o->vy;
+    v.vz = -o->vz;
+    r = func_8016FDC4(pos, &v) >> 1;
+    e.vx = pos->vx - v.vx;
+    e.vy = pos->vy - v.vy;
+    e.vz = pos->vz - v.vz;
+    d = (e.vx * n->vx + e.vy * n->vy + e.vz * n->vz) >> 13;
+    if (i == 0) {
+        p->unk484 = d;
+    } else {
+        p->unk488 = d;
+    }
+    return r;
+}
+
+void func_80170598(U484 *p, SoundReq req) {
+    if (req.pos == 0) {
+        p->unk3D4 = 0;
+none:
+        p->unk3D8 = 0;
+        return;
+    }
+    if (req.unk4 & 1) {
+        p->unk3D4 = 0;
+    } else {
+        if (func_8017976C() != 0) {
+            s32 a = func_8017046C(p, 0, req.pos);
+            s32 b = func_8017046C(p, 1, req.pos);
+
+            if (a < b) {
+                p->unk3D4 = a;
+                p->unk480 = p->unk484;
+            } else {
+                p->unk3D4 = b;
+                p->unk480 = p->unk488;
+            }
+        } else {
+            p->unk3D4 = func_8017046C(p, 0, req.pos);
+            p->unk480 = p->unk484;
+        }
+    }
+    if ((req.unk4 & 3) || req.unk28 < p->unk3D4) {
+        goto none;
+    }
+    if (p->unk3D4 == 0) {
+        p->unk3D4 = 1;
+    }
+    p->unk3D8 = p->unk480 * 90 / p->unk3D4;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80170704);
 
@@ -239,14 +404,57 @@ void func_80170C14(U47C *p, s16 n) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80170C50);
+void func_80170C50(UVoice *v, SoundReq req, s16 voice) {
+    s32 centre = v->unk304;
+    s32 pitch = -1;
+    s32 note, fine;
+
+    if (req.unk30 != 0) {
+        note = req.unk14;
+        fine = req.unk10;
+    } else {
+        if (req.unk14 != -1) {
+            pitch = (v->unk307 - v->unk306) * req.unk14;
+        }
+        if (pitch != -1) {
+            s32 semi = pitch / 100;
+            s32 part = pitch - semi * 100;
+
+            if (part > 127) {
+                part = 127;
+            }
+            part = part < 0 ? 0 : part;
+            v->unk304 = v->unk306 + semi;
+            v->unk305 = part * 127 / 100;
+        } else {
+            v->unk304 = 60;
+            v->unk305 = 0;
+        }
+        if (v->unk304 < D_801C36B4) {
+            note = v->unk304;
+        } else {
+            note = D_801C36B4;
+        }
+        if (v->unk305 < D_801C36A4) {
+            fine = v->unk305;
+        } else {
+            fine = D_801C36A4;
+        }
+    }
+    v->attr.voice = 1 << voice;
+    v->attr.mask = SPU_VOICE_NOTE | SPU_VOICE_SAMPLE_NOTE;
+    v->attr.note = note << 8;
+    v->attr.note += fine;
+    v->attr.sample_note = centre << 8;
+    SpuSetVoiceAttr(&v->attr);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80170DF0);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80171058);
 
 /* the voice playing a request, or -1 */
-s16 func_80171500(Rec18 *p, SoundReq req) {
+s16 func_80171500(Rec18 *p, SoundReq req, s16 pri) {
     s32 i;
     s32 found = -1;
     s32 same;
@@ -255,7 +463,7 @@ s16 func_80171500(Rec18 *p, SoundReq req) {
         same = 0;
         if (p->unk0 == req.id) {
             if (p->unk4 == req.idx) {
-                same = p->unk10 == req.unk38;
+                same = p->unk10 == pri;
             }
         }
         if (same) {
@@ -266,7 +474,24 @@ s16 func_80171500(Rec18 *p, SoundReq req) {
     return (s16)found;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80171580);
+void func_80171580(U47C *p, SoundReq req) {
+    s32 i;
+
+    for (i = 0; i < 24; i++) {
+        u16 rr;
+
+        if (p->unk0[i].unk0 == req.id) {
+            if (req.idx == -1 || p->unk0[i].unk4 == req.idx) {
+                SpuGetVoiceRR(i, &rr);
+                if (rr < 5) {
+                    SpuSetVoiceRR(i, 5);
+                }
+                SsUtKeyOffV(i);
+                func_8017173C(p, i);
+            }
+        }
+    }
+}
 
 void func_80171658(U47C *p) {
     s32 i;
@@ -311,7 +536,27 @@ void func_8017173C(U47C *p, s16 i) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80171790);
+void func_80171790(U47C *p) {
+    s32 i;
+
+    SsUtFlush();
+    for (i = 0; i < 24; i++) {
+        p->unk370[i] = 0;
+    }
+    p->unk3D0 = 0;
+    for (i = 0; i < 24; i++) {
+        if (SpuGetKeyStatus(1 << i) != 1) {
+            if (p->unk0[i].unk14 != 0) {
+                p->unk0[i].unk14 = 0;
+            } else {
+                func_8017173C(p, i);
+            }
+        }
+        if (p->unk0[i].unk8 != -1) {
+            p->unk370[p->unk0[i].unk8] = 1;
+        }
+    }
+}
 
 s32 func_80171864(U47C *p, u_char *head, u_char *body, s16 i) {
     p->unk3DC[i] = SsVabTransfer(head, body, -1, 1);

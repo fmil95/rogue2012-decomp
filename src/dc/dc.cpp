@@ -154,9 +154,9 @@ void func_801F5868(Drop *d) {
                 d->pl->unk88 = 1;
                 d->pl->unk182 = 0;
                 d->pl->unk740 = func_8011D40C(&d->pl->unk244, 200, d->pl->unk738, 0x44);
-                d->pl->unk740->unkC = 0;
-                d->pl->unk740->unk10 = 0;
-                d->pl->unk740->unk14 = 4;
+                d->pl->unk740->vel.vx = 0;
+                d->pl->unk740->vel.vy = 0;
+                d->pl->unk740->vel.vz = 4;
                 d->pl->unk740->unk33 = 3;
                 d->pl->unk740->unk34 = 10;
                 d->pl->unk740->unk35 = 0;

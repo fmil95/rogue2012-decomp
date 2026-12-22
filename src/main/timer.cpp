@@ -28,7 +28,27 @@ u32 GetCurTics(void) {
     return D_801C2DF0 + low;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178910);
+void func_80178910(void) {
+    u32 now = GetCurTics();
+    u32 d = now - D_801C2DE8;
+
+    D_801C2DE8 = now;
+    D_801C2DEC = now;
+    D_801C2DE4 = d;
+    D_801C2DD8 = (d + 35309) / 70618;
+    if (D_801C2DD8 <= 0) {
+        D_801C2DD8 = 3;
+    }
+    D_801C2DDC = D_801F508C / D_801C2DD8;
+    if (D_801C2DD8 > 5) {
+        D_801C2DD8 = 5;
+    }
+    D_801C2DDA = D_801F508C / D_801C2DD8;
+    if (D_801C2DDA <= 0) {
+        D_801C2DDA = 1;
+    }
+    D_801C2DE0++;
+}
 
 u32 func_80178A00(void) {
     return D_801C2DDC;

@@ -40,7 +40,32 @@ void func_8016A3B8(s32 v) {
     D_801C364C = v;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_hdp", func_8016A3C4);
+s32 func_8016A3C4(ObjRef *a, s32 shift, s32 id, s32 kind) {
+    SVECTOR p, q;
+    s32 d = 0;
+    Vec3 *v = &HDP_SPAD->pos;
+    HitOut *hit = HDP_SPAD->hit;
+
+    if (func_80169F08(a, &HDP_SPAD->pos, shift, &p, &q) != 0) {
+        if (!(((u16 *)*(void **)((u8 *)a + 4))[9] & 1)) {
+            d = PLANE_DIST(p, v);
+        } else {
+            d = PLANE_DIST(p, v);
+            if (d >= 0) {
+                d = PLANE_DIST(q, v);
+            }
+        }
+        if (d < 0) {
+            if (d > -50 << shift) {
+                hit->unk0 = 1;
+                hit->depth = d;
+                hit->id = id;
+                hit->kind = kind;
+            }
+        }
+    }
+    return d;
+}
 
 /* is the point behind the hit plane? */
 void func_8016A5A0(s32 *pos, U14B *out) {

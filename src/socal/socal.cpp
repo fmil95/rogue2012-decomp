@@ -871,7 +871,7 @@ void func_801F7F00(Player *pl) {
     if (pl->unk9A != 0) {
         rate = 0x50;
     }
-    if (pl->unk2D0 < 0) {
+    if (pl->unk2C8[0].ny < 0) {
         rate = 0;
     }
     if (rate != 0) {

@@ -7,6 +7,8 @@ s32 D_801C3370;
 s32 D_801C3374;
 s32 D_801C3378;
 s32 D_801C3388;
+s32 D_801C338C;
+s32 D_801C3390;
 RenderFrame *D_801C380C;
 RenderFrame *D_801C3810;
 RECT D_801C3820;
@@ -195,14 +197,64 @@ void func_80133098(void) {
 
 INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_801330E4);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_801333BC);
+static inline void lightSetPos(Player *p, Vec3 *v) {
+    p->unk1E4.vx = v->vx;
+    p->unk1E4.vy = v->vy;
+    p->unk1E4.vz = v->vz;
+}
+
+static inline void lightSetRot(Player *p, Vec3 *v) {
+    p->unk1F0 = v->vx;
+    p->unk1F4 = v->vy;
+    p->unk1F8 = v->vz;
+}
+
+void func_801333BC(char *name) {
+    s32 size;
+    Vec3 v;
+    s32 i, j;
+    Player *p, *q;
+    s32 h = fileioOpenFile(name, &size);
+
+    if (size < 10) {
+        func_80166D24(h);
+        return;
+    }
+    func_80166D24(h);
+    func_80166D2C(&D_801CBD90, name);
+    func_8016F018(0, D_801CBD90.a.back[0].half, D_801CBD90.a.back[1].half, D_801CBD90.a.back[2].half);
+    func_8016F018(1, D_801CBD90.b.back[0].half, D_801CBD90.b.back[1].half, D_801CBD90.b.back[2].half);
+    func_8016F018(2, D_801CBD90.c.back[0].half, D_801CBD90.c.back[1].half, D_801CBD90.c.back[2].half);
+    for (i = 0; i < 3; i++) {
+        lightSetEnvDirection(0, i, D_801CBD90.a.dir[i][2].half, D_801CBD90.a.dir[i][0].half);
+        lightSetEnvDirection(1, i, D_801CBD90.b.dir[i][2].half, D_801CBD90.b.dir[i][0].half);
+        lightSetEnvDirection(2, i, D_801CBD90.c.dir[i][2].half, D_801CBD90.c.dir[i][0].half);
+    }
+    for (j = 0; j < 3; j++) {
+        func_8016EFC0(0, j, D_801CBD90.a.color[j][0].half, D_801CBD90.a.color[j][1].half, D_801CBD90.a.color[j][2].half);
+        func_8016EFC0(1, j, D_801CBD90.b.color[j][0].half, D_801CBD90.b.color[j][1].half, D_801CBD90.b.color[j][2].half);
+        func_8016EFC0(2, j, D_801CBD90.c.color[j][0].half, D_801CBD90.c.color[j][1].half, D_801CBD90.c.color[j][2].half);
+    }
+    func_8016F490(0);
+    viewSetBgColor(D_801CBD90.bg[0], D_801CBD90.bg[1], D_801CBD90.bg[2]);
+    p = &D_801C34EC->players[0];
+    func_801254DC(&v, D_801CBD90.pos.vx, D_801CBD90.pos.vy, D_801CBD90.pos.vz);
+    lightSetPos(p, &v);
+    func_801254DC(&v, D_801CBD90.rot.vx, D_801CBD90.rot.vy, D_801CBD90.rot.vz);
+    lightSetRot(p, &v);
+    q = &D_801C34EC->players[1];
+    func_801254DC(&v, D_801CBD90.pos2.vx, D_801CBD90.pos2.vy, D_801CBD90.pos2.vz);
+    lightSetPos(q, &v);
+    func_801254DC(&v, D_801CBD90.rot2.vx, D_801CBD90.rot2.vy, D_801CBD90.rot2.vz);
+    lightSetRot(q, &v);
+}
 
 void func_80133658(void) {
-    SetDefDrawEnv((DRAWENV *)&D_801B2E3C[0], 320, 0, 320, 240);
-    SetDefDrawEnv((DRAWENV *)&D_801B2E3C[1], 0, 0, 320, 240);
+    SetDefDrawEnv(&D_801B2E3C[0], 320, 0, 320, 240);
+    SetDefDrawEnv(&D_801B2E3C[1], 0, 0, 320, 240);
     SetDefDispEnv((DISPENV *)&D_801B2EF4[0], 320, 0, 320, 240);
     SetDefDispEnv((DISPENV *)&D_801B2EF4[1], 0, 0, 320, 240);
-    PutDrawEnv((DRAWENV *)&D_801B2E3C[0]);
+    PutDrawEnv(&D_801B2E3C[0]);
     PutDispEnv((DISPENV *)&D_801B2EF4[0]);
 }
 
@@ -232,7 +284,7 @@ INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80133808);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_801338D4);
 
-Unk5C *func_80133934(s32 i) {
+DRAWENV *func_80133934(s32 i) {
     return &D_801B2E3C[i];
 }
 

@@ -3,14 +3,35 @@
 extern "C" {
 
 /* this file's own variables: defined here, so reached through $gp */
-Rec18 *D_801C368C;
+HdpEntry *D_801C368C;
 s32 D_801C3690;
-Rec18 *D_801C3694;
+HdpEntry *D_801C3694;
 s32 D_801C38F4;
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", hdpPush);
+void hdpPush(void *hit, Vec3 *pos, u32 type, s32 unk2, s32 shift) {
+    if (D_801C38F4 < 41) {
+        D_801C3694[D_801C38F4].hit = hit;
+        D_801C3694[D_801C38F4].pos.vx = pos->vx;
+        D_801C3694[D_801C38F4].pos.vy = pos->vy;
+        D_801C3694[D_801C38F4].pos.vz = pos->vz;
+        D_801C3694[D_801C38F4].type = type;
+        D_801C3694[D_801C38F4].unk12 = unk2;
+        D_801C3694[D_801C38F4].shift = shift;
+    } else {
+        D_801C368C[D_801C38F4].hit = hit;
+        D_801C368C[D_801C38F4].pos.vx = pos->vx;
+        D_801C368C[D_801C38F4].pos.vy = pos->vy;
+        D_801C368C[D_801C38F4].pos.vz = pos->vz;
+        D_801C368C[D_801C38F4].type = type;
+        D_801C368C[D_801C38F4].unk12 = unk2;
+        D_801C368C[D_801C38F4].shift = shift;
+    }
+    if (D_801C38F4 < 200) {
+        D_801C38F4++;
+    }
+}
 
-s32 func_80177C2C(Rec18 **out) {
+s32 func_80177C2C(HdpEntry **out) {
     s32 i = --D_801C38F4;
 
     if (i >= 0) {
@@ -76,9 +97,62 @@ void hdpTestSphereBands(HdpBands *node, HdpProbe *pr) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_801784A8);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_801785C4);
+void func_801785C4(HdpWork *w, u32 type, s32 b) {
+    HdpSplit *n = w->node;
+    s32 i = 0;
+    s32 out = 1;
+    PlaneSet *s = n->sets;
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_801786C8);
+    do {
+        if (i >= (n->count & 0x7F)) {
+            break;
+        }
+        s32 in = func_801786C8(s, &w->pos);
+
+        if (in != 0) {
+            out = 0;
+        }
+        i++;
+        s = (PlaneSet *)((u8 *)s + (s->size & 0xFFFC) + 4);
+    } while (out != 0);
+    if (out != 0) {
+        if (n->unk4 != 0) {
+            hdpPush(n->unk4, &w->pos, type, b, w->shift);
+        }
+    } else {
+        if (n->unk8 != 0) {
+            hdpPush(n->unk8, &w->pos, type, b, w->shift);
+        }
+    }
+}
+
+/* in front of all of a convex shape's planes? (up to six, in threes) */
+s32 func_801786C8(PlaneSet *s, Vec3 *pos) {
+    Vec3 d;
+    s32 i = 0;
+    s32 k;
+
+    for (k = 0; i < s->count; k++) {
+        mathMulVec(&s->tri[k].mat, (VECTOR *)pos, (VECTOR *)&d);
+        if (s->tri[k].mat.t[0] + d.vx <= 0) {
+            return 0;
+        }
+        i++;
+        if (i < s->count) {
+            if (s->tri[k].mat.t[1] + d.vy <= 0) {
+                return 0;
+            }
+        }
+        i++;
+        if (i < s->count) {
+            if (s->tri[k].mat.t[2] + d.vz <= 0) {
+                return 0;
+            }
+        }
+        i++;
+    }
+    return 1;
+}
 
 void func_801787CC(s32 v) {
     D_801C3690 = v;

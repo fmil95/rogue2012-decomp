@@ -23,7 +23,36 @@ s32 func_80176CBC(s32 a, s32 b, s32 t) {
     return func_80176CF0(b - a, a, b, t);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_interp", func_80176CF0);
+/* did a step from from towards to go too far? */
+static inline s32 stepPassed(s32 from, s32 to, s32 v) {
+    if (from < to) {
+        return v > to;
+    }
+    return v < to;
+}
+
+s32 func_80176CF0(s32 v, s32 from, s32 to, s32 speed) {
+    s32 n = (s16)timerGetFrameTicks();
+    s32 i, r;
+    s32 d = 0;
+
+    for (i = 0; i < n; i++) {
+        d += v * speed;
+    }
+    r = from + d / 100;
+    if (r == from) {
+        if (r != to) {
+            if (v > 0) {
+                r++;
+            } else {
+                r--;
+            }
+        }
+    } else if (stepPassed(from, to, r)) {
+        r = to;
+    }
+    return r;
+}
 
 void func_80176DCC(void) {
     D_801C38F0 = 0;
@@ -31,6 +60,63 @@ void func_80176DCC(void) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_interp", func_80176DD8);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_interp", func_80176E9C);
+void func_80176E9C(s32 n) {
+    s32 i, k, sn, cs;
+    InterpState *s;
+    MATRIX *m;
+
+    for (i = 0; i < D_801C38F0; i++) {
+        s = &D_801F4D08[i];
+        for (k = n; k != 0; k--) {
+            s->unk4 += (u16)s->unk14;
+            s->unk10 += s->unk8;
+            if (s->unk10 >= 0) {
+                s->unk10 -= s->unkC;
+                s->unk4++;
+            }
+        }
+        sn = rsin(s->unk4);
+        cs = rcos(s->unk4);
+        m = (MATRIX *)s->p;
+        switch (s->unk18) {
+        case 0:
+            m->m[2][2] = cs;
+            m->m[1][1] = m->m[2][2];
+            m->m[1][2] = sn;
+            m->m[2][1] = -m->m[1][2];
+            break;
+        case 1:
+            m->m[2][2] = cs;
+            m->m[0][0] = m->m[2][2];
+            m->m[2][0] = sn;
+            m->m[0][2] = -m->m[2][0];
+            break;
+        case 2:
+            m->m[1][1] = cs;
+            m->m[0][0] = m->m[1][1];
+            m->m[0][1] = sn;
+            m->m[1][0] = -m->m[0][1];
+            break;
+        case 3:
+            m->m[2][2] = cs;
+            m->m[1][1] = m->m[2][2];
+            m->m[2][1] = sn;
+            m->m[1][2] = -m->m[2][1];
+            break;
+        case 4:
+            m->m[2][2] = cs;
+            m->m[0][0] = m->m[2][2];
+            m->m[0][2] = sn;
+            m->m[2][0] = -m->m[0][2];
+            break;
+        case 5:
+            m->m[1][1] = cs;
+            m->m[0][0] = m->m[1][1];
+            m->m[1][0] = sn;
+            m->m[0][1] = -m->m[1][0];
+            break;
+        }
+    }
+}
 
 } /* extern "C" */

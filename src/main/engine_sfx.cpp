@@ -2,7 +2,7 @@
 
 extern "C" {
 
-void func_8017D4E8(void) {
+void func_8017D4E8(void *unused) {
     s32 i;
 
     func_8017DDC8();
@@ -37,7 +37,22 @@ s32 func_8017D580(s32 id) {
     return n;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_sfx", func_8017D5BC);
+void func_8017D5BC(void) {
+    U47C *v;
+    SoundReq r;
+    s32 i;
+
+    for (i = 0; i < 24; i++) {
+        if (D_801C31CC.id == D_801C310C[i].id && D_801C31CC.idx == D_801C310C[i].unk4) {
+            D_801C31CC.unk20 = i;
+            v = D_801C34E8;
+            r = D_801C31CC;
+            func_80171058(v, r);
+            break;
+        }
+    }
+    func_8017DDC8();
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_sfx", func_8017D6E4);
 

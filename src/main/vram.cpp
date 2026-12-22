@@ -10,9 +10,64 @@ void *D_801C37F4;
 BitmapRecord *D_801C37F8;
 u32 *D_801C37FC;
 s32 D_801C3800;
+s32 D_801C3804;
 s32 D_801C3808;
 
-INCLUDE_ASM("asm/main/nonmatchings/vram", func_80130CCC);
+static inline s32 texSlotOf(u8 *uv) { return D_801C3808 * 26 + (*(u16 *)(uv + 6) & 0x1F); }
+
+void func_80130CCC(TexModel *m) {
+    s32 i = 0;
+    u8 *p = m->prims;
+    u8 count = m->count;
+    s32 n = count;
+    s32 x, idx;
+    s32 v;
+
+    while (1) {
+        u8 *uv;
+        TexPage *uv1;
+
+        if (!(i < n)) {
+            break;
+        }
+        if (*(s32 *)p & 0x40) {
+            uv = p + 0xC;
+            uv1 = (TexPage *)(p + 0x10);
+            idx = texSlotOf(uv);
+            *(u16 *)(uv + 2) = ((D_801C37EC[idx].clutX >> 4) & 0x3F) | ((D_801C37EC[idx].clutY & 0x3FF) << 6);
+            uv1->page = D_801C37EC[idx].tpage;
+            if ((*(s32 *)(p + 0x10) & 0x1800000) == 0) {
+                x = D_801C37EC[idx].x % 64 * 4;
+                v = (u8)D_801C37EC[idx].y;
+            } else if ((*(s32 *)(p + 0x10) & 0x1800000) == 0x800000) {
+                x = D_801C37EC[idx].x % 64 * 2;
+                v = (u8)D_801C37EC[idx].y;
+            } else {
+                x = D_801C37EC[idx].x % 64;
+                v = (u8)D_801C37EC[idx].y;
+            }
+            if (*(s32 *)p & 0x80) {
+                TexWin *e = (TexWin *)(p + (p[1] >> 4) * 4) - 1;
+
+                e->x = x >> 3;
+                e->y = v >> 3;
+            } else {
+                uv[0] += x;
+                uv[1] += v;
+                uv[4] += x;
+                uv[5] += v;
+                uv[8] += x;
+                uv[9] += v;
+                if (*(s32 *)p & 1) {
+                    uv[10] += x;
+                    uv[11] += v;
+                }
+            }
+        }
+        p += (p[1] >> 4) * 4;
+        i++;
+    }
+}
 
 s32 vramPlaceTexture(GsIMAGE *info, s32 col, s32 row) {
     RECT r;

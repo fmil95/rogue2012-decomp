@@ -51,6 +51,8 @@ $(MAIN_O): GVAL := 8
 $(BUILD)/src/main/funcs_a.o: CXXFLAGS := -O2 -fconserve-space -fno-builtin
 # the timers were built with -G0: their small variables are in .data, not .sdata
 $(BUILD)/src/main/timer.o: GVAL := 0
+# one original file as far as its jump tables go, so they keep their 8 byte alignment
+$(BUILD)/src/main/engine_a.o: export KEEP_TABLE_ALIGN := 1
 
 export PYTHON := $(abspath $(PY))
 

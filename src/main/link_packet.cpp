@@ -17,7 +17,7 @@ s32 D_801C3338;
 INCLUDE_ASM("asm/main/nonmatchings/link_packet", func_8012D45C);
 
 void func_8012D78C(void) {
-    func_8012D1AC(D_8018459C, D_801C331C << 5);
+    func_8012D1AC((u8 *)D_8018459C, D_801C331C << 5);
 }
 
 void func_8012D7B8(s32 a, s32 b, s32 c, s32 d) {
@@ -38,7 +38,58 @@ void func_8012D7B8(s32 a, s32 b, s32 c, s32 d) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/link_packet", func_8012D80C);
+void func_8012D80C(void) {
+    s32 i = 0;
+    s32 *flags = D_8018461C;
+
+    for (;;) {
+        s32 *id;
+        LinkPacket *k;
+        Player *p;
+        Weapons *w;
+        Vec3 *v;
+        Vec3 *a;
+        s32 n;
+
+        if (i >= D_801C331C) {
+            break;
+        }
+        k = &D_8018459C[i];
+        id = &(&D_801C3314)[i];
+        p = &D_801C34EC->players[*id];
+        v = &p->unk1E4;
+        k->pos.vx = v->vx;
+        k->pos.vy = v->vy;
+        k->pos.vz = v->vz;
+        a = (Vec3 *)&p->unk1F0;
+        k->rz = a->vz;
+        k->rx = a->vx;
+        k->ry = a->vy;
+        k->health = p->unk10C;
+        w = &p->weapons;
+        k->pads[0] = func_8016BD24(*id);
+        k->pads[1] = func_8016BD5C(*id);
+        k->hdr.word = 0;
+        k->hdr.f.player = *id;
+        n = w->unk41;
+        k->hdr.f.weapon = n;
+        k->hdr.f.armed = w->unk43[n] != 0;
+        k->hdr.f.active = w->unk4C[n] != 0;
+        k->hdr.f.flag17 = flags[*id];
+        k->hdr.f.flag16 = D_801C332C;
+        k->hdr.f.flag19 = D_801C3330;
+        if (D_801C3334 >= 0) {
+            k->hdr.f.eventA = 1;
+            k->hdr.f.arg = D_801C3334;
+            D_801C3334 = -1;
+        } else if (D_801C3338 >= 0) {
+            k->hdr.f.eventB = 1;
+            k->hdr.f.arg = D_801C3338;
+            D_801C3338 = -1;
+        }
+        i++;
+    }
+}
 
 void func_8012DA78(s32 i) {
     if (D_801C3328 < 0) {

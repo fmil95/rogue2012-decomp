@@ -74,20 +74,25 @@ segments:
       - [0xF0C, cpp, funcs_a]
       - [0x107C, cpp, main_b]
 
-  - name: rodata1
+  # .rodata of every file, then their .text. A file marked `.rodata` owns its strings and jump tables;
+  # strings whose function is not the next one in the file are placed with INCLUDE_RODATA.
+  - name: text2
     type: code
     align: 4
     start: 0x3590
     vram: 0x800F27B0
     subsegments:
-      - [0x3590, rodata, rodata_800F27B0]   # jump tables, then strings
-
-  - name: text2
-    type: code
-    align: 4
-    start: 0x6490
-    vram: 0x800F56B0
-    subsegments:
+      - [0x3590, .rodata, game_a]
+      - [0x4610, rodata, rodata_800F3830]     # movie
+      - [0x461C, .rodata, vram]
+      - [0x4658, rodata, rodata_800F3878]     # game_mode, game_main, screen (one original file)
+      - [0x4EFC, .rodata, game_c]
+      - [0x5360, rodata, rodata_800F4580]     # screen, sdk_a
+      - [0x5E54, .rodata, engine_a]
+      - [0x6150, rodata, rodata_800F5370]     # engine_anim, sdk_b
+      - [0x61C8, .rodata, engine_interp]
+      - [0x61E0, .rodata, engine_b]
+      - [0x6218, rodata, rodata_800F5438]     # view, SsSetTickMode, cd_audio, sdk_c
       - [0x6490, cpp, game_a]                 # game code
       - [0x3DD04, cpp, link_session]          # link cable: open, handshake, checksummed packets
       - [0x3E23C, cpp, link_packet]           # link cable: the packet of each frame

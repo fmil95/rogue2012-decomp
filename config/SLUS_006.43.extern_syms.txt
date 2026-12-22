@@ -3,4 +3,5 @@ DecDCTReset = 0x8002027C; /* MOVIE.BIN (libpress) */
 DecDCToutCallback = 0x80020520; /* MOVIE.BIN (libpress) */
 DecDCTin = 0x800203E8; /* MOVIE.BIN (libpress) */
 DecDCTout = 0x80020464; /* MOVIE.BIN (libpress) */
+func_801F550C_g = 0x801F550C; /* func_801F550C of another overlay */
 StCdIntrFlag = 0x801E473C;

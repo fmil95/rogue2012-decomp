@@ -15,7 +15,16 @@ u8 D_801C3684;
 u8 D_801C3685;
 u8 D_801C3686;
 u8 D_801C3687;
+s32 D_801C3888;
+s32 D_801C388C;
+s32 D_801C3890;
+s32 D_801C3894;
+s32 D_801C3898;
+s32 D_801C389C;
+s32 D_801C38A0;
 s32 D_801C38A4;
+s32 D_801C38A8;
+s32 D_801C38AC;
 s32 D_801C38B0;
 u8 D_801C38B8;
 s32 D_801C38D4;
@@ -43,7 +52,24 @@ void hdpInitKindTable2(HdpKindFn *table) {
     table[15] = hdp2Kind15;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B1F0);
+void func_8016B1F0(s32 *p) {
+    if (p != 0) {
+        D_801C3888 = *p++;
+        D_801C388C = *p++;
+        D_801C3890 = *p++;
+        D_801C3894 = *p++;
+        D_801C3898 = *p++;
+        D_801C389C = *p++;
+        D_801C38A0 = *p++;
+        D_801C3650 = p;
+        D_801C38A4 = D_801C3894 / D_801C38A0;
+        D_801C38A8 = D_801C3898 / D_801C38A0;
+        D_801C38AC = D_801C389C / D_801C38A0;
+        D_801C38B0 = D_801C38A4 * D_801C38A8;
+    } else {
+        D_801C3650 = 0;
+    }
+}
 
 /* is the bit of cell (x, y, z) clear? */
 s32 func_8016B320(s32 x, s32 y, s32 z) {
@@ -52,7 +78,19 @@ s32 func_8016B320(s32 x, s32 y, s32 z) {
     return (D_801C3650[n >> 5] & (1 << (n & 31))) == 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B374);
+s32 func_8016B374(s32 x, s32 y, s32 z) {
+    if (D_801C3650 != 0) {
+        if (x > D_801C3888 && x < D_801C3888 + D_801C3894 && y > D_801C388C && y < D_801C388C + D_801C3898 &&
+            z > D_801C3890 && z < D_801C3890 + D_801C389C) {
+            x -= D_801C3888;
+            y -= D_801C388C;
+            z -= D_801C3890;
+            return func_8016B320(x / D_801C38A0, y / D_801C38A0, z / D_801C38A0);
+        }
+        return 0;
+    }
+    return 0;
+}
 
 void func_8016B4CC(Rec12 *p, s32 n, s32 *last) {
     s32 i;
@@ -92,7 +130,57 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B614);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B6DC);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B9B8);
+s32 func_8016B9B8(s32 button, s16 pad) {
+    s32 r = 0;
+    s32 rx = 128 - func_8016BE78(2, pad);
+    s32 ry = 128 - func_8016BE78(3, pad);
+    s32 lx = 128 - func_8016BE78(0, pad);
+    s32 ly = 128 - func_8016BE78(1, pad);
+
+    switch (button) {
+        case 0x8000:
+            if (rx > 120) {
+                r = 1;
+            }
+            break;
+        case 0x2000:
+            if (rx < -120) {
+                r = 1;
+            }
+            break;
+        case 0x1000:
+            if (ry > 120) {
+                r = 1;
+            }
+            break;
+        case 0x4000:
+            if (ry < -120) {
+                r = 1;
+            }
+            break;
+        case 0x80:
+            if (lx > 120) {
+                r = 1;
+            }
+            break;
+        case 0x20:
+            if (lx < -120) {
+                r = 1;
+            }
+            break;
+        case 0x10:
+            if (ly > 120) {
+                r = 1;
+            }
+            break;
+        case 0x40:
+            if (ly < -120) {
+                r = 1;
+            }
+            break;
+    }
+    return r;
+}
 
 void func_8016BB58(void) {
     for (s32 i = 0; i < 2; i++) {
@@ -104,7 +192,31 @@ void func_8016BB58(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BB9C);
+void func_8016BB9C(void) {
+    s32 i;
+
+    if (D_801C38B8 == 0) {
+        VSync(0);
+        for (i = 0; i < 2; i++) {
+            if ((u8)func_8016BF3C(i)) {
+                if (D_801C38CC[i] != 0) {
+                    D_801C38C4[i]++;
+                    if (D_801C38C4[i] > D_801C38BC[i]) {
+                        D_801C38BC[i] = 8;
+                        D_801C38C4[i] = 0;
+                    }
+                } else {
+                    D_801C38BC[i] = 16;
+                    D_801C38C4[i] = 0;
+                }
+            } else {
+                D_801C38CC[i] = 0;
+                D_801C38BC[i] = 16;
+                D_801C38C4[i] = 0;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BCB4);
 
@@ -157,9 +269,48 @@ u8 func_8016BE60(s32 i) {
     return D_801C38B4[i];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BE78);
+u8 func_8016BE78(s16 axis, s16 p) {
+    PadRec *r;
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BF3C);
+    if (D_801C38B8 == 1) {
+        p = D_801C38B4[p];
+    }
+    r = &D_801BC218[p];
+    switch (axis) {
+    case 0:
+        return r->b[4];
+    case 1:
+        return r->b[5];
+    case 2:
+        return r->b[6];
+    case 3:
+        return r->b[7];
+    }
+    return 80;
+}
+
+s32 func_8016BF3C(s32 i) {
+    PadRec *r;
+    s32 k;
+
+    if (func_8016C10C(i) != 0) {
+        if (D_801C38B8 == 1) {
+            i = D_801C38B4[i];
+        }
+        r = &D_801BC218[i];
+        if (~(r->b[2] << 8 | r->b[3]) & 0xFFFF) {
+            return 1;
+        }
+        if (func_8016BDC0(i) == 5 || func_8016BDC0(i) == 7) {
+            for (k = 0; k < 4; k++) {
+                if (ABS(128 - *(k + &r->b[4])) > 120) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 void func_8016C064(s32 v) {
     D_801C38D4 = v;

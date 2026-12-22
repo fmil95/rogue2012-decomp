@@ -214,20 +214,6 @@ struct Drop : Listener {
     Player *pl;
 };
 
-typedef struct Particle {
-    u8 pad0[0xC];
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    u8 pad18[0x33 - 0x18];
-    u8 unk33;
-    u8 unk34;
-    u8 unk35;
-    u8 unk36;
-    u8 unk37;
-    u8 unk38;
-} Particle;
-
 void func_8011B7D4(Vec3 *, s32, s32);
 Particle *func_8011D40C(Vec3 *, s32, Car *, s32);
 void func_801F55C8(Drop *d, s32 arg1, s32 arg2, s32 arg3);

@@ -77,26 +77,6 @@ struct Racer : Driver, Listener {
     s32 unk32C;
 };
 
-/* particle returned by func_8011D40C */
-typedef struct Particle {
-    u8 pad0[0xC];
-    Vec3 vel;
-    u8 pad18[0x20 - 0x18];
-    SVECTOR rot;
-    u8 pad28[0x33 - 0x28];
-    u8 unk33;
-    u8 unk34;
-    u8 unk35;
-    u8 unk36;
-    u8 unk37;
-    u8 unk38;
-    u8 pad39[0x3B - 0x39];
-    u8 unk3B;
-    u8 unk3C;
-    u8 pad3D;
-    u8 unk3E;
-} Particle;
-
 s32 func_800FF594(void *, Vec3 *);
 void func_80116204(Racer *, Car *, void *, s32, s32, s32);
 void func_80119BBC(Racer *);

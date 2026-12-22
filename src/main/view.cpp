@@ -5,6 +5,9 @@ extern "C" {
 /* this file's own variables: defined here, so reached through $gp */
 s32 D_801C3698;
 s32 D_801C369C;
+s32 D_801C3804;
+s32 D_801C3808;
+static Car *D_801C38F8[2];
 s32 D_801C3908[2];
 
 void func_80178CB8(void) {
@@ -66,9 +69,44 @@ void viewCreate(ViewEnv *env, s32 mode, s32 i) {
     viewLoadMode(mode);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/view", viewLoadMode);
+void viewLoadMode(s32 mode) {
+    ViewMode *m = &D_801C2E34[mode];
+    s32 w = m->dispW;
+    s32 h = m->dispH;
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_80179064);
+    SetGeomScreen(m->geomScreen);
+    SetGeomOffset(w / 2, h / 2);
+    D_801C2E14.m[0][0] = m->unk28;
+    D_801C2E14.m[1][2] = -m->unk2C;
+    D_801C2E14.m[2][1] = m->unk2A;
+    D_801F5100 = D_801C2E14;
+}
+
+void func_80179064(s32 i) {
+    Car *cs;
+    View *v;
+
+    if (D_801C3908[i] == 4) {
+        memCopyWords2((s32 *)&D_801C38F8[1]->rot, (s32 *)&D_801C38F8[0]->rot, 3);
+        memCopyWords2((s32 *)&D_801C38F8[1]->pos, (s32 *)&D_801C38F8[0]->pos, 3);
+        D_801C38F8[1]->rot.vz += 0x800;
+        D_801C38F8[1]->rot.vx -= 0x38;
+    }
+    cs = D_801C38F8[i];
+    v = &D_801F5090[i];
+    D_801C3698 = i;
+    RotMatrixYXZ(&cs->rot, &cs->mat);
+    D_801F5100.m[0][0] = D_801C2E34[D_801C3908[i]].unk28;
+    D_801F5100.m[1][2] = -D_801C2E34[D_801C3908[i]].unk2C;
+    D_801F5100.m[2][1] = D_801C2E34[D_801C3908[i]].unk2A;
+    SetRotMatrix(&D_801F5100);
+    MulRotMatrix0(&cs->mat, (MATRIX *)&v->unk14);
+    v->unk8.vx = -cs->pos.vx;
+    v->unk8.vy = -cs->pos.vy;
+    v->unk8.vz = -cs->pos.vz;
+    SetGeomScreen(D_801C3910[i]);
+    SetGeomOffset(D_801C2E34[D_801C3908[i]].w / 2, D_801C2E34[D_801C3908[i]].h / 2);
+}
 
 Vec3 *func_80179278(s32 i) {
     return &D_801F5090[i].unk8;

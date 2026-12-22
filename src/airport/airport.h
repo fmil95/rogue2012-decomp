@@ -88,31 +88,6 @@ typedef struct Engine {
     s32 horn;
 } Engine;
 
-/* particle returned by func_8011D40C */
-typedef struct Particle {
-    u8 pad0[0xC];
-    Vec3 vel;
-    u8 pad18[0x20 - 0x18];
-    SVECTOR rot;
-    u8 pad28[0x2C - 0x28];
-    s8 unk2C;
-    s8 unk2D;
-    s8 unk2E;
-    u8 pad2F[0x32 - 0x2F];
-    u8 unk32;
-    u8 unk33;
-    u8 unk34;
-    u8 unk35;
-    s8 unk36;
-    u8 unk37;
-    u8 unk38;
-    u8 pad39[0x3B - 0x39];
-    u8 unk3B;
-    u8 unk3C;
-    u8 pad3D;
-    u8 unk3E;
-} Particle;
-
 void func_80116204(Racer *, Car *, void *, s32, s32, s32);
 void func_80119BF4(Racer *);
 void func_8011BC6C(Vec3 *, Vec3 *, s32, s32, s32, s32);

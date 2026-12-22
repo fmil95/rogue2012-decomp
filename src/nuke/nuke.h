@@ -260,20 +260,6 @@ extern Shake D_80180D1C;
 Player *func_801129F4(Vec3 *, MATRIX *, Vec3 *, s32);
 void func_8013E77C(Vec3 *, MATRIX *, s32, s32);
 
-struct Particle {
-    u8 pad0[0xC];
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    u8 pad18[0x33 - 0x18];
-    u8 unk33;
-    u8 unk34;
-    u8 unk35;
-    u8 unk36;
-    u8 unk37;
-    u8 unk38;
-};
-
 /* what func_8016A274 found at a point */
 struct Probe {
     u8 hit;

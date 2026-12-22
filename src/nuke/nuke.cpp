@@ -1294,9 +1294,9 @@ void func_801F8F7C(Boss *b) {
                                 p->unk88 = 1;
                                 p->unk182 = 0;
                                 p->unk740 = func_8011D40C(&p->unk244, 200, p->unk738, 0x44);
-                                p->unk740->unkC = 0;
-                                p->unk740->unk10 = 0;
-                                p->unk740->unk14 = 4;
+                                p->unk740->vel.vx = 0;
+                                p->unk740->vel.vy = 0;
+                                p->unk740->vel.vz = 4;
                                 p->unk740->unk33 = 3;
                                 p->unk740->unk34 = 10;
                                 p->unk740->unk35 = 0;

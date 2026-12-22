@@ -29,7 +29,29 @@ void func_8017CA60(CdPlayer *p, s32 track) {
     e->fn((u8 *)p + e->delta, track, 0, 0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017CAA4);
+s32 func_8017CAA4(CdTrack *t, s32 n, s32 from, s32 len) {
+    CdlLOC a, b;
+    u8 changed = t->track != n;
+
+    t->track = n;
+    if (D_801C3718 == 0 || D_801C3718 == 1 || D_801C3718 == 4 || changed) {
+        func_8017CD30(0, 0);
+        CdGetToc(D_801F5120);
+        if (from != 0 && len != 0) {
+            memcpy(&a, &D_801F5120[n], 4);
+            memcpy(&b, &D_801F5120[n], 4);
+            func_8017D090(&a, from);
+            func_8017D090(&b, len);
+            func_8017CD50(t, CdPosToInt(&a), CdPosToInt(&b));
+        } else {
+            func_8017CD50(t, CdPosToInt(&D_801F5120[n]), CdPosToInt(&D_801F5120[n + 1]) - 150);
+        }
+        D_801C3718 = 1;
+        CdIntToPos(D_801C3708, &D_801C3714);
+    }
+    D_801C3700 = 0;
+    return n;
+}
 
 void *func_8017CC14(s32 a, void *b) {
     CdReadyCallback(0);
@@ -40,7 +62,28 @@ void *func_8017CC14(s32 a, void *b) {
     return b;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017CC78);
+s32 func_8017CC78(CdPlayer *p, s32 v) {
+    u8 param[8];
+    u8 result[8];
+
+    s32 mode;
+
+    if (D_801C3718 == 4) {
+        CdControl(CdlSetmode + 1, param, result);
+        mode = result[1];
+        param[0] = 5;
+        func_8017CD30(0, 0);
+        CdControl(CdlSetmode, param, 0);
+        if (mode & 0x80) {
+            VSync(3);
+        }
+        CdReadyCallback((CdlCB)cdAudioReadyCallback);
+        func_8017CD30(0, 0);
+        CdControl(CdlPlay, (u8 *)&D_801C3714, 0);
+        D_801C3718 = 1;
+    }
+    return v;
+}
 
 s32 func_8017CD30(s32 mode, u_char *result) {
     return CdSync(mode, result);
@@ -67,7 +110,7 @@ void func_8017CD50(void *unused, s32 a, s32 b) {
     CdReadyCallback(cdAudioReadyCallback);
     cdAudioRestart(CdlPlay);
     SsSetSerialAttr(SS_SERIAL_A, SS_MIX, SS_SON);
-    vol = D_801C36C0;
+    vol = (s16)D_801C36C0;
     SsSetSerialVol(SS_SERIAL_A, vol, vol);
 }
 
@@ -92,7 +135,7 @@ void func_8017CE00(void *unused, s32 a, s32 b) {
     VSyncCallback(cdAudioVSyncPoll);
     cdAudioRestart(CdlReadN);
     SsSetSerialAttr(SS_SERIAL_A, SS_MIX, SS_SON);
-    vol = D_801C36C0;
+    vol = (s16)D_801C36C0;
     SsSetSerialVol(SS_SERIAL_A, vol, vol);
 }
 
@@ -149,7 +192,26 @@ void cdAudioRestart(s32 mode) {
     D_801C3704++;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017D090);
+void func_8017D090(CdlLOC *l, CdlLOC *n) {
+    u8 m = FROM_BCD(l->minute);
+    u8 s = FROM_BCD(l->second);
+    u8 f = FROM_BCD(l->sector);
+
+    m += FROM_BCD(n->minute);
+    s += FROM_BCD(n->second);
+    f += FROM_BCD(n->sector);
+    if (f >= 75) {
+        s++;
+        f -= 75;
+    }
+    if (s >= 60) {
+        m++;
+        s -= 60;
+    }
+    l->minute = TO_BCD(m);
+    l->second = TO_BCD(s);
+    l->sector = TO_BCD(f);
+}
 
 void func_8017D234(void) {
 }
