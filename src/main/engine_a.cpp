@@ -1223,7 +1223,28 @@ s32 func_80166D24(...) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+s32 func_80166D2C(void *buf, char *name) {
+    s32 size = -1;
+    s32 fd;
+
+    do {
+        fd = fileioOpenFile(name, &size);
+        if (fd == -1) {
+            fd = 0;
+            break;
+        }
+        {
+            s32 n = fileioReadFile(fd, buf, size);
+            func_80166D24(fd);
+            fd = n;
+        }
+    } while (size != fd);
+    return fd;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166D2C);
+#endif
 
 s32 func_80166DC0(void) {
     return 0;

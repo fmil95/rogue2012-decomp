@@ -2486,7 +2486,102 @@ s32 func_800FB0A0(UDEC *a) {
     return r;
 }
 
+#ifdef NON_MATCHING
+static inline s32 anyoneHigh4(Game *g) {
+    s32 high = 0;
+    s32 i = 0;
+    s32 n = g->unk12728;
+
+    while (1) {
+        if (!(i < n)) {
+            break;
+        }
+        if (GamePlayer(g, i)->unk1E4.vz > 8000) {
+            high = 1;
+            break;
+        }
+        i++;
+    }
+    return high;
+}
+s32 func_800FB234(UDEC *a) {
+    s32 done;
+    s32 d, v;
+
+    if (a->unk933 != 0) {
+        a->unk933 = 0;
+        a->unk8D = 0;
+        a->unk533 = 0;
+        func_800FFB58(UdecFollower(a), -1);
+        a->unk68 = 0;
+        func_80147DD0(a);
+        if (a->unk73 != 0) {
+            v = timerGetFrameTicks() * 975 / 1000;
+            a->unk760 = v << 6;
+            a->unk764 = (a->unk760 << 6) / a->unkD0;
+        }
+    }
+    if (func_80147B88(a) != 0) {
+        done = 0;
+    } else {
+        func_80144FF8(a, a->step.yaw);
+        done = 1;
+        if (a->unk6B != 0) {
+            d = a->unk1F8 - a->step.yaw;
+            mathBoundAngle(&d);
+            if (ABS(d) >= 342) {
+                a->unk84 = 1;
+            }
+        }
+    }
+    if (a->unk822 != 0) {
+        a->unkAD = 0;
+        done = 0;
+        a->unk38 = a->unk34;
+    } else if (a->unk20C > a->unk760) {
+        a->unkAD = 1;
+    } else if (a->unk20C < a->unk760 >> 1) {
+        a->unkAA = 1;
+    }
+    if (!done) {
+        a->unk930 = a->unk936;
+        a->unk77C = 420;
+        a->unk874 = 0;
+        func_80147DD0(a);
+        a->unk82C = 0;
+        if (D_801C34EC->unk12688 == 3) {
+            s32 post = 0;
+
+            if (a->unk5C == 119) {
+                post = 1;
+            } else if (a->unk5C == 125) {
+                post = 1;
+            }
+            if (post) {
+                a->unk82C = 1;
+            } else if (a->unk5C == 123 || a->unk5C == 124) {
+                if (!anyoneHigh4(D_801C34EC)) {
+                    func_80147778((Player *)a);
+                    a->unkA1 = 0;
+                    a->unk1E4.vx = 1023 - (rand() & 2047);
+                    a->unk1E4.vy = 1023 - (rand() & 2047);
+                    a->unk1E4.vz = 1600;
+                    if (a->unkF4 != 0) {
+                        a->unkF4 = 100;
+                        func_80144150((Player *)a);
+                    }
+                    func_80147A6C(a, 2400);
+                    func_80147DD0(a);
+                    a->unk82C = 0;
+                }
+            }
+        }
+    }
+    return done;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FB234);
+#endif
 
 static inline s32 udecBusy(UDEC *a) {
     return a->unk821 != 0 || a->unk822 != 0 || a->unk824[0] != 0 || a->unk824[1] != 0 || a->unk824[3] != 0 || a->unk824[2] != 0 || a->unk82C != 0 || a->unk824[4];

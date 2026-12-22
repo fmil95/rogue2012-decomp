@@ -68,7 +68,724 @@ void func_80142918(UDEC *a) {
 
 INCLUDE_RODATA("asm/main/nonmatchings/player", D_800F4308);
 
+#ifdef NON_MATCHING
+/* the figures of each vehicle: speed, weight, size, wheels, guns */
+void func_80142AF8(Player *p) {
+    s32 kind, level, base, span;
+
+    p->unk744[0] = 0;
+    p->unkF4 = 100;
+    kind = p->unk7C0 >> 4;
+    level = D_801C34EC->unk12688 * 100 / 11;
+    switch (D_801C34EC->unk7D4) {
+    case 0:
+        base = 5400;
+        span = 3000;
+        break;
+    case 1:
+        base = 1800;
+        span = 600;
+        break;
+    default:
+        base = 1200;
+        span = 600;
+        break;
+    }
+    p->unk814 = base - span * level / 100;
+    switch (kind) {
+    case 1:
+        p->unk758 = 150;
+        p->unkBC = 36;
+        p->unk104 = 135;
+        p->unk100 = 7;
+        p->unkD4 = 28;
+        p->unkE8 = 8;
+        p->unk160 = 22;
+        p->unk110 = 110;
+        p->unk16C = -30;
+        p->unk16A = 35;
+        p->unk16E = 24;
+        p->unk172 = 36;
+        p->unk174 = -45;
+        p->unk170 = 10;
+        p->unk166 = 66;
+        p->unk168 = -90;
+        p->unk164 = 59;
+        p->unk108 = 170;
+        p->unkFC = 150;
+        p->unk18A = 113;
+        p->unk178 = 120;
+        p->unk17A = 30;
+        p->unk17C = 3600;
+        p->unk6B4 = 6;
+        p->unk6B8 = -6;
+        p->unk150 = 79;
+        func_801254DC(&p->unk714, 0, 40, 24);
+        func_801254DC(&p->unk720, -27, 72, -4);
+        p->unk744[0] = -24;
+        p->unk744[1] = 56;
+        p->unk744[2] = -3;
+        p->unk748[0] = 16;
+        p->unk748[1] = -80;
+        p->unk748[2] = -16;
+        p->unk7D8 = 0;
+        break;
+    case 2:
+        p->unk758 = 180;
+        p->unkBC = 31;
+        p->unk104 = 118;
+        p->unk100 = 7;
+        p->unkD4 = 28;
+        p->unkE8 = 8;
+        p->unk160 = 51;
+        p->unk110 = 120;
+        p->unk16C = -43;
+        p->unk16A = 35;
+        p->unk16E = 29;
+        p->unk172 = 64;
+        p->unk174 = -66;
+        p->unk170 = 15;
+        p->unk166 = 88;
+        p->unk168 = -104;
+        p->unk164 = 69;
+        p->unk108 = 250;
+        p->unkFC = 150;
+        p->unk18A = 56;
+        p->unk178 = 180;
+        p->unk17A = 60;
+        p->unk17C = 7200;
+        p->unk6B4 = 6;
+        p->unk6B8 = -10;
+        p->unk150 = 34;
+        func_801254DC(&p->unk714, 0, 40, 24);
+        func_801254DC(&p->unk720, -38, 80, -10);
+        p->unk744[1] = 74;
+        p->unk744[2] = -6;
+        p->unk748[0] = 14;
+        p->unk748[1] = -95;
+        p->unk748[2] = -32;
+        p->unk7D8 = 1;
+        break;
+    case 3:
+        p->unk758 = 180;
+        p->unkBC = 32;
+        p->unk104 = 131;
+        p->unk100 = 8;
+        p->unkD4 = 22;
+        p->unkE8 = 8;
+        p->unk160 = 75;
+        p->unk110 = 120;
+        p->unk16C = -29;
+        p->unk16A = 70;
+        p->unk16E = 34;
+        p->unk172 = 75;
+        p->unk174 = -63;
+        p->unk170 = 17;
+        p->unk166 = 98;
+        p->unk168 = -104;
+        p->unk164 = 78;
+        p->unk108 = 136;
+        p->unkFC = 160;
+        p->unk18A = 45;
+        p->unk178 = 180;
+        p->unk17A = 60;
+        p->unk17C = 4800;
+        p->unk6B4 = 6;
+        p->unk6B8 = -10;
+        p->unk150 = 34;
+        func_801254DC(&p->unk714, 0, 40, 64);
+        func_801254DC(&p->unk720, -30, 112, 4);
+        p->unk744[1] = 96;
+        p->unk744[2] = 10;
+        p->unk748[0] = 16;
+        p->unk748[1] = -104;
+        p->unk748[2] = -20;
+        p->unk7D8 = 1;
+        break;
+    case 4:
+        p->unk758 = 110;
+        p->unkBC = 29;
+        p->unk104 = 121;
+        p->unk100 = 9;
+        p->unkD4 = 28;
+        p->unkE8 = 9;
+        p->unk160 = 50;
+        p->unk110 = 110;
+        p->unk16C = -16;
+        p->unk16A = 32;
+        p->unk16E = 40;
+        p->unk172 = 46;
+        p->unk174 = -46;
+        p->unk170 = 22;
+        p->unk166 = 51;
+        p->unk168 = -48;
+        p->unk164 = 98;
+        p->unk108 = 56;
+        p->unkFC = 200;
+        p->unk18A = 22;
+        p->unk178 = 120;
+        p->unk17A = 30;
+        p->unk17C = 1800;
+        p->unk6B4 = 6;
+        p->unk6B8 = -6;
+        p->unk150 = 34;
+        func_801254DC(&p->unk714, 0, 40, 32);
+        func_801254DC(&p->unk720, -24, 32, 16);
+        p->unk744[1] = -40;
+        p->unk744[2] = 19;
+        p->unk748[0] = 26;
+        p->unk748[1] = -31;
+        p->unk748[2] = -12;
+        p->unk7D8 = 1;
+        break;
+    case 5:
+        p->unk758 = 130;
+        p->unkBC = 40;
+        p->unk104 = 151;
+        p->unk100 = 8;
+        p->unkD4 = 30;
+        p->unkE8 = 12;
+        p->unk160 = 29;
+        p->unk110 = 95;
+        p->unk16C = -22;
+        p->unk16A = 17;
+        p->unk16E = 26;
+        p->unk172 = 48;
+        p->unk174 = -26;
+        p->unk170 = 11;
+        p->unk166 = 80;
+        p->unk168 = -43;
+        p->unk164 = 65;
+        p->unk108 = 125;
+        p->unkFC = 190;
+        p->unk18A = 113;
+        p->unk178 = 60;
+        p->unk17A = 30;
+        p->unk17C = 900;
+        p->unk6B4 = 5;
+        p->unk6B8 = -8;
+        p->unk150 = 68;
+        func_801254DC(&p->unk714, 0, 40, 24);
+        func_801254DC(&p->unk720, -20, 72, -9);
+        p->unk744[1] = 54;
+        p->unk744[2] = 0;
+        p->unk748[0] = 12;
+        p->unk748[1] = -35;
+        p->unk748[2] = -14;
+        p->unk7D8 = 0;
+        break;
+    case 6:
+        p->unk758 = 130;
+        p->unkBC = 34;
+        p->unk104 = 136;
+        p->unk100 = 8;
+        p->unkD4 = 26;
+        p->unkE8 = 10;
+        p->unk160 = 30;
+        p->unk110 = 100;
+        p->unk16C = -20;
+        p->unk16A = 30;
+        p->unk16E = 31;
+        p->unk172 = 43;
+        p->unk174 = -36;
+        p->unk170 = 10;
+        p->unk166 = 68;
+        p->unk168 = -72;
+        p->unk164 = 72;
+        p->unk108 = 341;
+        p->unkFC = 180;
+        p->unk18A = 193;
+        p->unk178 = 90;
+        p->unk17A = 30;
+        p->unk17C = 4200;
+        p->unk6B4 = 7;
+        p->unk6B8 = -8;
+        p->unk150 = 68;
+        func_801254DC(&p->unk714, 0, 40, 24);
+        func_801254DC(&p->unk720, -32, 80, 5);
+        p->unk744[1] = 57;
+        p->unk744[2] = 8;
+        p->unk748[0] = 16;
+        p->unk748[1] = -72;
+        p->unk748[2] = -12;
+        p->unk7D8 = 0;
+        break;
+    case 7:
+        p->unk758 = 120;
+        p->unkBC = 40;
+        p->unk104 = 142;
+        p->unk100 = 13;
+        p->unkD4 = 29;
+        p->unkE8 = 12;
+        p->unk160 = 26;
+        p->unk110 = 105;
+        p->unk16C = -24;
+        p->unk16A = 16;
+        p->unk16E = 23;
+        p->unk172 = 33;
+        p->unk174 = -37;
+        p->unk170 = 15;
+        p->unk166 = 62;
+        p->unk168 = -62;
+        p->unk164 = 57;
+        p->unk108 = 113;
+        p->unkFC = 199;
+        p->unk18A = 136;
+        p->unk178 = 90;
+        p->unk17A = 30;
+        p->unk17C = 4800;
+        p->unk6B4 = 5;
+        p->unk6B8 = -6;
+        p->unk150 = 68;
+        func_801254DC(&p->unk714, 0, 40, 24);
+        func_801254DC(&p->unk720, -26, 64, -4);
+        p->unk744[1] = 54;
+        p->unk744[2] = 8;
+        p->unk748[0] = 16;
+        p->unk748[1] = -64;
+        p->unk748[2] = -12;
+        p->unk7D8 = 0;
+        break;
+    case 8:
+        p->unk758 = 110;
+        p->unkBC = 36;
+        p->unk104 = 134;
+        p->unk100 = 10;
+        p->unkD4 = 29;
+        p->unkE8 = 12;
+        p->unk160 = 27;
+        p->unk110 = 100;
+        p->unk16C = -22;
+        p->unk16A = 22;
+        p->unk16E = 28;
+        p->unk172 = 36;
+        p->unk174 = -43;
+        p->unk170 = 13;
+        p->unk166 = 59;
+        p->unk168 = -75;
+        p->unk164 = 64;
+        p->unk108 = 113;
+        p->unkFC = 190;
+        p->unk18A = 136;
+        p->unk178 = 90;
+        p->unk17A = 30;
+        p->unk17C = 2400;
+        p->unk6B4 = 5;
+        p->unk6B8 = -6;
+        p->unk150 = 79;
+        p->unk744[1] = 44;
+        p->unk744[2] = 4;
+        p->unk748[0] = -17;
+        p->unk748[1] = -64;
+        p->unk748[2] = -8;
+        func_801254DC(&p->unk714, 0, 40, 24);
+        func_801254DC(&p->unk720, -26, 64, 4);
+        p->unk7D8 = 0;
+        break;
+    case 9:
+        p->unk758 = 126;
+        p->unkBC = 32;
+        p->unk104 = 126;
+        p->unk100 = 8;
+        p->unkD4 = 25;
+        p->unkE8 = 12;
+        p->unk160 = 39;
+        p->unk110 = 110;
+        p->unk16C = -28;
+        p->unk16A = 50;
+        p->unk16E = 39;
+        p->unk172 = 39;
+        p->unk174 = -29;
+        p->unk170 = 21;
+        p->unk166 = 67;
+        p->unk168 = -60;
+        p->unk164 = 96;
+        p->unk108 = 204;
+        p->unkFC = 195;
+        p->unk18A = 56;
+        p->unk178 = 120;
+        p->unk17A = 60;
+        p->unk17C = 7800;
+        p->unk6B4 = 7;
+        p->unk6B8 = -8;
+        p->unk150 = 56;
+        func_801254DC(&p->unk714, 0, 40, 24);
+        func_801254DC(&p->unk720, -15, 72, 10);
+        p->unk744[1] = -55;
+        p->unk744[2] = 13;
+        p->unk748[0] = 8;
+        p->unk748[1] = -60;
+        p->unk748[2] = -7;
+        p->unk7D8 = 2;
+        break;
+    case 10:
+        p->unk758 = 130;
+        p->unkBC = 40;
+        p->unk104 = 139;
+        p->unk100 = 8;
+        p->unkD4 = 32;
+        p->unkE8 = 13;
+        p->unk160 = 21;
+        p->unk110 = 95;
+        p->unk16C = -22;
+        p->unk16A = 46;
+        p->unk16E = 35;
+        p->unk172 = 66;
+        p->unk174 = -30;
+        p->unk170 = 17;
+        p->unk166 = 68;
+        p->unk168 = -50;
+        p->unk164 = 62;
+        p->unk108 = 136;
+        p->unkFC = 200;
+        p->unk18A = 170;
+        p->unk178 = 120;
+        p->unk17A = 30;
+        p->unk17C = 2400;
+        p->unk6B4 = 6;
+        p->unk6B8 = -8;
+        p->unk150 = 56;
+        func_801254DC(&p->unk714, 0, 40, 24);
+        func_801254DC(&p->unk720, -21, 56, 4);
+        p->unk744[1] = -46;
+        p->unk744[2] = 5;
+        p->unk748[0] = 8;
+        p->unk748[1] = -48;
+        p->unk748[2] = -12;
+        p->unk7D8 = 2;
+        break;
+    case 11:
+        p->unk758 = 110;
+        p->unkBC = 36;
+        p->unk104 = 135;
+        p->unk100 = 10;
+        p->unkD4 = 29;
+        p->unkE8 = 12;
+        p->unk160 = 18;
+        p->unk110 = 95;
+        p->unk16C = -24;
+        p->unk16A = 24;
+        p->unk16E = 30;
+        p->unk172 = 36;
+        p->unk174 = -22;
+        p->unk170 = 15;
+        p->unk166 = 57;
+        p->unk168 = -50;
+        p->unk164 = 70;
+        p->unk108 = 113;
+        p->unkFC = 190;
+        p->unk18A = 113;
+        p->unk178 = 90;
+        p->unk17A = 30;
+        p->unk17C = 1200;
+        p->unk6B4 = 5;
+        p->unk6B8 = -7;
+        p->unk150 = 79;
+        func_801254DC(&p->unk714, 0, 40, 24);
+        func_801254DC(&p->unk720, -23, 56, -2);
+        p->unk744[1] = 46;
+        p->unk744[2] = 0;
+        p->unk748[0] = -11;
+        p->unk748[1] = -42;
+        p->unk748[2] = -11;
+        p->unk7D8 = 2;
+        break;
+    case 13:
+        p->unk758 = 140;
+        p->unkBC = 27;
+        p->unk104 = 115;
+        p->unk100 = 7;
+        p->unkD4 = 26;
+        p->unkE8 = 6;
+        p->unk160 = 85;
+        p->unk110 = 190;
+        p->unk16C = -34;
+        p->unk16A = 58;
+        p->unk16E = 40;
+        p->unk172 = 80;
+        p->unk174 = -61;
+        p->unk170 = 24;
+        p->unk166 = 111;
+        p->unk168 = -110;
+        p->unk164 = 100;
+        p->unk108 = 56;
+        p->unkFC = 200;
+        p->unk18A = 22;
+        p->unk178 = 120;
+        p->unk17A = 60;
+        p->unk17C = 1200;
+        p->unk6B4 = 6;
+        p->unk6B8 = -8;
+        p->unk150 = 22;
+        func_801254DC(&p->unk714, 0, 40, 32);
+        func_801254DC(&p->unk720, -44, 72, 32);
+        p->unk744[1] = 29;
+        p->unk744[2] = 5;
+        p->unk748[0] = -29;
+        p->unk748[1] = -80;
+        p->unk748[2] = 50;
+        p->unk7D8 = 1;
+        break;
+    case 14:
+        p->unk178 = 90;
+        p->unk17A = 30;
+        p->unk17C = 900;
+        func_801254DC(&p->unk714, 0, 72, 24);
+        func_801254DC(&p->unk720, -63, 88, 31);
+        p->unk744[0] = 9;
+        p->unk744[1] = -39;
+        p->unk744[2] = 22;
+        p->unk748[0] = -46;
+        p->unk748[1] = -83;
+        p->unk748[2] = 1;
+        if (p->unk10C == 0) {
+            p->unk758 = 100;
+            p->unkBC = 37;
+            p->unk104 = 146;
+            p->unk100 = 11;
+            p->unkD4 = 29;
+            p->unkE8 = 14;
+            p->unk160 = 85;
+            p->unk110 = 300;
+            p->unk16C = -23;
+            p->unk16A = 94;
+            p->unk16E = 69;
+            p->unk172 = 83;
+            p->unk174 = -83;
+            p->unk170 = 46;
+            p->unk166 = 90;
+            p->unk168 = -90;
+            p->unk164 = 185;
+            p->unk108 = 91;
+            p->unkFC = 195;
+            p->unk18A = 113;
+            p->unk6B4 = 6;
+            p->unk6B8 = -8;
+            p->unk150 = 22;
+            p->unk7D8 = 1;
+        } else {
+            p->unk758 = 90;
+            p->unkBC = 40;
+            p->unk104 = 126;
+            p->unk100 = 12;
+            p->unkD4 = 32;
+            p->unkE8 = 15;
+            p->unk160 = 64;
+            p->unk16C = -68;
+            p->unk16A = 68;
+            p->unk16E = 8;
+            p->unk172 = 8U;
+            p->unk174 = -8U;
+            p->unk170 = 8;
+            p->unk166 = 67;
+            p->unk168 = -67;
+            p->unk164 = 139;
+            p->unk108 = 113;
+            p->unkFC = 199;
+            p->unk18A = 113;
+            p->unk6B4 = 1;
+            p->unk6B8 = -1;
+            p->unk150 = 11;
+            p->unk7D8 = 0;
+        }
+        func_800FEBAC(p);
+        break;
+    case 15:
+        p->unk758 = 110;
+        p->unk160 = 100;
+        p->unk110 = 500;
+        p->unkFC = 300;
+        p->unk18A = 0;
+        p->unk178 = 90;
+        p->unk17A = 30;
+        p->unk17C = 600;
+        p->unk6B4 = 6;
+        p->unk6B8 = -8;
+        p->unk150 = 22;
+        func_801254DC(&p->unk714, 0, 200, -40);
+        p->unk744[0] = -78;
+        p->unk744[1] = 54;
+        p->unk744[2] = -8;
+        p->unk748[0] = 64;
+        p->unk748[1] = 64;
+        p->unk748[2] = -8;
+        p->unkE8 = 12;
+        p->unk108 = -113;
+        p->unk7D8 = 1;
+        if (p->unk10C == 0) {
+            p->unkBC = 22;
+            p->unk104 = 90;
+            p->unk100 = 10;
+            p->unkD4 = 29;
+            p->unk16C = -340;
+            p->unk16A = 320;
+            p->unk16E = 96;
+            p->unk172 = 164;
+            p->unk174 = -166;
+            p->unk170 = 80;
+            p->unk166 = 187;
+            p->unk168 = -177;
+            p->unk164 = 322;
+            p->unk108 = -113;
+        } else if (p->unk10C >= 75) {
+            p->unkBC = 30;
+            p->unk104 = 120;
+            p->unk100 = 14;
+            p->unkD4 = 33;
+            p->unk16C = -84;
+            p->unk16A = 98;
+            p->unk16E = 96;
+            p->unk172 = 164;
+            p->unk174 = -166;
+            p->unk170 = 80;
+            p->unk166 = 187;
+            p->unk168 = -177;
+            p->unk164 = 308;
+            p->unkF4 = 0;
+        } else {
+            p->unkBC = 22;
+            p->unk104 = 85;
+            p->unk100 = 14;
+            p->unkD4 = 29;
+            p->unk16C = -84;
+            p->unk16A = 98;
+            p->unk16E = 96;
+            p->unk172 = 84;
+            p->unk174 = -166;
+            p->unk170 = 80;
+            p->unk166 = 187;
+            p->unk168 = -177;
+            p->unk164 = 204;
+            p->unkF4 = 0;
+        }
+        break;
+    case 16:
+        p->unk758 = 110;
+        p->unkBC = 200;
+        p->unk104 = 145;
+        p->unk100 = 15;
+        p->unkD4 = 35;
+        p->unkE8 = 13;
+        p->unk160 = 31;
+        p->unk110 = 100;
+        p->unk16C = -6;
+        p->unk16A = 24;
+        p->unk16E = 24;
+        p->unk172 = 35;
+        p->unk174 = -22;
+        p->unk170 = 13;
+        p->unk166 = 80;
+        p->unk168 = -80;
+        p->unk164 = 160;
+        p->unk108 = 113;
+        p->unkFC = 190;
+        p->unk18A = -56;
+        p->unk178 = 90;
+        p->unk17A = 30;
+        p->unk17C = 5400;
+        p->unk6B4 = 8;
+        p->unk6B8 = -8;
+        p->unk150 = 22;
+        func_801254DC(&p->unk714, 0, 64, 24);
+        func_801254DC(&p->unk720, 0, 64, 24);
+        p->unk744[0] = 14;
+        p->unk744[1] = -6;
+        p->unk744[2] = 16;
+        p->unk748[0] = -14;
+        p->unk748[1] = 6;
+        p->unk748[2] = 16;
+        p->unk7D8 = 40;
+        p->unkF4 = 0;
+        break;
+    case 17:
+    default:
+        p->unk758 = 110;
+        p->unkBC = 28;
+        p->unk104 = 135;
+        p->unk100 = 7;
+        p->unkD4 = 23;
+        p->unkE8 = 5;
+        p->unk160 = 21;
+        p->unk110 = 100;
+        p->unk16C = -30;
+        p->unk16A = 32;
+        p->unk16E = 24;
+        p->unk172 = 35;
+        p->unk174 = -22;
+        p->unk170 = 13;
+        p->unk166 = 120;
+        p->unk168 = -160;
+        p->unk164 = 218;
+        p->unk108 = -455;
+        p->unkFC = 190;
+        p->unk18A = 113;
+        p->unk178 = 90;
+        p->unk17A = 30;
+        p->unk17C = 4800;
+        p->unk6B4 = 8;
+        p->unk6B8 = -8;
+        p->unk150 = 22;
+        func_801254DC(&p->unk714, 0, 80, 24);
+        func_801254DC(&p->unk720, -30, 24, -14);
+        p->unk744[0] = 19;
+        p->unk744[1] = -28;
+        p->unk744[2] = 5;
+        p->unk748[0] = -13;
+        p->unk748[1] = -28;
+        p->unk748[2] = 5;
+        p->unk7D8 = 34;
+        p->unkF4 = 0;
+        break;
+    }
+    if (p->unk7D8 == 0) {
+        p->unk120 = 8064;
+        p->unk124 = 4480;
+        p->unk128 = 2560;
+        p->unk12C = 5760;
+        p->unk130 = 1664;
+        p->unk134 = 6400;
+        p->unk138 = 1280;
+        p->unk13C = 7680;
+        p->unk140 = 4480;
+        p->unk144 = 1664;
+        p->unk148 = 4480;
+        p->unk14C = 3840;
+    } else if (p->unk7D8 == 1) {
+        p->unk120 = 11392;
+        p->unk124 = 8320;
+        p->unk128 = 1920;
+        p->unk12C = 9344;
+        p->unk130 = 1280;
+        p->unk134 = 9728;
+        p->unk138 = 1280;
+        p->unk13C = 10880;
+        p->unk140 = 8320;
+        p->unk144 = 1536;
+        p->unk148 = 8320;
+        p->unk14C = 3072;
+    } else {
+        p->unk120 = 9472;
+        p->unk124 = 5760;
+        p->unk128 = 1920;
+        p->unk12C = 6400;
+        p->unk130 = 1920;
+        p->unk134 = 7680;
+        p->unk138 = 1280;
+        p->unk13C = 8960;
+        p->unk140 = 5760;
+        p->unk144 = 1920;
+        p->unk148 = 5760;
+        p->unk14C = 1280;
+    }
+    p->unk176 = p->unk172 - p->unk174;
+    p->unk6B4 *= 16;
+    p->unk6B8 *= 16;
+    p->unk156 = 15;
+    p->unk15C = 100;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/player", func_80142AF8);
+#endif
 
 void func_80144150(Player *p) {
     s32 rate, n, m, k;
@@ -630,7 +1347,116 @@ s32 func_80145FDC(Player *p) {
     return r;
 }
 
+#ifdef NON_MATCHING
+void func_80146040(Player *a) {
+    s32 d;
+    s32 off, slow, turn;
+
+    if (a->unkF4 == 0 || a->unk7A4 < a->unkC4 * 2) {
+        a->unk86 = 0;
+    } else if (a->unk91 != 0) {
+        if (a->unk1FC.vx != 0) {
+            a->unk208.vy = a->unk208.vy * rcos(a->unk1FC.vx) >> 12;
+            a->unk1FC.vx = 0;
+        }
+    } else {
+        d = a->unk1F8 - a->unk1FC.vz;
+        mathBoundAngle(&d);
+        off = ABS(d);
+        if (off > 1536) {
+            a->unk208.vy = -a->unk208.vy;
+            a->unk1FC.vz += 2048;
+            mathBoundAngle(&a->unk1FC.vz);
+        }
+        if (off > 1536) {
+            s32 hard = 0;
+
+            if (a->unkAC != 0) {
+                hard = 1;
+            } else if (a->unkAA != 0) {
+                hard = 1;
+            }
+            if (hard) {
+                slow = a->unkEC * 2;
+            } else {
+                slow = a->unkEC;
+            }
+        } else {
+            slow = a->unkEC * off / 1422;
+            if (func_80145FDC(a) != 0) {
+                turn = 0;
+            } else if (off < 227) {
+                turn = a->unk7D4 * 5;
+            } else {
+                s32 loose = a->unk80 == 0 && a->unkAA == 0;
+
+                if (loose) {
+                    turn = a->unk7D4;
+                } else {
+                    turn = a->unk7D4 * 3;
+                }
+            }
+            turn = (turn << 12) / 360;
+            if (a->unkAA != 0) {
+                if (a->unkAC != 0) {
+                    turn *= 2;
+                    turn += turn >> 1;
+                } else {
+                    turn *= 2;
+                }
+            }
+            if (a->unkF4 > 0 && a->unkF4 < 100) {
+                turn = turn * a->unkF4 / 100;
+            }
+            if (d > 0) {
+                a->unk1FC.vz += turn;
+                mathBoundAngle(&a->unk1FC.vz);
+                d = a->unk1F8 - a->unk1FC.vz;
+                mathBoundAngle(&d);
+                if (d < 0) {
+                    d = 0;
+                    a->unk1FC.vz = a->unk1F8;
+                }
+            } else if (d < 0) {
+                a->unk1FC.vz -= turn;
+                mathBoundAngle(&a->unk1FC.vz);
+                d = a->unk1F8 - a->unk1FC.vz;
+                mathBoundAngle(&d);
+                if (d > 0) {
+                    d = 0;
+                    a->unk1FC.vz = a->unk1F8;
+                }
+            }
+            if (d == 0) {
+                a->unk86 = 0;
+            }
+        }
+        if (a->unk537 != 0) {
+            s32 e = ABS(a->unk450 - a->unk1F8);
+
+            if (e > 341) {
+                slow >>= 2;
+            } else {
+                slow -= slow * e / 341;
+            }
+        }
+        if (a->unk208.vy > 0) {
+            a->unk208.vy -= slow;
+            if (a->unk208.vy < 0) {
+                a->unk208.vy = 0;
+            }
+        } else {
+            a->unk208.vy += slow;
+            if (a->unk208.vy > 0) {
+                a->unk208.vy = 0;
+            }
+        }
+    }
+    a->unk7A4 = ABS(a->unk208.vy);
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/player", func_80146040);
+#endif
 
 void func_8014645C(Player *p) {
     Vec3 v;

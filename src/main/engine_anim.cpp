@@ -172,7 +172,96 @@ void func_8016B614(void) {
     }
 }
 
+#ifdef NON_MATCHING
+u8 func_8016B6DC(s32 button, s32 v) {
+    if (v == 5) {
+        s32 either = 0;
+
+        if (func_8016B6DC(button, 0) || func_8016B6DC(button, 1)) {
+            either = 1;
+        }
+        return either;
+    }
+    if (D_801C38D4 == 0) {
+        return 0;
+    }
+    if (!func_8016C10C(v)) {
+        return 0;
+    }
+    if (D_801C38B8 == 1) {
+        v = D_801C38B4[v];
+    }
+    if (D_801C38B8 == 0) {
+        s32 analog;
+
+        if (D_801C38CC[v]) {
+            return 0;
+        }
+        analog = 0;
+        if (func_8016BDC0(v) == 5 || func_8016BDC0(v) == 7) {
+            analog = 1;
+        }
+        if (analog) {
+            if (func_8016B9B8(button, v)) {
+                D_801C38CC[v] = 1;
+                return 1;
+            }
+        }
+    } else if (D_801F3298[v]) {
+        s32 k = -1;
+
+        switch (button) {
+        case 0x1:
+            k = 0;
+            break;
+        case 0x2:
+            k = 1;
+            break;
+        case 0x4:
+            k = 2;
+            break;
+        case 0x8:
+            k = 3;
+            break;
+        case 0x10:
+            k = 4;
+            break;
+        case 0x20:
+            k = 5;
+            break;
+        case 0x40:
+            k = 6;
+            break;
+        case 0x80:
+            k = 7;
+            break;
+        }
+        if (k >= 0) {
+            s32 look = 1;
+            s32 i;
+
+            for (i = 0; i < 8 && look; i++) {
+                if (D_801F3208[v][i] == k) {
+                    button = 1 << i;
+                    look = 0;
+                }
+            }
+        }
+    }
+    if (D_801BC218[v].b[0]) {
+        return 0;
+    }
+    if (~(D_801BC218[v].b[2] << 8 | D_801BC218[v].b[3]) & button) {
+        if (D_801C38B8 == 0) {
+            D_801C38CC[v] = 1;
+        }
+        return 1;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B6DC);
+#endif
 
 s32 func_8016B9B8(s32 button, s16 pad) {
     s32 r = 0;

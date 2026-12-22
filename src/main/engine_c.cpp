@@ -171,7 +171,115 @@ void func_80179F3C(AnimPlayer *a, s32 frame, s32 sub) {
     a->time = (frame << 3) + sub;
 }
 
+#ifdef NON_MATCHING
+static inline s32 animRuns(AnimPlayer *a) {
+    return a->unk1EC == 0 && a->anim != 0 && a->anim->manual != 0xFF;
+}
+static inline s32 animBlends(AnimPlayer *a) {
+    return a->unk1FC > 0 && a->unk204 != 0xFF;
+}
+static inline s32 animEnded(AnimPlayer *a) {
+    return a->unk1EC != 0 && a->unk1F0 != 0;
+}
+/* moves an animation on by one step and puts the points where it says; 1 = it has ended */
+s32 func_80179F50(AnimPlayer *a) {
+    MATRIX tmp;
+    MATRIX *from;
+    MATRIX *to;
+    AnimClip *clip;
+    AnimClip *cur;
+    s32 *p;
+    s32 t, frame, n, count;
+    u32 next;
+
+    if (animRuns(a)) {
+        to = 0;
+        if (animBlends(a)) {
+            a->unk1FC--;
+            frame = a->unk1F8 >> 5;
+            t = 32 - (a->unk1FC << 5) / a->unk200;
+            clip = ((U1C *)a->anim)->clips[a->unk204];
+            cur = ((U1C *)a->anim)->clips[a->anim->manual];
+            if (a->unk1F8 & 31) {
+                from = (MATRIX *)a->padC;
+            } else {
+                from = &clip->m[((U1C *)a->anim)->parts * frame];
+            }
+            to = cur->m;
+            if (a->unk1FC <= 0) {
+                a->unk1F8 = 0;
+            }
+        } else {
+            clip = ((U1C *)a->anim)->clips[a->anim->manual];
+            a->unk1F8 += a->time;
+            if (a->unk1F0 != 0) {
+                s32 end = (clip->length - 2) << 3;
+
+                if (end < a->unk1F8) {
+                    a->unk1F8 = (clip->length - 1) << 3;
+                    a->unk1EC = 1;
+                    return 1;
+                }
+            } else {
+                s32 end = clip->length << 3;
+
+                if (a->unk1F8 >= end) {
+                    a->unk1F8 -= end;
+                }
+            }
+            frame = a->unk1F8 >> 5;
+            t = a->unk1F8 & 31;
+            from = &clip->m[((U1C *)a->anim)->parts * frame];
+            next = frame + 1;
+            if (t != 0) {
+                if (next >= clip->frames) {
+                    next = 0;
+                }
+                to = &clip->m[((U1C *)a->anim)->parts * next];
+            }
+        }
+        {
+            U1C *u = (U1C *)a->anim;
+
+            p = (s32 *)u->unk14;
+            n = u->parts;
+        }
+        while (n--) {
+            MATRIX *m;
+
+            count = *p++;
+            if (t != 0) {
+                m = &tmp;
+                if (a->unk1FC == 0) {
+                    m = &((MATRIX *)a->padC)[((U1C *)a->anim)->parts - n - 1];
+                }
+                func_80179D08(a, m, from, to, t);
+            } else {
+                m = from;
+            }
+            while (count--) {
+                SVECTOR *in = &((SVECTOR *)a->unk4)[*(u16 *)p];
+                SVECTOR *out = &((SVECTOR *)a->unk8)[*(u16 *)p];
+
+                p = (s32 *)((u16 *)p + 1);
+                out->vx = ((in->vx * m->m[0][0] + in->vy * m->m[1][0] + in->vz * m->m[2][0]) >> 12) + m->t[0];
+                out->vy = ((in->vx * m->m[0][1] + in->vy * m->m[1][1] + in->vz * m->m[2][1]) >> 12) + m->t[1];
+                out->vz = ((in->vx * m->m[0][2] + in->vy * m->m[1][2] + in->vz * m->m[2][2]) >> 12) + m->t[2];
+            }
+            if ((u32)p & 3) {
+                p = (s32 *)((u16 *)p + 1);
+            }
+            from++;
+            to++;
+        }
+    } else if (animEnded(a)) {
+        return 1;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_80179F50);
+#endif
 
 void func_8017A458(AnimPlayer *a, u8 v) {
     a->unk20C = a->unk1F0;

@@ -594,7 +594,201 @@ void func_801161F8(s32 v) {
     D_801C3784 = v;
 }
 
+#ifdef NON_MATCHING
+/* puts a computer-driven car on its path, sized and tuned for the kind of vehicle it is */
+void func_80116204(Camera *cam, Car *cs, GamePath *path, s32 kind, s32 id, s32 node) {
+    s32 dist;
+
+    cam->unk2C0 = kind;
+    cam->unk0 = 1;
+    cam->unk4 = 3;
+    cam->unk54 = 15;
+    cam->unk30B = 1;
+    cam->unk30C = 1;
+    cam->unk311 = 0;
+    cam->unk313 = 0;
+    cam->unk2A8 = 0;
+    cam->unk30D = 0;
+    cam->unk268 = 0;
+    cam->unk2D4 = 100;
+    cam->unk2FE = 0;
+    cam->unk314 = 0;
+    cam->unk278 = 0;
+    cam->unk298 = 0;
+    cam->unk29C = 0;
+    cam->unk2A0 = 0;
+    cam->unk2BC = 80;
+    cam->unk30A = 0;
+    cam->unk300 = 0;
+    cam->unk2D8 = 0;
+    cam->unk306 = 0;
+    cam->unk2C4 = id;
+    ((Node *)cs->obj)->unk2 = cam->unk2C4;
+    cam->unk270 = 20;
+    cam->unk28C = 50;
+    cam->unk290 = 5;
+    switch (cam->unk2C0) {
+    case 303:
+        cam->unk2E8 = 96;
+        cam->unk2EA = 112;
+        cam->unk2EC = -88;
+        cam->unk2E4 = 56;
+        cam->unk2E6 = -24;
+        cam->unk27C = (rand() & 5) + 33;
+        cam->unk2CC = 40;
+        cam->unk2E2 = 15;
+        cam->unk30C = 0;
+        cam->unk30B = 0;
+        break;
+    case 310:
+        cam->unk2E8 = 32;
+        cam->unk2EA = 32;
+        cam->unk2EC = -32;
+        cam->unk2E4 = 32;
+        cam->unk2E6 = -24;
+        cam->unk27C = (rand() & 5) + 13;
+        cam->unk2CC = 5;
+        cam->unk2E2 = 18;
+        cam->unk270 = 15;
+        break;
+    case 320:
+    case 330:
+    case 340:
+        cam->unk4 = 3;
+        cam->unk54 = 15;
+        cam->unk2E8 = 64;
+        cam->unk2EA = 64;
+        cam->unk2EC = -96;
+        cam->unk2E4 = 32;
+        cam->unk2E6 = -24;
+        cam->unk27C = 60;
+        cam->unk2CC = 80;
+        cam->unk2E2 = 6;
+        break;
+    case 336:
+        cam->unk4 = 3;
+        cam->unk54 = 15;
+        cam->unk2E8 = 24;
+        cam->unk2EA = 32;
+        cam->unk2EC = -32;
+        cam->unk2E4 = 24;
+        cam->unk2E6 = -24;
+        cam->unk27C = 60;
+        cam->unk2CC = 5;
+        cam->unk2E2 = 6;
+        cam->unk30B = 0;
+        cam->unk30C = 0;
+        break;
+    case 350:
+        cam->unk2E8 = 72;
+        cam->unk2EA = 120;
+        cam->unk2EC = -112;
+        cam->unk2E4 = 49;
+        cam->unk2E6 = -27;
+        cam->unk27C = (rand() & 5) + 25;
+        cam->unk2CC = 60;
+        cam->unk2E2 = 8;
+        cam->unk30C = 0;
+        cam->unk30B = 0;
+        break;
+    case 360:
+        cam->unk2E8 = 152;
+        cam->unk2EA = 112;
+        cam->unk2EC = -96;
+        cam->unk2E4 = 72;
+        cam->unk2E6 = -48;
+        cam->unk27C = (rand() & 5) + 18;
+        cam->unk2CC = 80;
+        cam->unk2E2 = 20;
+        cam->unk30C = 0;
+        cam->unk30B = 0;
+        cam->unk311 = 1;
+        cam->unk313 = 1;
+        break;
+    case 361:
+        cam->unk2E8 = 80;
+        cam->unk2EA = 112;
+        cam->unk2EC = -112;
+        cam->unk2E4 = 72;
+        cam->unk2E6 = -48;
+        cam->unk27C = (rand() & 5) + 18;
+        cam->unk2CC = 80;
+        cam->unk2E2 = 15;
+        cam->unk30C = 0;
+        cam->unk30B = 0;
+        break;
+    case 390:
+        cam->unk4 = 3;
+        cam->unk54 = 15;
+        cam->unk2E8 = 88;
+        cam->unk2EA = 160;
+        cam->unk2EC = -160;
+        cam->unk2E4 = 120;
+        cam->unk2E6 = -8;
+        cam->unk27C = 50;
+        cam->unk2CC = 80;
+        cam->unk2E2 = 16;
+        break;
+    default:
+        cam->unk2E8 = 64;
+        cam->unk2EA = 32;
+        cam->unk2EC = -32;
+        cam->unk27C = 0;
+        cam->unk2CC = 2;
+        cam->unk2E2 = 100;
+        switch (func_8013B690()) {
+        case 0:
+            cam->unk2E4 = 60;
+            cam->unk2E6 = -43;
+            break;
+        case 1:
+            cam->unk2E4 = 36;
+            cam->unk2E6 = -64;
+            break;
+        case 2:
+            cam->unk2E4 = 47;
+            cam->unk2E6 = -39;
+            break;
+        case 3:
+            cam->unk2E4 = 62;
+            cam->unk2E6 = -44;
+            break;
+        }
+        break;
+    }
+    if (cam->unk2C0 != 380) {
+        func_8012376C(D_801C34EC, cs, 0);
+    }
+    cam->unk2E0 = cam->unk2E2;
+    func_80118484(cam);
+    func_800FF890((U6C *)cam, (s32)cs, (s32)path);
+    if (cam->unk3C != 0) {
+        cam->unk30 = &cam->unk3C->pos;
+    }
+    cam->unk5E = node;
+    func_800FF8B8((UDEC2 *)cam, cam->unk5E);
+    func_80125464((SVECTOR *)&cam->unk260, &cam->unk38->rot);
+    func_80125490(&cam->unk78, (s32 *)&cam->unk38->mat);
+    cam->unk38->unkC = 1;
+    cs->unk48 = 5;
+    func_80125518(&cs->unk4C, 0, 0, cam->unk2E6);
+    func_80125518(&cs->unk54, -cam->unk2E8 / 2, cam->unk2EA, cam->unk2E6 + 32);
+    func_80125518(&cs->unk5C, cam->unk2E8 / 2, cam->unk2EA, cam->unk2E6 + 32);
+    func_80125518(&cs->unk64, cam->unk2E8 / 2, cam->unk2EC, cam->unk2E6 + 32);
+    func_80125518(&cs->unk6C, -cam->unk2E8 / 2, cam->unk2EC, cam->unk2E6 + 32);
+    cam->unk315 = 1;
+    if (cam->unk2C0 == 380) {
+        cam->unk315 = 0;
+    } else if (func_80122F24(D_801C34EC, &cam->unk38->pos, 12000, &dist) == 0 && dist > 2400) {
+        cam->unk315 = 0;
+    }
+    if (cam->unk315) {
+        cam->unk38->unkC = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/objects", func_80116204);
+#endif
 
 static inline s32 iabs(s32 v) {
     return ABS(v);

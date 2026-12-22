@@ -769,7 +769,31 @@ U25A *func_801129F4(Vec3 *pos, MATRIX *mat, s32 c, s32 kind) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+static inline void sprayAim(U12 *p, s16 x, s16 y, s16 z) {
+    func_80125518(&p->unk0, x, y, z);
+    p->unk10 = 1;
+}
+static inline void spraySet(s32 a, s32 b, s32 c, s32 d, s32 e) {
+    D_80180D1C.unk10 = 1;
+    D_80180D1C.unk8 = a;
+    D_80180D1C.unkA = b;
+    D_80180D1C.unkC = c;
+    D_80180D1C.unkE = d;
+    D_80180D1C.unkF = e;
+}
+U25A *func_80112DE0(Vec3 *pos, MATRIX *mat, s32 c, Vec3 *v, s32 e, s32 f, s32 g, s32 h, s32 i) {
+    if (v == 0) {
+        sprayAim(&D_80180D1C, 0, 0, 0);
+    } else {
+        sprayAim(&D_80180D1C, v->vx, v->vy, v->vz);
+    }
+    spraySet(e, i, f, g, h);
+    return func_801129F4(pos, mat, c, 68);
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/trails", func_80112DE0);
+#endif
 
 static inline s32 trailWrap(Trail *t, s32 i) {
     if (t->unk268 < i) {
@@ -1041,6 +1065,85 @@ void func_8011397C(void *seg, s32 *out, s32 flags) {
     }
 }
 
+#ifdef NON_MATCHING
+static inline SpriteRect *trailRect(U25A *p) {
+    SpriteRect *s = &D_801834D8[p->unk267];
+    s32 d = ((s8)p->unk25E >> p->unk261) - ((s8)p->unk260 >> p->unk261);
+
+    return &s[d < 0 ? d + p->unk268 + 1 : d];
+}
+void func_80113D0C(void *ot) {
+    u8 *spad = (u8 *)0x1F800000;
+    s32 i = D_801C32A8;
+    SVECTOR v[2][7];
+
+    if (i != -1) {
+        func_800F0318(spad, 9);
+        func_800F0220(spad, 1);
+        spad[3] |= 0x80;
+        do {
+            U25A *p = &D_801C3FC0[i];
+
+            func_800F01E8(spad, 0, (s8)p->unk262);
+            if ((p->unk254 & 0x2000) == 0) {
+                SVECTOR *a = v[0];
+                SVECTOR *b;
+                s16 n;
+                s16 flip;
+                s32 d, r;
+                Spray *seg;
+                Spray *last;
+                SpriteRect *s;
+
+                n = d = (s8)p->unk25E >> p->unk261;
+                seg = &p->unkC[d];
+                func_8011397C(seg, (s32 *)a, (s16)p->unk254);
+                s = trailRect(p);
+                flip = 1;
+                for (n++; n != (s8)p->unk25F + 1; n++) {
+                    last = seg;
+                    seg++;
+                    b = a;
+                    a = v[flip];
+                    if (n > p->unk268) {
+                        n = 0;
+                        seg = p->unkC;
+                    }
+                    func_8011397C(seg, (s32 *)a, (s16)p->unk254);
+                    flip ^= 1;
+                    func_800F012C(spad, seg->unkC);
+                    func_800F0144(spad, seg->unkC);
+                    func_800F01C0(spad, s->tpage, s->clut);
+                    func_800F023C(spad, s->u, s->v);
+                    func_800F0248(spad, s->u + s->w, s->v);
+                    func_800F0254(spad, s->u + s->w, s->v + s->h);
+                    func_800F0260(spad, s->u, s->v + s->h);
+                    s++;
+                    func_800F013C(spad, last->unkC);
+                    func_800F014C(spad, last->unkC);
+                    func_800F0180(spad, a[3].vx, a[3].vy, a[3].vz);
+                    func_800F0190(spad, b[3].vx, b[3].vy, b[3].vz);
+                    func_800F01A0(spad, a[2].vx, a[2].vy, a[2].vz);
+                    func_800F01B0(spad, b[2].vx, b[2].vy, b[2].vz);
+                    func_8016679C(ot, spad);
+                    func_800F0180(spad, a[1].vx, a[1].vy, a[1].vz);
+                    func_800F0190(spad, b[1].vx, b[1].vy, b[1].vz);
+                    func_800F01A0(spad, a[4].vx, a[4].vy, a[4].vz);
+                    func_800F01B0(spad, b[4].vx, b[4].vy, b[4].vz);
+                    func_8016679C(ot, spad);
+                    func_800F0180(spad, a[6].vx, a[6].vy, a[6].vz);
+                    func_800F0190(spad, b[6].vx, b[6].vy, b[6].vz);
+                    func_800F01A0(spad, a[5].vx, a[5].vy, a[5].vz);
+                    func_800F01B0(spad, b[5].vx, b[5].vy, b[5].vz);
+                    func_8016679C(ot, spad);
+                }
+            }
+            i = D_80180B3C[i].unk8;
+        } while (i != -1);
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/trails", func_80113D0C);
+#endif
 
 } /* extern "C" */

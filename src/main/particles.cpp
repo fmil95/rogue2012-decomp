@@ -262,7 +262,32 @@ void func_8011B7A4(s32 i, u8 *id, u8 *sub) {
     *sub = D_801833E0[i].sub;
 }
 
+#ifdef NON_MATCHING
+void func_8011B7D4(Vec3 *pos, s32 size, s32 kind) {
+    Vec3 v;
+    s32 id, n, bits, mask, half, t;
+
+    bits = Lzc(size & 0xFFFF);
+    size *= 2;
+    t = 14;
+    n = 8;
+    v.vz = (size & 0xFFFF) * 2;
+    mask = (1 << (31 - bits)) - 1;
+    while (n != 0 && v.vz > 0) {
+        half = mask >> 1;
+        v.vx = (rand() & mask) - half;
+        n--;
+        v.vy = (rand() & mask) - half;
+        id = size & 0xFFFF;
+        size += 16;
+        func_8011D3A4(func_8011BC6C(pos, &v, id, kind, pos->vz, 0), t);
+        v.vz -= 4;
+        t += 4;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/particles", func_8011B7D4);
+#endif
 
 void func_8011B8DC(Unk3798 *p) {
     D_801C3798[p->unk2] = p;

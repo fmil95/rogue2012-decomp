@@ -186,7 +186,274 @@ void func_80101750(Hud *p, s32 i, u8 v) {
     p->unk8[i].unk190 = 1;
 }
 
+#ifdef NON_MATCHING
+/* one axis of two pushes put together: opposite ones cancel, else the longer wins */
+#define JOIN_PUSH(to, with) { \
+    long a_ = (to); \
+    long b_ = (with); \
+    if (a_ * b_ < 0) { \
+        (to) = (a_ + b_) >> 1; \
+    } else if (a_ < 0 ? b_ < a_ : a_ < b_) { \
+        (to) = b_; \
+    } \
+}
+/* move the camera of every view, and keep it out of the walls */
+void func_80101780(Hud *h) {
+    MATRIX m;
+    VECTOR v;
+    VECTOR w;
+    VECTOR old;
+    SVECTOR rot;
+    s32 a;
+    s32 dist;
+    s32 step;
+    s32 k;
+    s32 n;
+    s32 i;
+    HdpPoint *pt;
+    s32 d;
+
+    h->buf ^= 1;
+    for (i = 0; i < h->unk3CC; i++) {
+        Car *cs = h->unk390[i];
+        Player *p = h->players[i];
+
+        if (h->unk3D0[i] > 0) {
+            h->unk3D0[i] -= (s16)timerGetFrameTicks();
+            if (h->unk3D0[i] < 0) {
+                h->unk3D0[i] = 0;
+            }
+            continue;
+        }
+        if (h->unk3F0[i] != 0 || h->unk3F2[i] != 0) {
+            if (h->unk3F2[i] != 0) {
+                func_801032C8(h, i);
+            }
+            func_80102F48(h, i);
+            continue;
+        }
+        if (h->mode[i] == 3) {
+            s32 far;
+
+            rot.vx = 0;
+            rot.vy = 0;
+            rot.vz = p->unk738->rot.vz;
+            RotMatrixYXZ(&rot, &m);
+            dist = func_801250C8(&p->unk738->pos, &cs->pos);
+            if (dist > 800) {
+                dist = 800;
+            }
+            v.vx = 0;
+            v.vy = dist;
+            v.vz = 0;
+            mathMulTransVec(&m, &v, &w);
+            func_80124FC8(&p->unk738->pos, (Vec3 *)&w, (Vec3 *)&w);
+            func_801250FC(&cs->pos, (Vec3 *)&w, &w);
+            if (h->unk8[i].unk190 < 60) {
+                step = 10 - h->unk8[i].unk190 / 12;
+            } else {
+                step = 5;
+            }
+            cs->rot.vx = func_80176C1C(cs->rot.vx, w.vx, step);
+            cs->rot.vz = func_80176C1C(cs->rot.vz, w.vz, step);
+            cs->rot.vy = 0;
+            RotMatrixYXZ(&cs->rot, &cs->mat);
+            func_801254DC(&h->unk350[i], 0, h->unk3AC[i], h->unk3B4[i]);
+            if (h->players[i]->unk208.vy < 0) {
+                h->unk350[i].vy += h->players[i]->unk7A4 * h->unk3AC[i] / h->players[i]->unkCC;
+            }
+            if (h->unk3EC[i] != 0) {
+                if (h->unk8[i].unk190 < 600) {
+                    h->unk8[i].unk190++;
+                }
+                func_801253C8((Vec3 *)&old, &cs->pos);
+                mathMulTransVec(&m, (VECTOR *)&h->unk350[i], &w);
+                func_80124FC8(&p->unk738->pos, (Vec3 *)&w, &cs->pos);
+                func_801683EC(cs, (HdpPoints *)&h->unk8[i], 1, (s32)&p->unk1C4, (s32)&p->unk1E4);
+                func_801253C8(&cs->pos, (Vec3 *)&old);
+                v.vx = 0;
+                v.vy = 0;
+                v.vz = 0;
+                h->unk8[i].unk194 = 0;
+                for (k = 0; k < 3; k++) {
+                    pt = &h->unk8[i].pts[k];
+                    if (pt->hit != 0) {
+                        if (func_80102710(h, i, k, pt)) {
+                            pt->hit = 0;
+                        } else {
+                            h->unk8[i].unk190 = 0;
+                            d = pt->depth;
+                            if (h->unk8[i].unk194 == 0) {
+                                h->unk8[i].unk194 = 1;
+                                v.vx = -pt->nx * d >> 12;
+                                v.vy = -pt->ny * d >> 12;
+                                v.vz = -pt->nz * d >> 12;
+                            } else {
+                                w.vx = -pt->nx * d >> 12;
+                                w.vy = -pt->ny * d >> 12;
+                                w.vz = -pt->nz * d >> 12;
+                                JOIN_PUSH(v.vx, w.vx);
+                                JOIN_PUSH(v.vy, w.vy);
+                                JOIN_PUSH(v.vz, w.vz);
+                            }
+                        }
+                    }
+                }
+                if (h->unk8[i].unk194 != 0) {
+                    mathMulVec(&cs->mat, &v, &w);
+                    h->unk350[i].vx += w.vx;
+                    h->unk350[i].vy += w.vy;
+                    h->unk350[i].vz += w.vz;
+                }
+            }
+            mathMulTransVec(&m, (VECTOR *)&h->unk350[i], &w);
+            func_80124FC8(&p->unk738->pos, (Vec3 *)&w, (Vec3 *)&w);
+            if (h->unk3F4[i] != 0) {
+                cs->pos.vx = w.vx;
+                cs->pos.vy = w.vy;
+                cs->pos.vz = w.vz;
+                v.vx = 0;
+                v.vy = dist;
+                v.vz = 0;
+                mathMulTransVec(&m, &v, &w);
+                func_80124FC8(&p->unk738->pos, (Vec3 *)&w, (Vec3 *)&w);
+                func_801250FC(&cs->pos, (Vec3 *)&w, &w);
+                cs->rot.vx = w.vx;
+                cs->rot.vy = 0;
+                cs->rot.vz = w.vz;
+                h->unk3F4[i] = 0;
+            } else {
+                cs->pos.vx = func_80176CBC(cs->pos.vx, w.vx, step);
+                cs->pos.vy = func_80176CBC(cs->pos.vy, w.vy, step);
+                a = cs->pos.vz - w.vz;
+                if (ABS(a) > 320) {
+                    step = 5;
+                } else {
+                    step = ABS(a) / 64;
+                }
+                cs->pos.vz = func_80176CBC(cs->pos.vz, w.vz, step);
+            }
+            func_80125050(&p->unk738->pos, &cs->pos, (Vec3 *)&v);
+            mathMulVec(&cs->mat, &v, (VECTOR *)&h->unk338[i]);
+            far = func_80120EB4(D_801C34EC, &h->players[i]->unk1E4);
+            if (D_801C34EC->unk12688 == 3) {
+                if (h->players[i]->unk1E4.vz > 8000) {
+                    far = 14400;
+                }
+            }
+            if (h->players[i]->unk1E4.vz > far) {
+                h->players[i]->unk1E4.vz = far;
+                h->players[i]->unk1F0 = func_80176CBC(h->players[i]->unk1F0, 227, 5);
+            }
+        } else if (h->mode[i] == 5) {
+            a = cs->rot.vx - h->unk398[i]->rot.vx;
+            mathBoundAngle(&a);
+            if (ABS(a) > 1024) {
+                cs->rot.vx += 2048;
+                mathBoundSAngle(&cs->rot.vx);
+                cs->rot.vz += 2048;
+                mathBoundSAngle(&cs->rot.vz);
+            }
+            cs->rot.vx = func_80176C1C(cs->rot.vx, h->unk398[i]->rot.vx, 3);
+            cs->rot.vz = func_80176C1C(cs->rot.vz, h->unk398[i]->rot.vz, 3);
+            cs->rot.vy = 0;
+            RotMatrixYXZ(&cs->rot, &cs->mat);
+            v.vx = 0;
+            v.vy = 0;
+            v.vz = 120;
+            mathMulTransVec(&h->unk398[i]->mat, &v, &w);
+            func_80124FC8(&h->unk398[i]->pos, (Vec3 *)&w, (Vec3 *)&w);
+            cs->pos.vx = func_80176CBC(cs->pos.vx, w.vx, 3);
+            cs->pos.vy = func_80176CBC(cs->pos.vy, w.vy, 3);
+            cs->pos.vz = func_80176CBC(cs->pos.vz, w.vz, 3);
+        } else {
+            timerGetFrameTicks();
+            if (h->unk8[i].unk190 != 0) {
+                if (p->unk86 != 0) {
+                    s32 x = (p->unk214.vz >> 3) * h->unk3C4[i] / p->unkE0;
+                    if (h->unk3A8 == 1 || p->unkA5 != 0) {
+                        x >>= 1;
+                    }
+                    h->unk350[i].vx = func_80176CBC(h->unk350[i].vx, x, 5);
+                } else {
+                    s32 half = 0;
+
+                    h->unk350[i].vx = (p->unk214.vz >> 3) * h->unk3BC[i] / p->unkE0;
+                    if (h->unk3A8 == 1) {
+                        half = 1;
+                    } else if (p->unkA5 != 0) {
+                        half = 1;
+                    }
+                    if (half) {
+                        h->unk350[i].vx >>= 1;
+                    }
+                }
+                h->unk350[i].vy = h->unk3AC[i];
+                if (h->unk350[i].vz != h->unk3B4[i]) {
+                    h->unk350[i].vz = func_80176CBC(h->unk350[i].vz, h->unk3B4[i], 5);
+                }
+            }
+            func_801029F4(h, i);
+            if (h->unk3EC[i] != 0) {
+                if (h->unk8[i].unk190 < 600) {
+                    h->unk8[i].unk190++;
+                }
+                mathMulTransVec(&cs->mat, (VECTOR *)&h->unk350[i], &w);
+                func_80124FC8(&p->unk1E4, (Vec3 *)&w, &cs->pos);
+                func_801683EC(cs, (HdpPoints *)&h->unk8[i], 1, (s32)&p->unk1C4, (s32)&p->unk1E4);
+                v.vx = 0;
+                v.vy = 0;
+                v.vz = 0;
+                h->unk8[i].unk194 = 0;
+                for (n = 0; n < 3; n++) {
+                    pt = &h->unk8[i].pts[n];
+                    if (pt->hit != 0) {
+                        if (func_80102710(h, i, n, pt)) {
+                            pt->hit = 0;
+                        } else {
+                            h->unk8[i].unk190 = 0;
+                            if (n < 3) {
+                                if (p->unk85 == 0) {
+                                    w.vx = -pt->nx;
+                                    w.vy = -pt->ny;
+                                    w.vz = -pt->nz;
+                                    func_8010FDC4(p, &w, 40);
+                                }
+                            }
+                            if (p->unk7A4 < p->unkC8) {
+                                d = pt->depth + 2;
+                                if (h->unk8[i].unk194 == 0) {
+                                    h->unk8[i].unk194 = 1;
+                                    v.vx = -pt->nx * d >> 12;
+                                    v.vy = -pt->ny * d >> 12;
+                                    v.vz = -pt->nz * d >> 12;
+                                } else {
+                                    w.vx = -pt->nx * d >> 12;
+                                    w.vy = -pt->ny * d >> 12;
+                                    w.vz = -pt->nz * d >> 12;
+                                    JOIN_PUSH(v.vx, w.vx);
+                                    JOIN_PUSH(v.vy, w.vy);
+                                    JOIN_PUSH(v.vz, w.vz);
+                                }
+                            }
+                        }
+                    }
+                }
+                if (h->unk8[i].unk194 != 0) {
+                    mathMulVec(&cs->mat, &v, &w);
+                    h->unk350[i].vx += w.vx;
+                    h->unk350[i].vy += w.vy;
+                    h->unk350[i].vz += w.vz;
+                }
+            }
+            func_80102B34(h, i, &h->unk350[i]);
+        }
+        func_801794E4(&cs->pos, i);
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/hud", func_80101780);
+#endif
 
 s32 func_80102710(Hud *v, s32 i, s32 kind, HdpPoint *h) {
     VECTOR in, out;
@@ -276,7 +543,79 @@ void func_801029F4(Hud *v, s32 i) {
     }
 }
 
+#ifdef NON_MATCHING
+static inline s32 inAir(Player *p) {
+    s32 air = 0;
+
+    if (p->unk98 != 0) {
+        air = 1;
+    } else if (p->unk97 != 0) {
+        air = 1;
+    } else if (p->unkF4 == 0) {
+        air = 1;
+    }
+    return air;
+}
+static inline s32 rollLift0(Player *p, s32 d) {
+    if (ABS(p->unk1F4) < 342) {
+        return ABS(p->unk1F4) * d / 341;
+    }
+    return d;
+}
+void func_80102B34(Hud *h, s32 i, Vec3 *to) {
+    VECTOR v;
+    s32 shown = h->unk390[i] != 0 && h->players[i] != 0;
+
+    if (shown) {
+        s32 ground;
+
+        h->unk338[i].vz = func_80176CBC(h->unk338[i].vz, to->vz, 5);
+        h->unk338[i].vx = func_80176CBC(h->unk338[i].vx, to->vx, 5);
+        h->unk338[i].vy = func_80176CBC(h->unk338[i].vy, to->vy, 5);
+        mathMulTransVec(&h->unk390[i]->mat, (VECTOR *)&h->unk338[i], &v);
+        func_80124FC8(&h->players[i]->unk1E4, (Vec3 *)&v, &h->unk390[i]->pos);
+        if (func_80133040() == 0) {
+            s32 up = 0;
+            s32 side, air;
+            s32 d = ABS(h->unk3AC[i]) >> 2;
+            Player *p = h->players[i];
+
+            if (p->unkF4 != 0) {
+                if (p->unk1F0 > 0) {
+                    if (p->unk1F0 < 342) {
+                        up = p->unk1F0 * d / 341;
+                    } else {
+                        up = d;
+                    }
+                }
+            }
+            air = inAir(h->players[i]);
+            side = air ? 0 : rollLift0(h->players[i], d);
+            if (side <= up) {
+                side = up;
+            }
+            h->unk3D8[i] = func_80176CBC(h->unk3D8[i], side, 5);
+            h->unk390[i]->pos.vz += h->unk3D8[i];
+        }
+        ground = func_80120EB4(D_801C34EC, &h->players[i]->unk1E4);
+        if (D_801C34EC->unk12688 == 3) {
+            if (h->unk390[i]->pos.vz > 8000) {
+                ground = 14400;
+            }
+        }
+        if (ground < h->players[i]->unk1E4.vz) {
+            s32 fly = D_801C34EC->unk12688 == 9 && h->players[i]->unkF4 != 0;
+
+            if (!fly) {
+                h->players[i]->unk1E4.vz = ground;
+                h->players[i]->unk1F0 = func_80176CBC(h->players[i]->unk1F0, 227, 5);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/hud", func_80102B34);
+#endif
 
 void func_80102E88(Hud *v, s32 i, Vec3 *pos, u8 on) {
     v->unk3F0[i] = on;

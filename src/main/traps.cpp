@@ -1347,7 +1347,397 @@ void func_8014D2E0(void *a, U5C *q) {
     }
 }
 
+#ifdef NON_MATCHING
+u8 func_8014D388(U17DC *u, FocusTarget *t) {
+    Vec3 from;
+    Vec3 vel;
+    MATRIX mat;
+    U14B hit;
+    struct {
+        s32 unk0;
+        HdpPoint pts[12];
+    } hp;
+    SVECTOR rot;
+    u8 moved = 0;
+    u8 done = 0;
+    Player *o = 0;
+    U15C *heli = (U15C *)D_801C34EC->unk10FF4;
+    Car *cs = t->unk14;
+    Focus *f;
+    s32 i, n, me;
+
+    if ((t->unk20 == 6 || t->unk20 == 7) && t->unk4C < 7) {
+        return 0;
+    }
+    if ((t->unk20 == 6 && t->unk62 == 0) || (t->unk20 == 11 && t->unk62 == 0) || t->unk20 == 7) {
+        from.vx = cs->pos.vx - t->unk0.vx;
+        from.vy = cs->pos.vy - t->unk0.vy;
+        from.vz = cs->pos.vz - t->unk0.vz;
+        RotMatrixYXZ(&cs->rot, &mat);
+        func_801683EC(cs, (HdpPoints *)&hp, 1, (s32)&mat, (s32)&from);
+        hit.unk0 = 0;
+        for (i = 0; i < cs->unk48; i++) {
+            if (hp.pts[i].hit != 0 && hp.pts[i].unk1E >= 400 && hp.pts[i].unk1E < 419) {
+                hp.pts[i].hit = 0;
+            }
+            if (hp.pts[i].hit != 0) {
+                if (hp.pts[i].unk18 == 8 && t->unk24 == 3) {
+                    cs->pos.vx += -hp.pts[i].nx * (hp.pts[i].depth + 5) >> 12;
+                    cs->pos.vy += -hp.pts[i].ny * (hp.pts[i].depth + 5) >> 12;
+                    cs->pos.vz += -hp.pts[i].nz * (hp.pts[i].depth + 5) >> 12;
+                    func_801256B0((HdpPoints *)&hp, 0, &rot, &from, (VECTOR *)t, 120);
+                    func_801251C0(&rot, &cs->rot);
+                    hit.unk0 = 0;
+                    hp.pts[i].hit = 0;
+                } else {
+                    hit.unk0 = 1;
+                    hit.unk2 = hp.pts[i].unk1E;
+                    hit.unk1 = hp.pts[i].unk1C;
+                    func_801253C8(&hit.normal, (Vec3 *)&hp.pts[i].nx);
+                    if (i == 0) {
+                        if (t->unk20 == 11) {
+                            if (hp.pts[0].unk1E != t->unk1C->unk7C0 && t->unk62 == 0) {
+                                func_8014F214(u, &from, (Plane20 *)&hp, 0);
+                                cs->pos.vx += from.vx;
+                                cs->pos.vy += from.vy;
+                                cs->pos.vz += from.vz;
+                                t->unk62 = 1;
+                            }
+                        } else {
+                            func_8014F214(u, &from, (Plane20 *)&hp, 0);
+                            cs->pos.vx += from.vx;
+                            cs->pos.vy += from.vy;
+                            cs->pos.vz += from.vz;
+                        }
+                    }
+                }
+            }
+        }
+        if (t->unk20 == 6 && hit.unk0 != 0 && hit.unk2 >= 16 && hit.unk2 < 288) {
+            func_8014EAA8(u, t);
+            hit.unk0 = 0;
+        }
+        if (hit.unk0 != 0) {
+            if (t->unk20 == 11) {
+                if (IS_GROUND(hit.unk2)) {
+                    hit.unk0 = 0;
+                }  else if (t->unk4C < 60) {
+                    if (hit.unk1 == t->unk1C->unk7C4) {
+                        hit.unk0 = 0;
+                    }
+                }
+                soundSetId(35);
+                D_801C31CC.idx = t->unk63;
+                soundSetPos(&cs->pos);
+                func_8013BDCC(D_801C34F4, 0, 0);
+            }
+        } else if (t->unk20 == 11) {
+            if (t->unk62 == 0) {
+                cs->pos.vz -= 24;
+            }
+        }
+    } else if (t->unk20 == 11 || t->unk20 == 6) {
+        func_8016A274(0, 0, (s32 *)&cs->pos, t->unk4A, &hit);
+        if (t->unk20 == 6 && hit.unk0 != 0 && hit.unk2 >= 16 && hit.unk2 < 288) {
+            func_8014EAA8(u, t);
+            hit.unk0 = 0;
+        }
+        if (t->unk4C < 60 || hit.unk2 == 1) {
+            if (hit.unk1 == t->unk1C->unk7C4) {
+                hit.unk0 = 0;
+            }
+            if (hit.unk2 == 1) {
+                hit.unk0 = 0;
+            }
+        }
+    } else {
+        from.vx = cs->pos.vx - t->unk0.vx;
+        from.vy = cs->pos.vy - t->unk0.vy;
+        from.vz = cs->pos.vz - t->unk0.vz;
+        func_8016A274(t->unk50, t->unk52, (s32 *)&from, t->unk4A, &hit);
+        if (hit.unk0 != 0) {
+            func_801253C8(&cs->pos, &from);
+            moved = 1;
+        }
+    }
+    if (hit.unk0 != 0) {
+        if (t->unk60 != 0 || t->unk5F != 0) {
+            if (hit.unk2 >= 16 && hit.unk2 < 288) {
+                o = func_801244FC(D_801C34EC, func_801233B4(D_801C34EC, hit.unk1));
+                if (o->unk7B8 == 1) {
+                    hit.unk0 = 0;
+                }
+            }
+        }
+        if (hit.unk0 != 0 && hit.unk2 >= 400 && hit.unk2 < 419) {
+            hit.unk0 = 0;
+            done = 0;
+        }
+    }
+    if (t->unk20 == 14 && hit.unk0 != 0) {
+        if (hit.unk1 == t->unk1C->unk7C4) {
+            hit.unk0 = 0;
+            done = 0;
+        }
+    }
+    if (t->unk20 == 3 && hit.unk0 != 0) {
+        if (rand() & 3) {
+            hit.unk0 = 0;
+        }
+    }
+    if (hit.unk0 != 0) {
+        t->unk5C = hit.unk2;
+        if (hit.unk2 == 1120) {
+            me = -1;
+            if (t->unk1C != 0) {
+                me = t->unk1C->unk7C8;
+            }
+            n = D_801C34EC->unk1270C;
+            for (i = 0; i < n; i++) {
+                if (i != me) {
+                    o = func_801244FC(D_801C34EC, i);
+                    if (o->unk542 != 0) {
+                        hit.unk2 = o->unk7C0;
+                        hit.unk1 = o->unk7C4;
+                    }
+                }
+            }
+        }
+        if (hit.unk2 == 625) {
+            func_801F71E8(D_801C34EC->unk11C24, t->unk1C);
+        }
+        if (IS_GROUND(hit.unk2)) {
+            if (t->unk20 == 4) {
+                done = 1;
+                cs->pos.vz += 80;
+                func_8011BC6C(&cs->pos, 0, (rand() & 31) + 20, 0x49, 0, 0);
+            } else if (t->unk20 == 6) {
+                hit.unk1 = 0;
+                func_801256B0((HdpPoints *)&hp, 0, &rot, &hit.normal, (VECTOR *)t, 120);
+                func_801251C0(&rot, &cs->rot);
+                RotMatrixYXZ(&cs->rot, &cs->mat);
+                done = 0;
+                if (hit.normal.vz < -2048) {
+                    if (t->unk32 > 0) {
+                        t->unk34 = 16 >> t->unk63;
+                    }
+                } else {
+                    t->unk34 = -t->unk34;
+                }
+                if (t->unk61 != 0) {
+                    soundSetId(9);
+                    D_801C31CC.unk18 = 70;
+                } else {
+                    soundSetId(35);
+                }
+                D_801C31CC.idx = t->unk63;
+                soundSetPos(&cs->pos);
+                func_8013BDCC(D_801C34F4, 0, 0);
+                t->unk63++;
+            } else {
+                done = 1;
+            }
+        }
+        if (hit.unk2 >= 16 && hit.unk1 != 0) {
+            if (t->unk20 != 3 && t->unk20 != 14) {
+                done = 1;
+            }
+            f = func_80124CBC(D_801C34EC);
+            f->pos = &cs->pos;
+            if (hit.unk2 < 288) {
+                o = func_801244FC(D_801C34EC, func_801233B4(D_801C34EC, hit.unk1));
+                if (o->unk89 != 0 && t->unk20 != 14) {
+                    func_801548C8(u, o);
+                }
+            } else {
+                o = 0;
+                if (hit.unk2 == 530) {
+                    if (heli->unk88 == 1) {
+                        t->unk48 = 15;
+                        func_80154918(u, heli);
+                    }
+                }
+            }
+            if (o != 0) {
+                switch (t->unk20) {
+                case 1:
+                    if (t->unk61 != 0) {
+                        func_801547DC(u, o);
+                    }
+                    break;
+                case 3:
+                case 4:
+                    func_801547DC(u, o);
+                    if (t->unk20 == 4) {
+                        func_80148A00(o, 3);
+                        if (o->unk820 == 0) {
+                            func_8011BC6C(&cs->pos, 0, (rand() & 15) + 20, 0x49, 0, 0);
+                        }
+                    }
+                    break;
+                case 11:
+                    func_8013CAE0((SoundBank *)D_801C34F4, 14, &o->unk1E4);
+                    func_80148A00(o, 4);
+                    break;
+                case 14:
+                    if (o->unk89 == 0 && o->unk8B == 0) {
+                        o->unk89 = 1;
+                        o->unk184 = 0;
+                        o->unk74C = (s32)&u->slots[40];
+                        memcpy(&u->slots[40], t, sizeof(FocusTarget));
+                        t->unk48 = 2;
+                        o->unk740 = func_8011D40C(&o->unk244, 100, o->unk738, 0x34);
+                        o->unk740->vel.vx = 0;
+                        o->unk740->vel.vy = 0;
+                        o->unk740->vel.vz = 4;
+                        o->unk740->unk33 = 3;
+                        o->unk740->unk34 = 5;
+                        o->unk740->unk35 = 0;
+                        o->unk740->unk36 = 0;
+                        o->unk740->unk37 = 3;
+                        o->unk740->unk38 = 0;
+                    } else {
+                        t->unk48 = 0;
+                    }
+                    break;
+                default:
+                    f->unk14 = 0;
+                    break;
+                }
+            } else {
+                if (t->unk48 > 250) {
+                    t->unk48 = 250;
+                }
+                if (t->unk20 == 10 && hit.unk2 != 530) {
+                    t->unk48 = 100;
+                }
+                if (t->unk20 == 14 && hit.unk2 == 530) {
+                    if (heli->unk88 == 0) {
+                        heli->unk88 = 1;
+                        heli->unkB0 = 0;
+                        t->unk48 = 2;
+                        heli->unk158 = func_8011D40C(0, 100, (s32)heli->cs, 0x34);
+                        heli->unk158->vel.vx = 0;
+                        heli->unk158->vel.vy = 0;
+                        heli->unk158->vel.vz = 4;
+                        heli->unk158->unk33 = 3;
+                        heli->unk158->unk34 = 7;
+                        heli->unk158->unk35 = 0;
+                        heli->unk158->unk36 = 0;
+                        heli->unk158->unk37 = 3;
+                        heli->unk158->unk38 = 0;
+                    } else {
+                        t->unk48 = 0;
+                    }
+                }
+            }
+            if (t->unk1C != 0) {
+                f->unk18 = t->unk1C->unk7C4;
+            } else {
+                f->unk18 = 0;
+            }
+            func_801253F4(&rot, (VECTOR *)t);
+            f->unk10 = t;
+            f->unk20 = 0;
+            f->unk21 = 0;
+            func_8012A154(D_801C34F0, (Vec3 *)&rot, t->unk48, 29, hit.unk1, 0);
+            if (f->unk20 != 0) {
+                func_8014E81C(u, t, (VECTOR *)f, o);
+                done = 0;
+            } else if (o != 0) {
+                if (t->unk20 == 21) {
+                    func_80152BE4(u, o, o->unk738, &cs->rot, t->unk1C->unk78);
+                }
+                if (t->unk20 == 22) {
+                    func_80153260(u, o->unk738, t->unk1C->unk78);
+                    func_80148A00(o, 3);
+                }
+                if (t->unk20 == 5) {
+                    if (o->unk82A != 0) {
+                        func_8014245C(&D_801C34EC->camera);
+                        func_80149950(o, t->unk1C->unk738);
+                    }
+                }
+            } else if (hit.unk2 == 530) {
+                if (t->unk20 == 21) {
+                    func_80152BE4(u, 0, heli->cs, &cs->rot, t->unk1C->unk78);
+                }
+                if (t->unk20 == 22) {
+                    func_80153260(u, heli->cs, t->unk1C->unk78);
+                }
+            }
+        }
+        if (done) {
+            func_801253C8(&from, &cs->pos);
+            n = MIN(30, t->unk48);
+            switch (t->unk20) {
+            case 8:
+                if ((rand() & 15) == 0) {
+                    soundSetIds(41);
+                    soundSetPos(&from);
+                    D_801C31CC.unk4 |= 8;
+                    func_8013BDCC(D_801C34F4, 0, 0);
+                }
+                n = (n >> 4) + 7;
+                func_8011BC6C(&from, 0, (u16)n, 40, 0, 0);
+                break;
+            case 19:
+                soundSetId(66);
+                soundSetPos(&cs->pos);
+                func_8013BDCC(D_801C34F4, 0, 0);
+                if (o != 0) {
+                    func_8011BC6C(&cs->pos, 0, 15, 6, 0, 0);
+                    o->unk86 = 1;
+                    o->unk450 = o->unk1F8 + 511 - (rand() & 1023);
+                    mathBoundAngle(&o->unk450);
+                    o->unk537 = 1;
+                    o->unk50C = 60;
+                    func_80148A00(o, 3);
+                }
+                for (i = 0; i < 3; i++) {
+                    func_80124CF4(&from, &cs->pos, 127, 127, 0);
+                    vel.vx = 31 - (rand() & 63);
+                    vel.vy = 31 - (rand() & 63);
+                    vel.vz = 20;
+                    func_8011BC6C(&from, &vel, 40, 31, 0, 0);
+                }
+                break;
+            case 26:
+                soundSetId(80);
+                D_801C31CC.idx = cycleNext(&((SoundBank *)D_801C34F4)->unk288[3]);
+                D_801C31CC.unk4 |= 8;
+                func_8013BDCC(D_801C34F4, 0, 0);
+                func_8011BC6C(&cs->pos, 0, 10, 14, 0, 0);
+                func_8011BC6C(&cs->pos, 0, 10, 40, 0, 0);
+                func_8011BC6C(&cs->pos, 0, 35, 26, 0, 0);
+                break;
+            case 3:
+            case 14:
+                break;
+            default:
+                if (hit.unk2 >= 16 && hit.unk2 < 288) {
+                    func_8011BC6C(&o->unk1E4, &o->unk244, 12, 6, 0, 0);
+                    func_8011BC6C(&o->unk1E4, &o->unk244, (u16)((n >> 1) + 3), 14, 0, 0);
+                    from.vx = (from.vx + o->unk1E4.vx) >> 1;
+                    from.vy = (from.vy + o->unk1E4.vy) >> 1;
+                    from.vz = (from.vz + o->unk1E4.vz) >> 1;
+                    func_8011BC6C(&from, 0, (u16)((n >> 3) + 1), 0x49, 0, 0);
+                } else {
+                    func_8011BC6C(&from, 0, (u16)n, 5, 0, 0);
+                }
+                func_8013CAE0((SoundBank *)D_801C34F4, func_8013C918((void *)D_801C34F4, t->unk20), &from);
+                break;
+            }
+        }
+    }
+    if (moved && !done) {
+        func_80124FC8(&cs->pos, (Vec3 *)t, &cs->pos);
+    }
+    return done;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/traps", func_8014D388);
+#endif
 
 void func_8014E81C(void *p, FocusTarget *t, VECTOR *v, Player *o) {
     Focus *f = &D_801C34EC->focus;
@@ -2323,7 +2713,80 @@ void func_80151B60(U17DC *u, s32 side) {
     }
 }
 
+#ifdef NON_MATCHING
+void func_801520B4(U17DC *u, s32 kind, s32 side, MATRIX *m, Vec3 *old) {
+    Vec3 push;
+    union {
+        HdpPoints h;
+        s32 room[98];
+    } hp;
+    SVECTOR ofs;
+    Car *cs;
+    Player *q;
+    Focus *f;
+    Vec3 *at;
+    s32 i, n, own;
+
+    ofs = D_801C35E4[0];
+    cs = u->unk1820[kind][side];
+    func_801683EC(cs, &hp.h, 1, (s32)m, (s32)old);
+    if (hp.h.pts[0].hit) {
+        func_8014F214(u, &push, (Plane20 *)&hp.h, 0);
+        cs->pos.vx += push.vx;
+        cs->pos.vy += push.vy;
+        cs->pos.vz += push.vz;
+    } else {
+        cs->pos.vz -= 24;
+    }
+    if (hp.h.pts[1].hit) {
+        if (hp.h.pts[1].unk1E == 1120) {
+            own = -1;
+            if (u->unk1818[side]) {
+                own = func_8012340C(D_801C34EC, (s32)u->unk1818[side]);
+            }
+            n = D_801C34EC->unk1270C;
+            for (i = 0; i < n; i++) {
+                if (i != own) {
+                    q = func_801244FC(D_801C34EC, i);
+
+                    if (q->unk542) {
+                        hp.h.pts[1].unk1E = q->unk7C0;
+                        hp.h.pts[1].unk1C = q->unk7C4;
+                    }
+                }
+            }
+        }
+        if (hp.h.pts[1].unk1E == 625) {
+            func_801F71E8(D_801C34EC->unk11C24, func_80124584(D_801C34EC, 112, side));
+        }
+        if (hp.h.pts[1].unk1E >= 16 && hp.h.pts[1].unk1C && hp.h.pts[1].unk1C != u->unk1818[side]->obj->hdr.f.unk2) {
+            f = func_80124CBC(D_801C34EC);
+
+            if (hp.h.pts[1].unk1E < 288) {
+                q = func_801244FC(D_801C34EC, func_801233B4(D_801C34EC, hp.h.pts[1].unk1C));
+
+                if (q->unk89) {
+                    func_801548C8(u, q);
+                }
+            }
+            q = func_80124584(D_801C34EC, 112, side);
+            f->unk18 = q->unk7C4;
+            f->unk14 = 0;
+            at = &cs->pos;
+            f->pos = at;
+            f->unk10 = 0;
+            f->unk20 = 0;
+            f->unk21 = 0;
+            func_8012A154((s32)D_801C34F0, (Vec3 *)&ofs, 10, 29, hp.h.pts[1].unk1C, 0);
+        }
+        func_8013CAE0((SoundBank *)D_801C34F4, 14, at = &cs->pos);
+        func_8011BC6C(at, 0, 15, 5, 0, 0);
+        cs->unkC = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/traps", func_801520B4);
+#endif
 
 void func_80152404(U17DC *p, Car *cs, s32 i) {
     p->unk1854[i] = cs;

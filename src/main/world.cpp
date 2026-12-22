@@ -895,7 +895,32 @@ void func_801211B4(Game *game, s32 car, s32 model) {
     }
 }
 
+#ifdef NON_MATCHING
+static inline void playerMoveTo(Player *p, Vec3 *pos) {
+    p->unk1E4.vx = pos->vx;
+    p->unk1E4.vy = pos->vy;
+    p->unk1E4.vz = pos->vz;
+}
+static inline Player *aiPlayer2(Game *g, s32 n) {
+    AiPlayer *a = g->ais;
+
+    return &a[n].p;
+}
+void func_801214D8(Game *g, s32 i) {
+    s32 on = g->unk127AC != 0 && g->unk127AD == 0;
+
+    if (on) {
+        if (g->unk12754 == g->unk127A4) {
+            g->unk127AD = 1;
+            aiPlayer2(g, g->unk12750)->unk738->unkC = 1;
+            playerMoveTo(aiPlayer2(g, g->unk12750), &(&g->ais[i].p)->unk1E4);
+            g->unk12750++;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/world", func_801214D8);
+#endif
 
 void func_801215DC(Game *g, Car *cs, s32 b, s32 id) {
     g->unk1241C[g->unk1270C] = cs;
@@ -1064,7 +1089,63 @@ void func_80121A00(Game *g) {
     g->unk127DF = 1;
 }
 
+#ifdef NON_MATCHING
+void func_80121C44(Game *g) {
+    Camera *c = &g->camera;
+    Player *p;
+    s32 i, end;
+
+    g->unk127DF = 0;
+    g->unk127E6 = 0;
+    if ((p = c->unk330) != 0) {
+        end = 0;
+        if (p->unk7B8 == 1) {
+            end = 1;
+        } else if (g->unk7D8 == 0) {
+            end = 1;
+        }
+        if (end) {
+            func_80121E70(g, p, 18);
+        } else {
+            for (i = 0; i < g->unk12750; i++) {
+                if (((UDEC *)(((i) * sizeof(AiPlayer) + (u32)(g)) + 0xC8F8))->unk7C0 < 208) {
+                    if (((UDEC *)(((i) * sizeof(AiPlayer) + (u32)(g)) + 0xC8F8))->unk82A != 0) {
+                        if (g->unk12355 == -1) {
+                            ((UDEC2 *)(((i) * sizeof(AiPlayer) + (u32)(g)) + 0xC8FC))->unk54 = 0;
+                        } else {
+                            UDEC2 *f = ((UDEC2 *)(((i) * sizeof(AiPlayer) + (u32)(g)) + 0xC8FC));
+                            UDEC *a = (UDEC *)&g->ais[i];
+                            s32 node;
+
+                            f->unk30 = (s32)&g->unk122C8->pos;
+                            ((UDEC *)(((i) * sizeof(AiPlayer) + (u32)(g)) + 0xC8F8))->unk81C = g->unk122C8->rot.vz;
+                            f->unk4 = 3;
+                            f->unk54 = 12;
+                            ((UDEC *)(((i) * sizeof(AiPlayer) + (u32)(g)) + 0xC8F8))->unk780 = 0;
+                            UdecFollower(a)->unk6C = 0;
+                            node = func_801004E4(UdecFollower(a));
+                            if (node != f->unk58) {
+                                f->unk5C = node;
+                                func_800FF9C8(UdecFollower(a));
+                            }
+                        }
+                        ((UDEC *)(((i) * sizeof(AiPlayer) + (u32)(g)) + 0xC8F8))->unk824[0] = 0;
+                    } else {
+                        func_800F6D3C((UDEC *)&g->ais[i], g->unk127A0);
+                        g->unk127A0++;
+                        if (g->unk127A0 > 3) {
+                            g->unk127A0 = 0;
+                        }
+                        g->ais[i].unk947 = 0;
+                    }
+                }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/world", func_80121C44);
+#endif
 
 void func_80121E70(Game *g, Player *p, s32 mode) {
     s32 first, second;
@@ -2966,7 +3047,43 @@ void func_80127284(s32 a, s32 id, s32 v) {
     }
 }
 
+#ifdef NON_MATCHING
+void func_80127344(void) {
+    s32 n = 0;
+    s32 i, j, k;
+    TwoCars *c;
+    SpriteSource *s;
+    u16 u, v;
+
+    for (i = 0; i < D_801C32D4; i++) {
+        if (D_8018444C[i].unk18 != 0 && (D_8018444C[i].c[0].cs[0] != 0 || D_8018444C[i].c[0].cs[1] != 0)) {
+            if (n < i) {
+                D_8018444C[n] = D_8018444C[i];
+            }
+            n++;
+        }
+    }
+    D_801C32D4 = n;
+    for (i = 0; i < D_801C32D4; i++) {
+        for (j = 0; j < 2; j++) {
+            c = (TwoCars *)((i * sizeof(D_8018444C[0]) + j * sizeof(TwoCars)) + (u32)D_8018444C);
+            s = (SpriteSource *)c->cs[0];
+            u = D_8018403C[0].tpage;
+            v = D_8018403C[0].clut;
+            for (k = 0; k < 2; k++) {
+                if (s != 0) {
+                    func_80127108(s, u, v);
+                }
+                s = (SpriteSource *)c->cs[1];
+                u = D_8018403C[1].tpage;
+                v = D_8018403C[1].clut;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/world", func_80127344);
+#endif
 
 void func_801274CC(SpriteObj *m, MATRIX *mat) {
     union Uv {

@@ -132,7 +132,32 @@ s32 func_80169F08(void *a, Vec3 *v, s32 shift, SVECTOR *p, SVECTOR *q) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+static inline void hdpInit(HitOut *out, s32 shift, void *grid) {
+    HDP_SPAD->hit = out;
+    HDP_SPAD->unk14 = shift;
+    HDP_SPAD->unk18 = grid;
+}
+void func_8016A274(s32 a, s32 b, s32 *pos, s32 range, U14B *out) {
+    HDP_SPAD->unk0 = D_801C3884;
+    HDP_SPAD->unk4 = (s32)D_801F3188;
+    hdpInit((HitOut *)out, D_801C364C, D_801F31C8);
+    HDP_SPAD->view = func_801793C0(0);
+    HDP_SPAD->unk20 = func_8016415C();
+    HDP_SPAD->unk44 = range * range;
+    if (func_8016B374(pos[0] >> D_801C364C, pos[1] >> D_801C364C, pos[2] >> D_801C364C)) {
+        HDP_SPAD->unk10.word = 1;
+    } else {
+        HDP_SPAD->unk10.word = 0;
+    }
+    func_8016AE78(a, b, pos);
+    if (*(u8 *)out == 0 && D_801BC204[0] == 1) {
+        func_8016A5A0(pos, out);
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/engine_hdp", func_8016A274);
+#endif
 
 void func_8016A390(void *p) {
     D_801C3884 = p;

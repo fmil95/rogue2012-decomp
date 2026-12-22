@@ -14,7 +14,82 @@ s32 D_801C3330;
 s32 D_801C3334;
 s32 D_801C3338;
 
+#ifdef NON_MATCHING
+s32 func_8012D45C(void) {
+    s32 ret = 0;
+    LinkPacket *pkt = D_801845DC;
+    s32 i;
+    Vec3 rot;
+    Vec3 *r;
+    Focus *fx;
+
+    if (func_8012D290((u8 *)pkt, D_801C3320 << 5) != 0) {
+        i = 0;
+        while (i < D_801C3320) {
+            Player *car;
+            Weapons *w;
+            Vec3 *v;
+            s32 dead;
+            car = &D_801C34EC->players[pkt->hdr.f.player];
+            v = &pkt->pos;
+            car->unk1E4.vx = v->vx;
+            car->unk1E4.vy = v->vy;
+            car->unk1E4.vz = v->vz;
+            r = &rot;
+            rot.vx = pkt->rx;
+            rot.vy = pkt->ry;
+            rot.vz = pkt->rz;
+            car->unk1F0 = r->vx;
+            car->unk1F4 = r->vy;
+            car->unk1F8 = r->vz;
+            w = &car->weapons;
+            if (car->unk10C > 0) {
+                car->unk10C = D_801845DC[i].health;
+                dead = pkt->health <= 0 && car->unk8C == 0;
+                if (dead) {
+                    fx = func_80124CBC(D_801C34EC);
+                    fx->pos = &car->unk1E4;
+                    func_8012A154(*(s32 *)&D_801C34F0, 0, 1, 30, car->unk7C4, 0);
+                }
+            } else {
+                s32 u = car->unk110;
+                if (pkt->health == u) {
+                    car->unk10C = D_801845DC[i].health;
+                }
+            }
+            func_8016BCB4(pkt->pads[0], pkt->hdr.f.player);
+            func_8016BCEC(pkt->pads[1], pkt->hdr.f.player);
+            w->unk41 = pkt->hdr.f.weapon;
+            func_8012BD20(w, pkt->hdr.f.weapon, pkt->hdr.f.armed);
+            {
+                s32 k = pkt->hdr.f.weapon;
+                s32 a = pkt->hdr.f.active;
+                w->unk4C[k] = a;
+            }
+            func_8012DAC4(pkt->hdr.f.player, pkt->hdr.f.flag17);
+            D_801C332C = pkt->hdr.f.flag16;
+            ret = 1;
+            D_801C3330 = pkt->hdr.f.flag19;
+            if (pkt->hdr.word & 0x400000) {
+                fx = func_80124CBC(D_801C34EC);
+                fx->pos = &car->unk1E4;
+                func_8012A154(D_801C34F0, 0, 1, 30, pkt->hdr.f.arg, 0);
+            }
+            if (pkt->hdr.word & 0x800000) {
+                func_8012EB08(pkt->hdr.f.arg);
+            }
+            pkt++;
+            i++;
+        }
+    }
+    if (D_801C3304 >= 4) {
+        func_80132CF4(9, 0);
+    }
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/link_packet", func_8012D45C);
+#endif
 
 void func_8012D78C(void) {
     func_8012D1AC((u8 *)D_8018459C, D_801C331C << 5);

@@ -58,7 +58,32 @@ void func_80176DCC(void) {
     D_801C38F0 = 0;
 }
 
+#ifdef NON_MATCHING
+static inline InterpState *interpNext(void) { return &D_801F4D08[D_801C38F0]; }
+static inline void interpBegin(InterpState *s, InterpVal *q, s32 v) {
+    s32 num, den;
+
+    s->p = q;
+    s->unk4 = 0;
+    s->unk18 = v;
+    num = q->unk14 * 8;
+    den = q->unk18 * 45;
+    q->unk14 = q->unk18 = 0;
+    s->unkC = den;
+    s->unk10 = -den;
+    s->unk8 = num % den;
+    s->unk14 = num / den;
+}
+void func_80176DD8(s32 v, Interp *p) {
+    if (p->active == 0) {
+        p->active = 1;
+        interpBegin(interpNext(), &p->v, v);
+        D_801C38F0++;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/engine_interp", func_80176DD8);
+#endif
 
 void func_80176E9C(s32 n) {
     s32 i, k, sn, cs;

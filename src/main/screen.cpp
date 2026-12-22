@@ -106,7 +106,47 @@ void func_80136C58(void) {
     func_801F59F8();
 }
 
+#ifdef NON_MATCHING
+static inline void set_sfx_volume2(s32 v) {
+    D_801C36CC = v < D_801C36D8 ? v : D_801C36D8;
+    D_801C36CC = v < D_801C36DC ? D_801C36DC : v;
+}
+static inline void set_music_volume2(s32 v) {
+    D_801C36C0 = v < D_801C36D8 ? v : D_801C36D8;
+    D_801C36C0 = v < D_801C36DC ? D_801C36DC : v;
+    ((void (*)(s32, s32, s32))SsSetSerialVol)(0, (s16)D_801C36C0, (s16)D_801C36C0);
+}
+void func_80136CFC(void) {
+    s32 i;
+
+    func_8011EDA0(D_801C34EC);
+    func_8017A470();
+    func_8013B928((SoundBank *)D_801C34F4);
+    func_8017CA2C();
+    D_801C34F8->off();
+    func_80170388(D_801C34E8);
+    func_80167844(func_80132F8C(), D_800F3C78);
+    D_801B399C.music = 88;
+    D_801B399C.sfx = 57;
+    D_801B399C.unk0 = 1;
+    D_801B399C.pad[0] = 1;
+    D_801B399C.pad[1] = 1;
+    set_music_volume2(88);
+    set_sfx_volume2(D_801B399C.sfx);
+    for (i = 1; i >= 0; i--) {
+        D_801B399C.unkA[i] = 0;
+    }
+    for (i = 4; i >= 0; i--) {
+        (&D_801B399C)->unlocked[i] = 0;
+    }
+    D_801B399C.unk4[0] = 0;
+    D_801B399C.unk4[1] = 0;
+    D_801B399C.unk4[2] = 0;
+    D_801B399C.unk4[3] = 0;
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/screen", func_80136CFC);
+#endif
 
 static inline s32 mode_1_or_3(void) {
     return D_801C34EC->unk7D8 == 1 || D_801C34EC->unk7D8 == 3;
@@ -492,7 +532,22 @@ void screenDisplayImage(s32 right, u_long *tim, s32 x, s32 y) {
     DrawSync(0);
 }
 
+#ifdef NON_MATCHING
+void func_8013841C(u32 *buf, char *name, u_long **out) {
+    s32 i, n;
+    u32 len;
+
+    func_80166D2C((s32)buf, name);
+    buf += 3;
+    n = *buf++;
+    for (i = 0, len = *buf++; i < n; i++, len = *buf++) {
+        out[i] = (u_long *)buf;
+        buf += len / 4;
+    }
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/screen", func_8013841C);
+#endif
 
 void func_80138494(RenderFrame *base, RenderFrame **cur, s32 *l, s32 *r, s32 n, s32 *state) {
     char name[32];
