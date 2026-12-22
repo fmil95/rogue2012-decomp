@@ -161,6 +161,9 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 gte_ldtr((m->m[0][0] * v->vx + m->m[0][1] * v->vy + m->m[0][2] * v->vz) / 4096,
                     (m->m[1][0] * v->vx + m->m[1][1] * v->vy + m->m[1][2] * v->vz) / 4096,
                     (m->m[2][0] * v->vx + m->m[2][1] * v->vy + m->m[2][2] * v->vz) / 4096);
+#ifdef PLATFORM_PC
+                psx_exact_ldtr(m, v);
+#endif
             }
             if (rec->len & 2)
             {
@@ -555,6 +558,9 @@ void func_800F1684(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 gte_rtir();
                 gte_stlvnl(&lo);
                 gte_ldtr(lo.vx + hi.vx * 8, lo.vy + hi.vy * 8, lo.vz + hi.vz * 8);
+#ifdef PLATFORM_PC
+                psx_exact_ldtr(&mats[rec->matrix], &rec->pos);
+#endif
             }
             if (rec->len & 2)
             {

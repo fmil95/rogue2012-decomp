@@ -7,6 +7,11 @@ extern "C"
 
 extern const s32 D_801F5410 = 0xF; /* overlay id */
 
+#ifdef PLATFORM_PC
+void func_8013A898(s32 x, s32 y, s32 w, s32 h);
+s32 fontPrintCenteredXY(s32 font, s32 x, s32 y, char *text);
+#endif
+
 const char *D_801F9200[] = {"1 PLAYER", "2-4 PLAYER", "LOAD GAME", "OPTIONS", 0};
 const char *D_801F9214[] = {"VACATION", "GETAWAY", "CHALLENGE", 0};
 const char *D_801F9224[] = {"CO-OP VACATION", "2P GETAWAY", "2P CHALLENGE", "LINK GAME", 0};
@@ -1022,6 +1027,9 @@ s32 func_801F7D80(s32 pad)
     s32 idle;
     s32 x;
     s32 i;
+#ifdef PLATFORM_PC
+    s32 asking = 0; /* whether to quit */
+#endif
 
     sel = 0;
     done = 0;
@@ -1055,6 +1063,20 @@ s32 func_801F7D80(s32 pad)
                 func_80167228(0, x, ys[i], D_801F9200[i]);
             }
         }
+#ifdef PLATFORM_PC
+        if (psx_menu_quit())
+        {
+            asking = 1;
+            func_8013A898(70, 96, 180, 24);
+            func_80167104(1);
+            fontPrintCenteredXY(1, 160, 103, (char *)"PRESS ESC AGAIN TO QUIT");
+        }
+        else if (asking)
+        {
+            asking = 0;
+            func_80138370(1, D_801B39B0[0], 0x20, 0);
+        }
+#endif
         if (func_8016B6DC(0x4000, pad))
         {
             sel++;

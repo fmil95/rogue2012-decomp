@@ -1458,6 +1458,40 @@ void func_8014C81C(U17DC *u, FocusTarget *t)
     func_8014F1BC(u, t);
 }
 
+#ifdef PLATFORM_PC
+/* The Prowler flown with the mouse, its nose going where the mouse goes: one
+ * step of the mouse is one of the 4096 of a turn. Returns how it banks. */
+static s32 mouseFly(FocusTarget *t, s32 ticks, s32 bank)
+{
+    SVECTOR *rot = &t->unk14->rot;
+    int x, y;
+
+    if (!psx_mouse_steer(func_8016BE60(t->unk1C->unk750), &x, &y))
+    {
+        return bank;
+    }
+    x = MAX(-341, MIN(341, x)); /* 30 degrees a frame */
+    y = MAX(-341, MIN(341, y));
+    /* not over the top, where left and right change places */
+    if (y < 0 && rot->vx + y < -910)
+    {
+        y = rot->vx < -910 ? 0 : -910 - rot->vx;
+    }
+    else if (y > 0 && rot->vx + y > 910)
+    {
+        y = rot->vx > 910 ? 0 : 910 - rot->vx;
+    }
+    rot->vx += y;
+    rot->vz += ABS(rot->vx) < 1024 ? x : -x;
+    if (x != 0 && ticks > 0)
+    {
+        bank -= x * 682 / (ticks * 11);
+        bank = MAX(-682, MIN(682, bank));
+    }
+    return bank;
+}
+#endif
+
 void func_8014CB30(U17DC *u, FocusTarget *t)
 {
     s32 kind = t->unk1C->unk7B4;
@@ -1573,6 +1607,9 @@ void func_8014CB30(U17DC *u, FocusTarget *t)
             t->unk14->rot.vx -= turn;
         }
     }
+#ifdef PLATFORM_PC
+    bank = mouseFly(t, ticks, bank);
+#endif
     t->unk14->rot.vy = func_80176CBC(t->unk14->rot.vy, bank, 5);
     if (func_801302A4(t->unk1C))
     {
