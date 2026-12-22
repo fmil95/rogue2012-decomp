@@ -13,12 +13,12 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 env:
-  SITE_URL: https://fmil95.github.io/rogue2012-decomp
+  SITE_URL: https://fmil95.github.io/roguetrip-decomp
 
 jobs:
   update_progress:
     name: Update Progress
-    if: github.repository == 'fmil95/rogue2012-decomp'
+    if: github.repository == 'fmil95/roguetrip-decomp'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -26,7 +26,8 @@ jobs:
         with:
           submodules: recursive
 
-      # Private image with the game's files and the PsyQ compiler (tools/build_image.sh)
+      # Private image with the game's files and the PsyQ compiler (tools/build_image.sh).
+      # The package keeps the name the repository had before: renaming a repository does not rename it
       - name: Get Game Files and SDK
         env:
           IMAGE: ghcr.io/fmil95/rogue2012-decomp:latest

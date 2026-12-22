@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Compile every TM2-Decomp unit with PsyQ 4.4 (cc1psx for .c, cc1plpsx for .cpp), the compiler of the
 # Rogue Trip main executable, so tools/tm2_match.py can compare the results with SLUS_006.43.
-# usage: tm2_build.sh <rogue2012-decomp root> <TM2-Decomp checkout> <out dir>
+# usage: tm2_build.sh <roguetrip-decomp root> <TM2-Decomp checkout> <out dir>
 # A few TM2 C++ menu units do not parse with this front end; they are reported and skipped.
 set -uo pipefail
 root=$1 tm2=$2 out=$3

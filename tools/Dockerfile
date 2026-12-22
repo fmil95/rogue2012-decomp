@@ -3,6 +3,6 @@
 FROM scratch
 
 # Links the package to the repository on ghcr.io
-LABEL org.opencontainers.image.source=https://github.com/fmil95/rogue2012-decomp
+LABEL org.opencontainers.image.source=https://github.com/fmil95/roguetrip-decomp
 
 COPY . /

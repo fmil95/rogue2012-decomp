@@ -4,31 +4,31 @@
 
 [![Build Status]][actions] [![Code Progress]][progress] [![Functions Progress]][progress] [![Data Progress]][progress]
 
-[Build Status]: https://github.com/fmil95/rogue2012-decomp/actions/workflows/progress_report.yml/badge.svg?branch=master
-[actions]: https://github.com/fmil95/rogue2012-decomp/actions/workflows/progress_report.yml
-[Code Progress]: https://fmil95.github.io/rogue2012-decomp/badges/all_code.svg
-[Functions Progress]: https://fmil95.github.io/rogue2012-decomp/badges/all_functions.svg
-[Data Progress]: https://fmil95.github.io/rogue2012-decomp/badges/all_data.svg
-[progress]: https://fmil95.github.io/rogue2012-decomp/
+[Build Status]: https://github.com/fmil95/roguetrip-decomp/actions/workflows/progress_report.yml/badge.svg?branch=master
+[actions]: https://github.com/fmil95/roguetrip-decomp/actions/workflows/progress_report.yml
+[Code Progress]: https://fmil95.github.io/roguetrip-decomp/badges/all_code.svg
+[Functions Progress]: https://fmil95.github.io/roguetrip-decomp/badges/all_functions.svg
+[Data Progress]: https://fmil95.github.io/roguetrip-decomp/badges/all_data.svg
+[progress]: https://fmil95.github.io/roguetrip-decomp/
 
 The game code spans 14 binaries (the main executable and 13 overlays):
 
 | Binary | Purpose | Status |
 |---|---|---|
-| `SLUS_006.43` | Main executable: game code and engine | ![code](https://fmil95.github.io/rogue2012-decomp/badges/slus_code.svg) ![functions](https://fmil95.github.io/rogue2012-decomp/badges/slus_functions.svg) |
-| `SHELL.BIN` | Front end (menus) | ![code](https://fmil95.github.io/rogue2012-decomp/badges/shell_code.svg) ![functions](https://fmil95.github.io/rogue2012-decomp/badges/shell_functions.svg) |
-| `MEMC.BIN` | Memory card screens | ![code](https://fmil95.github.io/rogue2012-decomp/badges/memc_code.svg) ![functions](https://fmil95.github.io/rogue2012-decomp/badges/memc_functions.svg) |
-| `A51.BIN` | Level overlay | ![code](https://fmil95.github.io/rogue2012-decomp/badges/a51_code.svg) ![functions](https://fmil95.github.io/rogue2012-decomp/badges/a51_functions.svg) |
-| `AIRPORT.BIN` | Level overlay | ![code](https://fmil95.github.io/rogue2012-decomp/badges/airport_code.svg) ![functions](https://fmil95.github.io/rogue2012-decomp/badges/airport_functions.svg) |
-| `DC.BIN` | Level overlay | ![code](https://fmil95.github.io/rogue2012-decomp/badges/dc_code.svg) ![functions](https://fmil95.github.io/rogue2012-decomp/badges/dc_functions.svg) |
-| `FUN.BIN` | Level overlay | ![code](https://fmil95.github.io/rogue2012-decomp/badges/fun_code.svg) ![functions](https://fmil95.github.io/rogue2012-decomp/badges/fun_functions.svg) |
-| `GHOST.BIN` | Level overlay | ![code](https://fmil95.github.io/rogue2012-decomp/badges/ghost_code.svg) ![functions](https://fmil95.github.io/rogue2012-decomp/badges/ghost_functions.svg) |
-| `GREEK.BIN` | Level overlay | ![code](https://fmil95.github.io/rogue2012-decomp/badges/greek_code.svg) ![functions](https://fmil95.github.io/rogue2012-decomp/badges/greek_functions.svg) |
-| `NUKE.BIN` | Level overlay | ![code](https://fmil95.github.io/rogue2012-decomp/badges/nuke_code.svg) ![functions](https://fmil95.github.io/rogue2012-decomp/badges/nuke_functions.svg) |
-| `PARK.BIN` | Level overlay | ![code](https://fmil95.github.io/rogue2012-decomp/badges/park_code.svg) ![functions](https://fmil95.github.io/rogue2012-decomp/badges/park_functions.svg) |
-| `SANFRAN.BIN` | Level overlay | ![code](https://fmil95.github.io/rogue2012-decomp/badges/sanfran_code.svg) ![functions](https://fmil95.github.io/rogue2012-decomp/badges/sanfran_functions.svg) |
-| `SOCAL.BIN` | Level overlay | ![code](https://fmil95.github.io/rogue2012-decomp/badges/socal_code.svg) ![functions](https://fmil95.github.io/rogue2012-decomp/badges/socal_functions.svg) |
-| `VEGAS.BIN` | Level overlay | ![code](https://fmil95.github.io/rogue2012-decomp/badges/vegas_code.svg) ![functions](https://fmil95.github.io/rogue2012-decomp/badges/vegas_functions.svg) |
+| `SLUS_006.43` | Main executable: game code and engine | ![code](https://fmil95.github.io/roguetrip-decomp/badges/slus_code.svg) ![functions](https://fmil95.github.io/roguetrip-decomp/badges/slus_functions.svg) |
+| `SHELL.BIN` | Front end (menus) | ![code](https://fmil95.github.io/roguetrip-decomp/badges/shell_code.svg) ![functions](https://fmil95.github.io/roguetrip-decomp/badges/shell_functions.svg) |
+| `MEMC.BIN` | Memory card screens | ![code](https://fmil95.github.io/roguetrip-decomp/badges/memc_code.svg) ![functions](https://fmil95.github.io/roguetrip-decomp/badges/memc_functions.svg) |
+| `A51.BIN` | Level overlay | ![code](https://fmil95.github.io/roguetrip-decomp/badges/a51_code.svg) ![functions](https://fmil95.github.io/roguetrip-decomp/badges/a51_functions.svg) |
+| `AIRPORT.BIN` | Level overlay | ![code](https://fmil95.github.io/roguetrip-decomp/badges/airport_code.svg) ![functions](https://fmil95.github.io/roguetrip-decomp/badges/airport_functions.svg) |
+| `DC.BIN` | Level overlay | ![code](https://fmil95.github.io/roguetrip-decomp/badges/dc_code.svg) ![functions](https://fmil95.github.io/roguetrip-decomp/badges/dc_functions.svg) |
+| `FUN.BIN` | Level overlay | ![code](https://fmil95.github.io/roguetrip-decomp/badges/fun_code.svg) ![functions](https://fmil95.github.io/roguetrip-decomp/badges/fun_functions.svg) |
+| `GHOST.BIN` | Level overlay | ![code](https://fmil95.github.io/roguetrip-decomp/badges/ghost_code.svg) ![functions](https://fmil95.github.io/roguetrip-decomp/badges/ghost_functions.svg) |
+| `GREEK.BIN` | Level overlay | ![code](https://fmil95.github.io/roguetrip-decomp/badges/greek_code.svg) ![functions](https://fmil95.github.io/roguetrip-decomp/badges/greek_functions.svg) |
+| `NUKE.BIN` | Level overlay | ![code](https://fmil95.github.io/roguetrip-decomp/badges/nuke_code.svg) ![functions](https://fmil95.github.io/roguetrip-decomp/badges/nuke_functions.svg) |
+| `PARK.BIN` | Level overlay | ![code](https://fmil95.github.io/roguetrip-decomp/badges/park_code.svg) ![functions](https://fmil95.github.io/roguetrip-decomp/badges/park_functions.svg) |
+| `SANFRAN.BIN` | Level overlay | ![code](https://fmil95.github.io/roguetrip-decomp/badges/sanfran_code.svg) ![functions](https://fmil95.github.io/roguetrip-decomp/badges/sanfran_functions.svg) |
+| `SOCAL.BIN` | Level overlay | ![code](https://fmil95.github.io/roguetrip-decomp/badges/socal_code.svg) ![functions](https://fmil95.github.io/roguetrip-decomp/badges/socal_functions.svg) |
+| `VEGAS.BIN` | Level overlay | ![code](https://fmil95.github.io/roguetrip-decomp/badges/vegas_code.svg) ![functions](https://fmil95.github.io/roguetrip-decomp/badges/vegas_functions.svg) |
 
 PsyQ library code (including all of `MOVIE.BIN`) and hand-written assembly are not counted. `tools/progress.py` prints
 the same numbers after a build; on every push, `.github/workflows/progress_report.yml` builds the game, with its
