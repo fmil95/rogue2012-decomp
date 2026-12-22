@@ -172,6 +172,7 @@ static inline s32 l2_armed(Player *c)
 /* The PC's keyboard and mouse have a jump, a shield and a change of weapon of their own */
 #ifdef PLATFORM_PC
 #define OR_KEY(key) || (keys & (key))
+static u32 rt_turbo; /* for func_801302A4 */
 #else
 #define OR_KEY(key)
 #endif
@@ -379,6 +380,9 @@ void func_8012F320(Player *c)
     }
     else
     {
+#ifdef PLATFORM_PC
+        rt_turbo = keys;
+#endif
         c->unkAC = func_801302A4(c);
         {
             s32 w = 0;
@@ -440,6 +444,12 @@ void func_8012F320(Player *c)
                 c->unkAB = ok8;
             }
         }
+#ifdef PLATFORM_PC
+        if (keys & PSX_KEY_TURBO)
+        {
+            c->unkAA = 1;
+        }
+#endif
         if (c->unk6BC)
         {
             c->unkAA = 0;
@@ -732,6 +742,18 @@ s32 func_801302A4(Player *p)
     {
         on = func_8016B6DC(0x80, p->unk750);
     }
+#ifdef PLATFORM_PC
+    /* a turbo without pressing the gas twice; when the energy is gone it takes another press, as that does */
+    if (rt_turbo & PSX_KEY_TURBO)
+    {
+        on = 1;
+    }
+    if (rt_turbo & PSX_KEY_TURBO_START)
+    {
+        p->unk8AE = 0;
+        p->unk8AF = 1;
+    }
+#endif
     if (on)
     {
         func_80130198(p, &p->unk87C, &p->unk880, &p->unk8AE, &p->unk8AF);

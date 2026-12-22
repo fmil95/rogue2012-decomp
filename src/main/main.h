@@ -312,6 +312,8 @@ extern s32 rt_wide_frozen; /* a menu over the last frame of a level: its (0, 0) 
 #define WIDER(x)          ((x) * SCREEN_W / 320)
 #define FROZEN_LEFT(x)    ((x) - rt_wide_frozen / 2)
 #define FROZEN_RIGHT(x)   ((x) + rt_wide_frozen / 2)
+/* a title that is right of the middle only to stay clear of the map: in the middle when there is room */
+#define FROZEN_TITLE(x)   ((x) - (rt_wide_frozen / 2 < (x) - 160 ? rt_wide_frozen / 2 : (x) - 160))
 #define HUD_BEGIN(f, i)   rtHudBegin((RenderFrame *)(f), i);
 #define HUD_SIDE(f, side) ot = ((TextPrims *)(f))->ot = rtHudSide(side);
 #ifdef __cplusplus
@@ -330,6 +332,7 @@ u_long *rtHudSide(HudSide side);
 #define WIDER(x)          x
 #define FROZEN_LEFT(x)    x
 #define FROZEN_RIGHT(x)   x
+#define FROZEN_TITLE(x)   x
 #define HUD_BEGIN(f, i)
 #define HUD_SIDE(f, side)
 #endif

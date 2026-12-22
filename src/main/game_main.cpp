@@ -115,6 +115,36 @@ static inline s32 isAbove(Vec3 *pos)
     return pos->vz > 8000;
 }
 
+#ifdef PLATFORM_PC
+static s32 rt_booting;
+
+/* straight into the first level of a vacation, as the menus would start it: one player, with the first car.
+ * The difficulty is the middle one, as at every start */
+static s32 bootGame(s32 *mode)
+{
+    s32 ret;
+
+    mode[0] = 0;
+    D_801C3834 = 11;
+    func_8016BD94(0, 0);
+    func_8016BD94(1, 1);
+    D_801B3960.lives[0] = 3;
+    D_801B3960.unk5 = 1;
+    D_801B3960.unk6 = 1;
+    D_801B3960.linked = 0;
+    D_801B399C.lock = 1;
+    D_801C34EC->unk7D8 = 1;
+    func_80136840();
+    D_801C3470 = 0;
+    func_801F8F70(0, PSX_RAM(0x800201D0), (s32)&D_801B399C);
+    D_801B38E4[0] = 0;
+    rt_booting = 1;
+    ret = func_8013689C();
+    rt_booting = 0;
+    return ret;
+}
+#endif
+
 s32 main(void)
 {
     CdPlayer cd;
@@ -140,6 +170,16 @@ s32 main(void)
     D_801C3838 = 11;
     state = 1;
     D_801C3508 = 1;
+#ifdef PLATFORM_PC
+    switch (rt_skip_intros())
+    {
+    case 1:
+        goto start;
+    case 2:
+        state = bootGame(mode);
+        goto start;
+    }
+#endif
     if (func_8013B28C("\\\\MOVIES\\GTLOGO.STR;1", 118, 1, func_8013B1FC) == 0x800)
     {
         goto skip;
@@ -154,6 +194,9 @@ s32 main(void)
     skip:
         func_801F8A78(buf);
     }
+#ifdef PLATFORM_PC
+start:
+#endif
     while (1)
     {
         D_801C34FC = 0;
@@ -1447,6 +1490,9 @@ s32 func_8013689C(void)
     {
         func_8013BED8(D_801C34F4, 0);
         D_801C3508 = 1;
+#ifdef PLATFORM_PC
+        if (!rt_booting)
+#endif
         func_8013B28C("\\\\MOVIES\\TUTOR15.STR;1", 645, 1, func_8013B1FC);
         SetDispMask(0);
         func_801369BC(PSX_RAM(0x800201D0), "SHELL\\LOADAP.TIM");
@@ -2647,7 +2693,7 @@ void func_801395EC(void)
     s32 i;
 
     func_80167104(0);
-    fontPrintCenteredXY(0, 200, 30, "TIME EXPIRED");
+    fontPrintCenteredXY(0, FROZEN_TITLE(200), 30, "TIME EXPIRED");
     for (i = 0; i < D_801B3960.unk6; i++)
     {
         s32 x;
@@ -2694,7 +2740,7 @@ void func_801397B0(void)
     s32 i;
 
     func_80167104(0);
-    fontPrintCenteredXY(0, 200, 30, "BONUS OVER");
+    fontPrintCenteredXY(0, FROZEN_TITLE(200), 30, "BONUS OVER");
     for (i = 0; i < D_801B3960.unk6; i++)
     {
         s32 x;
@@ -2741,7 +2787,7 @@ void func_80139994(void)
     s32 i, dx;
 
     func_80167104(0);
-    fontPrintCenteredXY(0, 200, 30, "LEVEL COMPLETE");
+    fontPrintCenteredXY(0, FROZEN_TITLE(200), 30, "LEVEL COMPLETE");
     dx = 0;
     func_8013AECC(func_80132EC8(), &h, &m, &s);
     if (h != 0)
@@ -2756,7 +2802,7 @@ void func_80139994(void)
     {
         sprintf(buf, "TIME: %ld SECOND%c", s, s == 1 ? ' ' : 'S');
     }
-    fontPrintCenteredXY(1, 200, 50, buf);
+    fontPrintCenteredXY(1, FROZEN_TITLE(200), 50, buf);
     if (D_801C34EC->unk7D8 == 3)
     {
         n = 2;
