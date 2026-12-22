@@ -91,7 +91,6 @@ void func_801F56F8(Obj *obj, s32 arg1) {
 }
 
 /* a target was hit: score its bonus, count hits on the five big targets */
-INCLUDE_ASM("asm/fun/nonmatchings/fun", func_801F57C8);
 #ifdef NON_MATCHING
 /* Same behaviour; one copy is missing: the original keeps `focus` in s0 for the sparkle and
  * in s1 afterwards. */
@@ -175,6 +174,8 @@ void func_801F57C8(s32 arg0, Obj *obj) {
         }
     }
 }
+#else
+INCLUDE_ASM("asm/fun/nonmatchings/fun", func_801F57C8);
 #endif
 
 s32 func_801F5B94(void) {

@@ -591,9 +591,9 @@ void func_801F6C0C(Boss *b) {
             }
             car->rot.vy = func_80176CBC(car->rot.vy, tgt, 5);
         }
-        func_801F70D4(b);
-        func_8015A05C(&car->rot, &car->mat);
     }
+    func_801F70D4(b);
+    func_8015A05C(&car->rot, &car->mat);
 }
 #else
 INCLUDE_ASM("asm/nuke/nonmatchings/nuke", func_801F6C0C);
