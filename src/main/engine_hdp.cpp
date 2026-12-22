@@ -27,7 +27,110 @@ void hdpInitKindTable(HdpKindFn *table) {
     table[15] = hdpKind15;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_hdp", func_80169F08);
+s32 func_80169F08(void *a, Vec3 *v, s32 shift, SVECTOR *p, SVECTOR *q) {
+    struct Normal {
+        s32 x : 10;
+        s32 y : 10;
+        s32 z : 10;
+        u32 f : 2;
+    };
+    struct Cell {
+        Normal n[2];
+        s16 d[2];
+    };
+    struct Grid {
+        s32 unk0;
+        u16 w, h;
+        s16 x, y;
+        s16 unkC;
+        u8 cx, sx, cy, sy;
+        u16 flags;
+    };
+    Grid *g = *(Grid **)((u8 *)a + 4);
+    s32 in = 0;
+    s32 ok, size, col, row, sx, sy, stride;
+    u32 dx, dy, mx, my, fx, fy, ax;
+    Cell *c;
+
+    if (v->vx < g->x) {
+    } else if (v->vx > g->x + g->w) {
+    } else if (v->vy < g->y) {
+    } else {
+        in = !(v->vy > g->y + g->h);
+    }
+    if (in) {
+    c = (Cell *)(g + 1);
+    ok = 1;
+    size = 12;
+    sx = g->cx;
+    sx += shift;
+    sy = g->cy + shift;
+    dx = v->vx - g->x;
+    dy = v->vy - g->y;
+    mx = (1 << (sx - g->sx)) - 1;
+    my = (1 << (sy - g->sy)) - 1;
+    col = dx >> sx;
+    row = dy >> sy;
+    stride = g->w >> sx;
+    if (g->flags & 1) {
+        size = 40;
+    }
+    s32 t1 = (Cell *)((u8 *)c + (row * stride + col) * size);
+    c = t1;
+    dx >>= g->sx;
+    dy >>= g->sy;
+    ax = dx;
+    if (c->n[0].f & 2) {
+        dx = ~ax;
+    }
+    if ((dx & mx) > (dy & my)) {
+        if (c->n[0].f & 1) {
+            p->vx = c->n[0].x << 4;
+            p->vy = c->n[0].y << 4;
+            p->vz = c->n[0].z << 4;
+            p->pad = c->d[0];
+        } else {
+            ok = 0;
+        }
+    } else {
+        if (!(c->n[1].f & 1)) {
+            ok = 0;
+        } else {
+            p->vx = c->n[1].x << 4;
+            p->vy = c->n[1].y << 4;
+            p->vz = c->n[1].z << 4;
+            p->pad = c->d[1];
+        }
+    }
+    if (g->flags & 1) {
+        c++;
+        if (2 & c->n[0].f) {
+            ax = ~ax;
+        }
+        if ((ax & mx) > (dy & my)) {
+            if (c->n[0].f & 1) {
+                q->vx = c->n[0].x;
+                q->vy = c->n[0].y;
+                q->vz = c->n[0].z;
+                q->pad = c->d[0];
+            } else {
+                ok = 0;
+            }
+        } else {
+            if (!(c->n[1].f & 1)) {
+                ok = 0;
+            } else {
+                q->vx = c->n[1].x;
+                q->vy = c->n[1].y;
+                q->vz = c->n[1].z;
+                q->pad = c->d[1];
+            }
+        }
+    }
+    return ok;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_hdp", func_8016A274);
 

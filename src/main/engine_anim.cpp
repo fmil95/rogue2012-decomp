@@ -28,6 +28,7 @@ s32 D_801C38AC;
 s32 D_801C38B0;
 u8 D_801C38B8;
 s32 D_801C38D4;
+s32 D_801C38D8;
 s32 D_801C38DC;
 Car *D_801C38E0;
 
@@ -103,7 +104,21 @@ void func_8016B4CC(Rec12 *p, s32 n, s32 *last) {
     *last = -1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B504);
+void func_8016B504(Rec12 *p, s32 i, s32 *head) {
+    Rec12 *e = p + i;
+
+    if (!e->unk0) {
+        if (*head != -1) {
+            p[*head].unk4 = i;
+            e->unk8 = *head;
+            e->unk4 = -1;
+            *head = i;
+        } else {
+            *head = i;
+        }
+        e->unk0 = 1;
+    }
+}
 
 /* take entry i out of the list of the used ones */
 void func_8016B574(Rec12 *p, s32 i, s32 *head) {
@@ -126,7 +141,37 @@ void func_8016B574(Rec12 *p, s32 i, s32 *head) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B614);
+static inline void matSet(s32 *w) {
+    s32 j;
+
+    for (j = 0; j < 9; j++) {
+        w[j] = 0;
+    }
+}
+void func_8016B614(void) {
+    s32 i, k;
+
+    for (i = 0;; i++) {
+        if (i >= 4) {
+            break;
+        }
+        matSet(D_801BC218[i].w);
+    }
+    func_8016C150(D_801BC218, &D_801BC218[1]);
+    func_80162000();
+    D_801C38D4 = 1;
+    for (k = 0;; k++) {
+        s32 j;
+
+        if (k >= 4) {
+            break;
+        }
+        D_801F3298[k] = 0;
+        for (j = 0; j < 9; j++) {
+            D_801F3208[k][j] = j;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B6DC);
 
@@ -218,9 +263,27 @@ void func_8016BB9C(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BCB4);
+void func_8016BCB4(s32 w, s32 player) {
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016BCEC);
+    player = D_801C38B4[player];
+    i = player * 9;
+    {
+        s32 *p = D_801BC218[0].w + i;
+        *p = w;
+    }
+}
+
+void func_8016BCEC(s32 w, s32 player) {
+    s32 i;
+
+    player = D_801C38B4[player];
+    i = player * 9;
+    {
+        s32 *p = &D_801BC218[0].w[1] + i;
+        *p = w;
+    }
+}
 
 s32 func_8016BD24(s32 i) {
     s32 *p = &D_801BC218[D_801C38B4[i]].w[0];
@@ -265,7 +328,7 @@ void func_8016BE08(s32 on) {
     }
 }
 
-u8 func_8016BE60(s32 i) {
+s32 func_8016BE60(s32 i) {
     return D_801C38B4[i];
 }
 
@@ -398,7 +461,7 @@ void func_8016CE68(s32 v) {
     D_801C3654 = D_801C3658 = v;
 }
 
-void func_8016CE78(u8 v) {
+void func_8016CE78(s32 v) {
     D_801C3686 = v;
 }
 

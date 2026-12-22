@@ -54,7 +54,32 @@ void clutAnimStartSweep(s32 id, s32 sub, s32 rate) {
 
 INCLUDE_RODATA("asm/main/nonmatchings/engine_a", D_800F5074);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80163A60);
+void func_80163A60(ClutSrc *d, u32 rate) {
+    ClutDef *a;
+
+    if (d->hdr.kind) {
+        printf(D_800F5074, d->hdr.kind);
+        return;
+    }
+    a = clutAnimNewDef(d->hdr.type, d->hdr.unk2);
+    if (a != 0) {
+        s32 old;
+        u16 clut;
+
+        old = d->unk4;
+        clut = d->prim->clut;
+
+        a->x = (clut & 63) * 16;
+        a->y = clut >> 6;
+        a->count = 8;
+        a->id = d->hdr.type;
+        a->sub = d->hdr.unk2;
+        a->type = rate;
+        if ((u32)a->type < 9) {
+            clutAnimStartSweep(a->id, a->sub, a->type);
+        }
+    }
+}
 
 void func_80163B54(void) {
     s32 i;
@@ -305,11 +330,236 @@ s32 dbscanPop(DbScanRec *out) {
     return D_801C3874;
 }
 
-INCLUDE_RODATA("asm/main/nonmatchings/engine_a", D_800F5104);
-INCLUDE_RODATA("asm/main/nonmatchings/engine_a", D_800F5124);
-INCLUDE_RODATA("asm/main/nonmatchings/engine_a", D_800F5158);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801643F8);
+static inline void toMatrix(s32 i, VECTOR *in, VECTOR *out) {
+    mathMulVec(&D_801BF968[i], in, out);
+}
+void func_801643F8(Obj *o, s32 shift, void (*fn)(...)) {
+    VECTOR at, out, turned;
+    DbScanRec rec;
+    Vec3 zero = { 0, 0, 0 };
+    MATRIX ident = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } };
+    s32 scale;
+    u32 type;
+
+    if (D_801C361C == 0) {
+        printf("Memory stack not set via dbscanInit, can't scan \n");
+        return;
+    }
+    scale = shift;
+    D_801C3874 = 0;
+    dbscanPush((s32)o, 0, &zero, scale, 0);
+    D_801BF968[0] = ident;
+    while (dbscanPop(&rec) >= 0) {
+        switch (((DbNode *)rec.a)->hdr.f.kind) {
+        case 0: {
+            SpriteSource *s = (SpriteSource *)rec.a;
+
+            type = ((DbNode *)s)->hdr.f.type;
+            if (s->depth >= 0x600) {
+                s->depth = 0;
+            }
+            func_80166340(s);
+            break;
+        }
+        case 14: {
+            DbNode *n = (DbNode *)rec.a;
+
+            type = n->hdr.f.type;
+            dbscanPush((s32)n->u.child, rec.b, &rec.v, rec.c, rec.d);
+            break;
+        }
+        case 1: {
+            DbNode *n = (DbNode *)rec.a;
+
+            type = n->hdr.f.type;
+            s32 i;
+
+            for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                dbscanPush((s32)n->u.parts.child[i], rec.b, &rec.v, rec.c, (s32)n);
+            }
+            break;
+        }
+        case 2: {
+            DbNode *n = (DbNode *)rec.a;
+
+            type = n->hdr.f.type;
+            s32 i;
+
+            for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                dbscanPush((s32)n->u.levels.of[i].child, rec.b, &rec.v, rec.c, rec.d);
+            }
+            break;
+        }
+        case 3: {
+            Anim *n = (Anim *)rec.a;
+
+            type = n->hdr.f.type;
+            if (n->manual == 1) {
+                animRegister(n);
+            }
+            s32 i;
+
+            for (i = 0; i < n->padB; i++) {
+                dbscanPush((s32)((DbNode *)n)->u.frames.child[i], rec.b, &rec.v, rec.c, rec.d);
+            }
+            break;
+        }
+        case 4: {
+            DbNode *n = (DbNode *)rec.a;
+
+            type = n->hdr.f.type;
+            rec.v.vx += n->u.moved.at.vx;
+            rec.v.vy += n->u.moved.at.vy;
+            rec.v.vz += n->u.moved.at.vz;
+            s32 i;
+
+            for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                dbscanPush((s32)n->u.moved.child[i], rec.b, &rec.v, rec.c, rec.d);
+            }
+            break;
+        }
+        case 5: {
+            DbNode *n = (DbNode *)rec.a;
+            MATRIX inv;
+            s32 top;
+
+            type = n->hdr.f.type;
+            rec.v.vx += n->u.turned.mat.t[0];
+            rec.v.vy += n->u.turned.mat.t[1];
+            rec.v.vz += n->u.turned.mat.t[2];
+            turned.vx = rec.v.vx;
+            turned.vy = rec.v.vy;
+            turned.vz = rec.v.vz;
+            mathMulVec(&n->u.turned.mat, &turned, (VECTOR *)&rec.v);
+            TransposeMatrix(&n->u.turned.mat, &inv);
+            SetRotMatrix(&D_801BF968[rec.b]);
+            MulRotMatrix0(&inv, &D_801BF968[D_801C3874 + 1]);
+            top = D_801C3874 + 1;
+            s32 i;
+
+            for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                dbscanPush((s32)n->u.turned.child[i], top, &rec.v, rec.c, rec.d);
+            }
+            break;
+        }
+        case 8:
+            type = ((DbNode *)rec.a)->hdr.f.type;
+            break;
+        case 10:
+            type = ((DbNode *)rec.a)->hdr.f.type;
+            break;
+        case 13: {
+            DbNode *n = (DbNode *)rec.a;
+
+            type = n->hdr.f.type;
+            if (type == 0x191) {
+                rec.v.vx += n->u.light.at.vx;
+                rec.v.vy += n->u.light.at.vy;
+                rec.v.vz += n->u.light.at.vz;
+            }
+            break;
+        }
+        case 9: {
+            DbNode *n = (DbNode *)rec.a;
+
+            type = n->hdr.f.type;
+            s32 i;
+
+            for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                dbscanPush((s32)n->u.group.child[i], rec.b, &rec.v, rec.c, rec.d);
+            }
+            break;
+        }
+        case 11: {
+            DbNode *n = (DbNode *)rec.a;
+
+            type = n->hdr.f.type;
+            dbscanPush((s32)n->u.pair.child[0], rec.b, &rec.v, rec.c, rec.d);
+            dbscanPush((s32)n->u.pair.child[1], rec.b, &rec.v, rec.c, rec.d);
+            break;
+        }
+        case 12: {
+            DbNode *n = (DbNode *)rec.a;
+            s32 d = rec.c - n->u.scaled.shift;
+
+            type = 0;
+            if (d < 0) {
+                d = ABS(d);
+                rec.v.vx <<= d;
+                rec.v.vy <<= d;
+                rec.v.vz <<= d;
+            } else if (d > 0) {
+                rec.v.vx >>= d;
+                rec.v.vy >>= d;
+                rec.v.vz >>= d;
+            }
+            s32 i;
+
+            for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                dbscanPush((s32)n->u.scaled.child[i], rec.b, &rec.v, n->u.scaled.shift, rec.d);
+            }
+            break;
+        }
+        case 15: {
+            DbNode *n = (DbNode *)rec.a;
+
+            type = n->hdr.f.type;
+            s32 i;
+
+            for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                dbscanPush((s32)n->u.group.child[i], rec.b, &rec.v, rec.c, rec.d);
+            }
+            break;
+        }
+        case 6:
+            type = 0;
+            break;
+        default:
+            printf("Bad hierarchy opcode %d \n", ((DbNode *)rec.a)->hdr.f.kind);
+            type = 0;
+            break;
+        }
+        if (type != 0) {
+            s32 d = rec.c - scale;
+            VECTOR *from;
+
+            if (d < 0) {
+                s32 n = ABS(d);
+
+                at.vx = rec.v.vx << n;
+                at.vy = rec.v.vy << n;
+                at.vz = rec.v.vz << n;
+            } else if (d > 0) {
+                at.vx = rec.v.vx >> d;
+                at.vy = rec.v.vy >> d;
+                at.vz = rec.v.vz >> d;
+            } else {
+                at.vx = rec.v.vx;
+                at.vy = rec.v.vy;
+                at.vz = rec.v.vz;
+            }
+            if (((DbNode *)rec.a)->hdr.f.kind == 5) {
+                if (d < 0) {
+                    s32 n = ABS(d);
+
+                    turned.vx <<= n;
+                    turned.vy <<= n;
+                    turned.vz <<= n;
+                } else if (d > 0) {
+                    turned.vx >>= d;
+                    turned.vy >>= d;
+                    turned.vz >>= d;
+                }
+                from = &turned;
+            } else {
+                from = &at;
+            }
+            toMatrix(rec.b, from, &out);
+            fn(type, rec.a, &D_801BF968[rec.b], &out, rec.d);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", MulRotMatrix0);
 
@@ -352,7 +602,7 @@ void debrisDraw(s32 a, s32 b) {
 
     for (i = 0; i < 4; i++) {
         if (D_801F25E0[i].active != 0) {
-            func_80165438(a, &D_801F25E0[i], b);
+            func_80165438((RenderFrame *)a, &D_801F25E0[i], b);
         }
     }
 }
@@ -468,7 +718,241 @@ void func_801652F4(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80165438);
+void func_80165438(RenderFrame *f, Slot218 *s, s32 b) {
+    Vec3 at[8];
+    SVECTOR v0, v1, v2, v3;
+    MATRIX zero;
+    long p, flag;
+    s32 sz0, sz1, sz2;
+    s32 otz;
+    s32 sz3;
+    long sxy;
+    SVECTOR *norms;
+    View *view;
+    SpriteSource *src;
+    s32 shift, k, i;
+    s32 tpage = 0;
+    LightEnv *l;
+    SVECTOR *verts;
+    ModelPoly *poly;
+    s32 *data;
+    u8 *prim;
+    u8 *xy;
+    u16 *idx;
+    s32 j, x, y, z, kind, stride, shade;
+
+    prim = (u8 *)f->unk8;
+    SetDrawMode(&DRAW_SPAD->plain, f->draw.dfe, f->draw.dtd, f->draw.tpage, &f->draw.tw);
+    SetDrawMode(&DRAW_SPAD->unk6C, f->draw.dfe, 1, f->draw.tpage, &f->draw.tw);
+    view = func_801793C0(b);
+    SetRotMatrix((MATRIX *)&view->unk14);
+    l = func_8016F210(0);
+    SetLightMatrix(&l->light);
+    SetColorMatrix(&l->color);
+    SetBackColor(l->unk0[0], l->unk0[1], l->unk0[2]);
+    zero.t[0] = 0;
+    zero.t[1] = 0;
+    zero.t[2] = 0;
+    SetTransMatrix(&zero);
+    for (i = 0; i < s->count; i++) {
+        x = s->unkD8[i].pos.vx + view->unk8.vx;
+        y = s->unkD8[i].pos.vy + view->unk8.vy;
+        z = s->unkD8[i].pos.vz + view->unk8.vz;
+        for (j = 0; j < 8; j++) {
+            at[j].vx = x + s->pos[j].vx;
+            at[j].vy = y + s->pos[j].vy;
+            at[j].vz = z + s->pos[j].vz;
+        }
+        src = (SpriteSource *)s->unkD8[i].unk0;
+        shift = s->unkD8[i].unk10;
+        verts = (SVECTOR *)src->unk4;
+        norms = (SVECTOR *)src->unk8;
+        poly = (ModelPoly *)src->prims;
+        for (k = 0; k < src->count; k++, poly = (ModelPoly *)((s32 *)poly + poly->len)) {
+            if ((u8 *)f->end < prim) {
+                goto done;
+            }
+            if (s->pos[poly->piece].vz + s->unkD8[i].pos.vz < -view->unk8.vz - 500) {
+                continue;
+            }
+            xy = prim + 8;
+            idx = poly->idx;
+            kind = POLY_FLAGS(poly) & 0xF;
+            stride = poly->stride;
+            x = at[poly->piece].vx;
+            y = at[poly->piece].vy;
+            z = at[poly->piece].vz;
+            if (kind == 0) {
+                PIECE_CORNER(v0, idx[0]);
+                PIECE_CORNER(v1, idx[1]);
+                PIECE_CORNER(v2, idx[2]);
+                RotTransPers3(&v0, &v1, &v2, (long *)xy, (long *)(xy + stride * 4), (long *)(xy + stride * 8), &p, &flag);
+                ReadSZfifo3((long *)&sz0, (long *)&sz1, (long *)&sz2);
+                otz = LARGER(LARGER(sz0, sz1), sz2);
+                otz = otz >> shift;
+                func_801661D4(&otz);
+            } else if (kind == 3) {
+                PIECE_CORNER(v0, idx[0]);
+                PIECE_CORNER(v1, idx[1]);
+                PIECE_CORNER(v2, idx[2]);
+                PIECE_CORNER(v3, idx[3]);
+                RotTransPers4(&v0, &v1, &v2, &v3, (long *)xy, (long *)(xy + stride * 4), (long *)(xy + stride * 8),
+                              (long *)(xy + stride * 12), &p, &flag);
+                ReadSZfifo4((long *)&sz0, (long *)&sz1, (long *)&sz2, (long *)&sz3);
+                otz = LARGER(LARGER(LARGER(sz0, sz1), sz2), sz3);
+                otz = otz >> shift;
+                func_801661D4(&otz);
+            } else if (kind == 7 || kind == 5) {
+                s32 w, h;
+
+                PIECE_CORNER(v0, idx[0]);
+                RotTransPers(&v0, &sxy, &p, &flag);
+                ReadSZfifo4((long *)&sz0, (long *)&sz1, (long *)&sz2, (long *)&sz3);
+                otz = sz3 >> shift;
+                func_801661D4(&otz);
+                if (otz <= 0 || otz >= 0x1000) {
+                    continue;
+                }
+                w = idx[1] * func_801797B4(0) / sz3;
+                h = idx[2] * func_801797B4(0) / sz3;
+                if (w < 1) {
+                    w = 1;
+                }
+                if (h < 1) {
+                    h = 1;
+                }
+                if (w > 500) {
+                    w = 500;
+                }
+                if (h > 500) {
+                    h = 500;
+                }
+                *(s32 *)xy = sxy;
+                ((DVECTOR *)xy)->vx -= w;
+                ((DVECTOR *)xy)->vy -= h;
+                w *= 2;
+                h *= 2;
+                ((DVECTOR *)(xy + stride * 4))->vx = ((DVECTOR *)xy)->vx + w;
+                ((DVECTOR *)(xy + stride * 4))->vy = ((DVECTOR *)xy)->vy;
+                ((DVECTOR *)(xy + stride * 8))->vx = ((DVECTOR *)xy)->vx;
+                ((DVECTOR *)(xy + stride * 8))->vy = ((DVECTOR *)xy)->vy + h;
+                ((DVECTOR *)(xy + stride * 12))->vx = ((DVECTOR *)xy)->vx + w;
+                ((DVECTOR *)(xy + stride * 12))->vy = ((DVECTOR *)xy)->vy + h;
+            }
+            if (otz <= 0 || otz >= 0x1000) {
+                continue;
+            }
+            data = poly->data;
+            if (POLY_FLAGS(poly) & POLY_TEXTURED) {
+                xy = prim + 12;
+                *(s32 *)xy = *data;
+                xy += stride * 4;
+                data++;
+                tpage = ((s16 *)data)[1];
+                *(s32 *)xy = *data;
+                xy += stride * 4;
+                data++;
+                *(s32 *)xy = *data;
+                if (kind != 0) {
+                xy += stride * 4;
+                *(s32 *)xy = ((s16 *)data)[1];
+                }
+                data++;
+            }
+            xy = prim + 4;
+            shade = poly->shade;
+            if (shade == 0) {
+                *(s32 *)xy = *data;
+            } else if (shade == 2) {
+                *(s32 *)xy = *data;
+                data++;
+                xy += stride * 4;
+                *(s32 *)xy = *data;
+                data++;
+                xy += stride * 4;
+                *(s32 *)xy = *data;
+                if (kind != 0) {
+                data++;
+                xy += stride * 4;
+                *(s32 *)xy = *data;
+                }
+            } else if (shade == 1) {
+                s32 n = 1;
+                s32 c;
+                u16 *normal;
+
+                if (POLY_FLAGS(poly) & POLY_COLORS) {
+                    n = 3;
+                    if (POLY_FLAGS(poly) & POLY_QUAD) {
+                        n = 4;
+                    }
+                }
+                normal = (u16 *)(data + n);
+                for (c = 0; c < n; c++) {
+                    NormalColorCol(&norms[*normal], (CVECTOR *)data, (CVECTOR *)xy);
+                    data++;
+                    xy += stride * 4;
+                }
+            } else {
+                s32 n = 1;
+                s32 m, c;
+                u16 *normal;
+
+                if (POLY_FLAGS(poly) & POLY_COLORS) {
+                    n = 3;
+                    if (POLY_FLAGS(poly) & POLY_QUAD) {
+                        n = 4;
+                    }
+                }
+                m = 3;
+                if (POLY_FLAGS(poly) & POLY_QUAD) {
+                    m = 4;
+                }
+                normal = (u16 *)(data + n);
+                for (c = 0; c < m; c++) {
+                    NormalColorCol(&norms[*normal], (CVECTOR *)data, (CVECTOR *)xy);
+                    if (POLY_FLAGS(poly) & POLY_COLORS) {
+                        data++;
+                    }
+                    xy += stride * 4;
+                    normal++;
+                }
+            }
+            if (src->depth != 0) {
+                otz = src->depth;
+            }
+            if (POLY_FLAGS(poly) & POLY_WINDOW) {
+                u8 *first = prim;
+
+                prim = prim + poly->words * 4 + 4;
+                ((DR_MODE *)prim)->tag = DRAW_SPAD->plain.tag;
+                ((DR_MODE *)prim)->code[0] = DRAW_SPAD->plain.code[0];
+                ((DR_MODE *)prim)->code[1] = DRAW_SPAD->plain.code[1];
+                AddPrim((s32 *)f->ot + otz, prim);
+                setlen(first, poly->words);
+                AddPrim((s32 *)f->ot + otz, first);
+                prim += sizeof(DR_MODE);
+                ((DR_MODE *)prim)->tag = DRAW_SPAD->plain.tag;
+                ((DR_MODE *)prim)->code[0] = DRAW_SPAD->plain.code[0];
+                ((DR_MODE *)prim)->code[1] = DRAW_SPAD->plain.code[1];
+                {
+                    s32 *end = (s32 *)poly + poly->len;
+
+                    ((DR_MODE *)prim)->code[1] = end[-1]; /* its texture window */
+                }
+                *(u8 *)&((DR_MODE *)prim)->code[0] = tpage;
+                AddPrim((s32 *)f->ot + otz, prim);
+                prim += sizeof(DR_MODE);
+            } else {
+                setlen(prim, poly->words);
+                AddPrim((s32 *)f->ot + otz, prim);
+                prim = prim + poly->words * 4 + 4;
+            }
+        }
+    }
+done:
+    f->unk8 = (s32)prim;
+}
 
 void func_801661D4(s32 *p) {
     if (*p >= 0x400) {
@@ -1041,7 +1525,67 @@ s32 func_80167698(s32 font, char *text, TextPrims *t) {
     t->prim = prim + 12;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80167844);
+void func_80167844(void *buf, char *name) {
+    GsIMAGE tim;
+    RECT rc;
+    FontState *p;
+    FontState *f;
+    s32 i = 0;
+    u16 clut;
+
+    D_801C363C = 0;
+    D_801C363E = 0;
+    p = D_801BC180;
+    p->unk2 = 3;
+    p->w = 8;
+    p->h = 13;
+    p->cellW = 8;
+    p->v0 = 0;
+    p++;
+    p->unk2 = 1;
+    p->w = 5;
+    p->h = 8;
+    p->cellW = 8;
+    p->v0 = 26;
+    p++;
+    p->unk2 = 3;
+    p->w = 8;
+    p->h = 13;
+    p->cellW = 8;
+    p->v0 = 42;
+    if (name != 0) {
+        func_80166D2C(buf, name);
+    }
+    GsGetTimInfo((u_long *)buf + 1, &tim);
+    rc.x = 960;
+    rc.y = 256;
+    rc.w = tim.pw;
+    rc.h = tim.ph;
+    LoadImage(&rc, tim.pixel);
+    clut = 0;
+    if (tim.clut != 0) {
+        clut = Load4BitClut(tim.clut, 960, 319);
+    }
+    do {
+        s32 w, h;
+        u16 page;
+
+        f = &D_801BC180[i];
+        f->sprite.clut = clut;
+        setSprt(&f->sprite);
+        func_80167154(i);
+        w = D_801BC180[i].w;
+        h = D_801BC180[i].h;
+        setUV0(&f->sprite, 0, 0);
+        setWH(&f->sprite, w, h);
+        func_8015B7B4(&f->sprite, 0);
+        setSemiTrans(&f->sprite, 1);
+        page = GetTPage(tim.pmode, 0, rc.x, rc.y);
+        setDrawTPage((DR_TPAGE *)f->unk1C, 0, 0, page);
+        i++;
+    } while (i < 3);
+    DrawSync(0);
+}
 
 /* place the sprite of a character at the cursor */
 void func_801679F0(SPRT *s, s32 font, u8 c) {
@@ -1151,7 +1695,57 @@ s32 grutilsParse2DSprite(SpriteSource *source, SpriteRect *rec, s32 requested) {
     return count;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80167F30);
+void func_80167F30(s32 n, SPRT *s, SpriteRect *font, u_long *ot) {
+    s32 h, t, u;
+
+    if (n < 10) {
+        s->u0 = font[n].u;
+        s->v0 = font[n].v;
+        s->w = font[n].w;
+        s->h = font[n].h;
+        AddPrim(ot, s);
+    } else if (n < 100) {
+        s32 u;
+
+        u = n / 10;
+        h = n % 10;
+        s->u0 = font[u].u;
+        s->v0 = font[u].v;
+        s->w = font[u].w;
+        s->h = font[u].h;
+        AddPrim(ot, s);
+        s[1].x0 = s->x0 + s->w + 1;
+        s[1].u0 = font[h].u;
+        s[1].v0 = font[h].v;
+        s[1].w = font[h].w;
+        s[1].h = font[h].h;
+        AddPrim(ot, &s[1]);
+    } else {
+        if (n >= 1000) {
+            n %= 1000;
+        }
+        u = n % 10;
+        t = n % 100 / 10;
+        h = n / 100;
+        s->u0 = font[h].u;
+        s->v0 = font[h].v;
+        s->w = font[h].w;
+        s->h = font[h].h;
+        AddPrim(ot, s);
+        s[1].x0 = s->x0 + s->w + 1;
+        s[1].u0 = font[t].u;
+        s[1].v0 = font[t].v;
+        s[1].w = font[t].w;
+        s[1].h = font[t].h;
+        AddPrim(ot, &s[1]);
+        s[2].x0 = s[1].x0 + s[1].w + 1;
+        s[2].u0 = font[u].u;
+        s[2].v0 = font[u].v;
+        s[2].w = font[u].w;
+        s[2].h = font[u].h;
+        AddPrim(ot, &s[2]);
+    }
+}
 
 /* a second copy of timIntoVRAM */
 void timIntoVRAM2(u_long *tim) {
@@ -1347,6 +1941,81 @@ void func_80168840(Car *car, s32 *pos, HdpPoints *hp) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801689D4);
+void func_801689D4(ObjRef *a, s32 x, s32 y, s32 z) {
+    u16 i;
+    Car *cs;
+
+    cs = (Car *)D_801C3648[2];
+    for (i = 0; i < (u16)HDP_SPAD->unk10.half[0]; i++) {
+        s32 j, d, s;
+        VECTOR v, t;
+        SVECTOR p, q;
+        VECTOR n;
+
+        if (D_801C3880->pts[i].hit == 0) {
+            mathMulTransVecShort(&cs->mat, &(&cs->unk4C)[i], &v);
+            for (j = 0; j < D_801C3648[10]; j++) {
+                t.vx = v.vx;
+                t.vy = v.vy;
+                t.vz = v.vz;
+                mathMulVec(((MATRIX **)D_801F2E78)[j], &t, &v);
+            }
+            s = D_801C3648[9] - D_801C3640;
+            if (s < 0) {
+                s = ABS(s);
+                v.vx >>= s;
+                v.vy >>= s;
+                v.vz >>= s;
+            } else if (s > 0) {
+                v.vx <<= s;
+                v.vy <<= s;
+                v.vz <<= s;
+            }
+            v.vx += x;
+            v.vy += y;
+            v.vz += z;
+            if (func_80169F08(a, (Vec3 *)&v, D_801C3648[9], &p, &q)) {
+                if (!(((u16 *)*(void **)((u8 *)a + 4))[9] & 1)) {
+                    d = ((p.vx * v.vx + p.vy * v.vy + p.vz * v.vz) >> 12) + p.pad;
+                    n.vx = p.vx;
+                    n.vy = p.vy;
+                    n.vz = p.vz;
+                } else {
+                    d = ((p.vx * v.vx + p.vy * v.vy + p.vz * v.vz) >> 12) + p.pad;
+                    n.vx = p.vx;
+                    n.vy = p.vy;
+                    n.vz = p.vz;
+                    if (d >= 0) {
+                        d = ((q.vx * v.vx + q.vy * v.vy + q.vz * v.vz) >> 12) + q.pad;
+                        n.vx = q.vx;
+                        n.vy = q.vy;
+                        n.vz = q.vz;
+                    }
+                }
+                if (d < 0) {
+                    if (d > -30 << D_801C3648[9]) {
+                        D_801C3880->pts[i].hit = 1;
+                        D_801C3880->pts[i].unk14 = D_801C3648[43];
+                        D_801C3880->pts[i].unk1E = D_801C3648[12];
+                        D_801C3880->pts[i].unk1C = D_801C3648[13];
+                        D_801C3880->pts[i].unk18 = ((u8 *)a)[0xB];
+                        for (j = D_801C3648[10] - 1; j >= 0; j--) {
+                            VECTOR w;
+
+                            w.vx = n.vx;
+                            w.vy = n.vy;
+                            w.vz = n.vz;
+                            mathMulTransVec(((MATRIX **)D_801F2E78)[j], &w, &n);
+                        }
+                        D_801C3880->pts[i].nx = -n.vx;
+                        D_801C3880->pts[i].ny = -n.vy;
+                        D_801C3880->pts[i].nz = -n.vz;
+                        D_801C3880->pts[i].depth = -d;
+                    }
+                }
+            }
+        }
+    }
+}
 
 } /* extern "C" */

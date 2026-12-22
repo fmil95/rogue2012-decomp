@@ -75,7 +75,7 @@ void func_800F01B0(Prim *p, s32 a, s32 b, s32 c) {
     p->w30 = c;
 }
 
-void func_800F01C0(Prim *p, s16 a, s16 b) {
+void func_800F01C0(Prim *p, u16 a, u16 b) {
     p->h3A = b;
     p->h3E = a;
 }

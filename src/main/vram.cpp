@@ -6,7 +6,7 @@ extern "C" {
 s32 D_801C335C;
 TexSlot *D_801C37EC;
 u32 *D_801C37F0;
-void *D_801C37F4;
+void **D_801C37F4;
 BitmapRecord *D_801C37F8;
 u32 *D_801C37FC;
 s32 D_801C3800;
@@ -155,14 +155,185 @@ s32 vramUploadClut(s32 w, s32 h, u_long *img, s32 col, s32 row) {
     return result;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/vram", func_801313FC);
+void func_801313FC(s32 *f, s32 b) {
+    s32 delta = (s32)f - (s32)0x800201D0;
+    s32 *p;
+    u32 i, n;
+    Obj *o;
 
-INCLUDE_ASM("asm/main/nonmatchings/vram", func_80131518);
+    D_801C3808 = b;
+    if (f[0] != 0x50535844) {
+        exit(-1);
+    }
+    if (f[1] != 0x43) {
+        exit(-1);
+    }
+    func_8016CE78(f[4]);
+    D_801C3804 = f[4];
+    p = f + 5;
+    p = (s32 *)*p;
+    p = (s32 *)((s32)p + delta);
+    n = *p++;
+    for (i = 0; i < n; i++) {
+        if (*p == 0) {
+            p++;
+        } else {
+            if ((o = (Obj *)(*p + delta)) == 0) {
+                break;
+            }
+            func_80131518(o, delta);
+            func_801643F8(o, D_801C3804, func_801143B8);
+            p++;
+        }
+    }
+}
+
+void func_80131518(Obj *o, s32 delta) {
+    s32 top;
+    AnimHdr *h;
+
+    D_801C37F4[0] = o;
+    top = 1;
+    while (top > 0) {
+        top--;
+        h = (AnimHdr *)D_801C37F4[top];
+        if (h == 0) {
+            continue;
+        }
+        switch (*(u8 *)h & 0xF) {
+        case 0: {
+            TexModel *n = (TexModel *)h;
+            if (!(h->word & 0x80000000)) {
+                n->unk4 += delta;
+                n->unk8 += delta;
+                n->prims += delta;
+                func_80130CCC(n);
+            }
+            n->unk3 |= 0x80;
+            break;
+        }
+        case 1: {
+            HdpSphere *n = (HdpSphere *)h;
+            s32 i;
+            if (!(n->hdr.word & 0x80000000)) {
+                for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                    n->hit[i] = (u8 *)n->hit[i] + delta;
+                    D_801C37F4[top++] = n->hit[i];
+                }
+            }
+            ((u8 *)n)[3] |= 0x80;
+            break;
+        }
+        case 14: {
+            HdpMove *n = (HdpMove *)h;
+            func_80179C74((U1C *)n, delta);
+            if (!(n->hdr.word & 0x80000000)) {
+                n->pos.vx += delta;
+                D_801C37F4[top++] = (void *)n->pos.vx;
+            }
+            ((u8 *)n)[3] |= 0x80;
+            break;
+        }
+        case 2: {
+            HdpBands *n = (HdpBands *)h;
+            s32 i;
+            if (!(n->hdr.word & 0x80000000)) {
+                for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                    n->band[i].hit = (u8 *)n->band[i].hit + delta;
+                    D_801C37F4[top++] = n->band[i].hit;
+                }
+            }
+            ((u8 *)n)[3] |= 0x80;
+            break;
+        }
+        case 3: {
+            HdpFrames *n = (HdpFrames *)h;
+            s32 i;
+            if (!(n->hdr.word & 0x80000000)) {
+                for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                    n->hit[i] = (u8 *)n->hit[i] + delta;
+                    D_801C37F4[top++] = n->hit[i];
+                }
+                if (n->unk1C != 0) {
+                    n->unk1C += delta;
+                }
+            }
+            ((u8 *)n)[3] |= 0x80;
+            break;
+        }
+        case 4: {
+            HdpMove *n = (HdpMove *)h;
+            s32 i;
+            if (!(n->hdr.word & 0x80000000)) {
+                for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                    n->hit[i] = (u8 *)n->hit[i] + delta;
+                    D_801C37F4[top++] = n->hit[i];
+                }
+            }
+            ((u8 *)n)[3] |= 0x80;
+            break;
+        }
+        case 5: {
+            HdpTurn *n = (HdpTurn *)h;
+            s32 i;
+            if (!(n->hdr.word & 0x80000000)) {
+                for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                    n->hit[i] = (u8 *)n->hit[i] + delta;
+                    D_801C37F4[top++] = n->hit[i];
+                }
+            }
+            ((u8 *)n)[3] |= 0x80;
+            break;
+        }
+        case 9: {
+            HdpSteps *n = (HdpSteps *)h;
+            s32 i;
+            if (!(n->hdr.word & 0x80000000)) {
+                for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                    if (n->unk8 != 0) {
+                        n->unk8 += delta;
+                    }
+                    n->hit[i] = (u8 *)n->hit[i] + delta;
+                    D_801C37F4[top++] = n->hit[i];
+                }
+            }
+            ((u8 *)n)[3] |= 0x80;
+            break;
+        }
+        case 11: {
+            HdpSplit *n = (HdpSplit *)h;
+            if (!(h->word & 0x80000000)) {
+                n->unk4 = (u8 *)n->unk4 + delta;
+                n->unk8 = (u8 *)n->unk8 + delta;
+                D_801C37F4[top++] = n->unk4;
+                D_801C37F4[top++] = n->unk8;
+            }
+            ((u8 *)n)[3] |= 0x80;
+            break;
+        }
+        case 8:
+            ((u8 *)h)[3] |= 0x80;
+            break;
+        case 12: {
+            HdpScale *n = (HdpScale *)h;
+            s32 i;
+            if (!(n->hdr.word & 0x80000000)) {
+                for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                    n->hit[i] = (u8 *)n->hit[i] + delta;
+                    D_801C37F4[top++] = n->hit[i];
+                }
+            }
+            ((u8 *)n)[3] |= 0x80;
+            break;
+        }
+        }
+    }
+}
 
 void bitmapSetupStorage(void) {
     u32 *bits;
 
-    D_801C37F4 = func_8016CE50();
+    D_801C37F4 = (void **)func_8016CE50();
     bits = func_80132F8C();
     D_801C37F0 = bits;
     D_801C37EC = (TexSlot *)((u8 *)bits + 0x10004);

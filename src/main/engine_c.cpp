@@ -35,7 +35,22 @@ void func_801798E0(s32 *p, s32 v) {
     func_80179904((AnimPlayer *)p);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_80179904);
+void func_80179904(AnimPlayer *a) {
+    Anim *n = a->anim;
+    Anim *m = a->anim;
+
+    a->unk4 = ((s32 *)n)[3];
+    a->unk8 = ((s32 *)m)[2];
+    a->anim->manual = 0xFF;
+    a->unk1EC = 0;
+    a->unk1F0 = 0;
+    a->unk20C = 0;
+    a->time = 8;
+    a->unk1FC = 0;
+    a->unk200 = func_80178A2C() / ((a->time >> 3) + 1);
+    a->unk1F8 = 0;
+    a->unk204 = 0xFF;
+}
 
 static inline s32 notBelowZero(s32 v) {
     if (v < 0) {
@@ -80,7 +95,20 @@ void func_80179B68(AnimPlayer *a, s32 b, s32 c, s32 d) {
     func_801799C0(a, b);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_80179BC0);
+void func_80179BC0(AnimPlayer *a, s32 manual) {
+    s32 changed = 0;
+
+    if (a->anim) {
+        changed = a->anim->manual != manual;
+    }
+    if (changed) {
+        a->unk1EC = 0;
+        a->anim->manual = manual;
+        a->anim->done[1] = 0;
+        a->unk1F8 = 0;
+        a->unk1FC = 0;
+    }
+}
 
 void func_80179C1C(AnimPlayer *a, s32 b, s32 c, s32 d) {
     func_80179F30(a, c);
@@ -150,19 +178,50 @@ void func_8017A458(AnimPlayer *a, u8 v) {
     a->unk1F0 = v;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_8017A470);
+void func_8017A470(void) {
+    D_801C36E0 = 127;
+    D_801C36F8 = 24;
+    D_801C36E8 = 24;
+    D_801C36E4 = 45;
+    D_801C36DC = 0;
+    D_801C36D4 = 127;
+    D_801C36D0 = 0;
+    D_801C36C8 = 127;
+    D_801C36BC = 99;
+    D_801C36C4 = 0;
+    D_801C36B4 = 127;
+    D_801C36B0 = 0;
+    D_801C36A4 = 127;
+    D_801C36A0 = 0;
+    D_801C36F0 = 0;
+    D_801C36B8 = 0;
+    D_801C36AC = 128;
+    D_801C36A8 = 128;
+    D_801C36D8 = 127;
+    D_801C36CC = 127;
+    D_801C36C0 = 127;
+    SsInit();
+    SsSetReservedVoice((u8)D_801C36E8);
+    SpuSetReverb(0);
+    SsSetTickMode(5);
+    SsStart2();
+    SsSetMVol(D_801C36E0, D_801C36E0);
+    SsGetMVol(&D_801C36FC);
+    SsSetStereo();
+    SpuSetNoiseClock(D_801C36E4);
+}
 
-/* stop the sound library and the memory card library */
+/* stop the sound library */
 void func_8017A54C(void) {
     SsEnd();
-    MemCardEnd();
+    SsQuit();
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsEnd);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", MemCardInit);
+INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsInit);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", MemCardEnd);
+INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsQuit);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_8017A674);
 

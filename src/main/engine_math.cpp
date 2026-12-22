@@ -119,7 +119,22 @@ LightEnv *func_8016F210(s32 i) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016F240);
+void func_8016F240(s32 a, s32 b, s32 out, s32 t) {
+    s32 w = 255 - t;
+
+    D_801F37C8[out].color.m[0][0] = (D_801F37C8[a].color.m[0][0] * w + D_801F37C8[b].color.m[0][0] * t) >> 8;
+    D_801F37C8[out].color.m[1][0] = (D_801F37C8[a].color.m[1][0] * w + D_801F37C8[b].color.m[1][0] * t) >> 8;
+    D_801F37C8[out].color.m[2][0] = (D_801F37C8[a].color.m[2][0] * w + D_801F37C8[b].color.m[2][0] * t) >> 8;
+    D_801F37C8[out].color.m[0][1] = (D_801F37C8[a].color.m[0][1] * w + D_801F37C8[b].color.m[0][1] * t) >> 8;
+    D_801F37C8[out].color.m[1][1] = (D_801F37C8[a].color.m[1][1] * w + D_801F37C8[b].color.m[1][1] * t) >> 8;
+    D_801F37C8[out].color.m[2][1] = (D_801F37C8[a].color.m[2][1] * w + D_801F37C8[b].color.m[2][1] * t) >> 8;
+    D_801F37C8[out].color.m[0][2] = (D_801F37C8[a].color.m[0][2] * w + D_801F37C8[b].color.m[0][2] * t) >> 8;
+    D_801F37C8[out].color.m[1][2] = (D_801F37C8[a].color.m[1][2] * w + D_801F37C8[b].color.m[1][2] * t) >> 8;
+    D_801F37C8[out].color.m[2][2] = (D_801F37C8[a].color.m[2][2] * w + D_801F37C8[b].color.m[2][2] * t) >> 8;
+    D_801F37C8[out].unk0[0] = (D_801F37C8[a].unk0[0] * w + D_801F37C8[b].unk0[0] * t) >> 8;
+    D_801F37C8[out].unk0[1] = (D_801F37C8[a].unk0[1] * w + D_801F37C8[b].unk0[1] * t) >> 8;
+    D_801F37C8[out].unk0[2] = (D_801F37C8[a].unk0[2] * w + D_801F37C8[b].unk0[2] * t) >> 8;
+}
 
 void func_8016F490(s32 unused) {
     s32 i;
@@ -233,7 +248,27 @@ void memCopyWords(s32 *dst, s32 *src, s32 n) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016FDC4);
+s32 func_8016FDC4(Vec3 *a, Vec3 *b) {
+    s32 dx = a->vx - b->vx;
+    s32 dy = a->vy - b->vy;
+    s32 dz = a->vz - b->vz;
+
+    dx = ABS(dx);
+    dy = ABS(dy);
+    dz = ABS(dz);
+    if (dx > dy) {
+        if (dx > dz) {
+            if (dy > dz) return dx + (dy >> 1) + (dz >> 2);
+            return dx + (dz >> 1) + (dy >> 2);
+        }
+        return dz + (dx >> 1) + (dy >> 2);
+    }
+    if (dy > dz) {
+        if (dx > dz) return dy + (dx >> 1) + (dz >> 2);
+        return dy + (dz >> 1) + (dx >> 2);
+    }
+    return dz + (dy >> 1) + (dx >> 2);
+}
 
 /* the approximate distance on two axes: the longer one plus half the other */
 s32 func_8016FEA4(Vec3 *a, Vec3 *b) {
@@ -270,7 +305,54 @@ void func_8016FF7C(void) {
     D_801C38EC = D_801C38EE = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016FF8C);
+void func_8016FF8C(void *model, u16 fixed) {
+    struct Rated {
+        u32 kind : 16;
+        u32 rate : 8;
+        u32 unk18 : 8;
+    };
+    SpriteSource *source = (SpriteSource *)model;
+    u8 *prim = source->prims;
+    u8 *points = prim + 12;
+    u16 i;
+    Scroll *s;
+    s32 tx, ty;
+
+    if (fixed) {
+        s32 x, y;
+
+        grutilsUvBounds(points, (u16 *)&D_801C38E4.x, (u16 *)&D_801C38E4.y, (u16 *)&D_801C38E4.w, (u16 *)&D_801C38E4.h);
+        y = (*(u16 *)(points + 6) << 4) & 0x100;
+        x = (*(u16 *)(points + 6) << 6) & 0x3FF;
+        D_801C38E4.w++;
+        D_801C38E4.h++;
+        func_8016FEF8(&D_801C38E4.x, &D_801C38E4.w, (s16)*(u16 *)(points + 6));
+        D_801C38EC = 1;
+        D_801C38E4.x += x;
+        D_801C38E4.y += y;
+    } else {
+        for (i = 0; i < source->count; i++) {
+            if (D_801C38EE >= 8) {
+                break;
+            }
+            s = &D_801F3988[D_801C38EE];
+            s->speed = (u8)(((Rated *)model)->rate / 60);
+            s->unkC = (u8)(((Rated *)model)->rate % 60);
+            s->unkE = 0;
+            grutilsUvBounds(points, (u16 *)&s->rc.x, (u16 *)&s->rc.y, (u16 *)&s->rc.w, (u16 *)&s->rc.h);
+            s->rc.w++;
+            s->rc.h++;
+            func_8016FEF8(&s->rc.x, &s->rc.w, (s16)*(u16 *)(points + 6));
+            ty = (*(u16 *)(points + 6) << 4) & 0x100;
+            tx = (*(u16 *)(points + 6) << 6) & 0x3FF;
+            s->rc.x += tx;
+            s->rc.y += ty;
+            prim += (prim[1] >> 4) * 4;
+            points = prim + 12;
+            D_801C38EE++;
+        }
+    }
+}
 
 void func_801701E4(s16 frames) {
     RECT rc;
@@ -391,7 +473,49 @@ none:
     p->unk3D8 = p->unk480 * 90 / p->unk3D4;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80170704);
+s32 func_80170704(U47C *p, SoundReq req) {
+    s32 i, full;
+
+    func_80170598((U484 *)p, (SoundReq)req);
+    if (req.unk28 < p->unk3D4) {
+        return 0;
+    }
+    SsUtGetProgAtr(p->unk3DC[req.unk34], req.unk36, &p->prog);
+    full = 0;
+    if (p->unk3D0 < p->prog.tones) {
+        full = 1;
+    } else if (p->prog.tones >= 24) {
+        full = 1;
+    }
+    if (full) {
+        return 0;
+    }
+    for (i = 0; i < p->prog.tones; i++) {
+        s16 v;
+
+        SsUtGetVagAtr(p->unk3DC[req.unk34], req.unk36, i, &p->vag);
+        v = func_801716F0(p);
+        func_80170C50((UVoice *)p, (SoundReq)req, v);
+        p->unk240[i].unk0 = v;
+        p->unk240[i].unk2 = p->vag.center;
+        p->unk240[i].unk4 = p->vag.shift;
+        p->unk240[i].unk6 = p->vag.vol;
+        p->unk0[p->unk240[i].unk0].unk0 = req.id;
+        p->unk0[p->unk240[i].unk0].unk4 = req.idx;
+        p->unk0[p->unk240[i].unk0].unk8 = req.unk20;
+        p->unk0[p->unk240[i].unk0].unk10 = i;
+        p->unk0[p->unk240[i].unk0].unkC = p->unk3D4;
+        p->unk0[p->unk240[i].unk0].unk14 = 1;
+    }
+    for (i = 0; i < p->prog.tones; i++) {
+        SsUtKeyOnV(p->unk240[i].unk0, p->unk3DC[req.unk34], req.unk36, i, p->unk240[i].unk2, p->unk240[i].unk4, 0, 0);
+    }
+    for (i = 0; i < p->prog.tones; i++) {
+        func_80170DF0(p, (SoundReq)req, i);
+    }
+    func_80170C14(p, p->prog.tones);
+    return 1;
+}
 
 void func_80170C14(U47C *p, s16 n) {
     s32 i;
@@ -449,9 +573,68 @@ void func_80170C50(UVoice *v, SoundReq req, s16 voice) {
     SpuSetVoiceAttr(&v->attr);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80170DF0);
+void func_80170DF0(U47C *m, SoundReq r, s32 n) {
+    s32 voice = m->unk240[n].unk0;
+    s32 vol = ((u8 *)m)[0x321] * D_801C36CC / 127;
+    s16 left, right;
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80171058);
+    vol = vol * m->unk240[n].unk6 / 127;
+    if (m->unk3D4 >= r.unk28) {
+        vol = 0;
+    } else if (r.unk24 < m->unk3D4 && r.unk24 != r.unk28) {
+        vol = vol * (m->unk3D4 - r.unk28) / (r.unk24 - r.unk28);
+    }
+    if (r.unk18 != -1) {
+        vol = vol * r.unk18 / 99;
+    }
+    if (m->unk3D8 > 0) {
+        right = vol;
+        left = vol - vol * m->unk3D8 / 90;
+    } else if (m->unk3D8 < 0) {
+        left = vol;
+        right = vol - vol * m->unk3D8 / -90;
+    } else {
+        right = vol;
+        left = vol;
+    }
+    if (left < 0) {
+        left = 0;
+    }
+    if (left > 127) {
+        left = 127;
+    }
+    if (right < 0) {
+        right = 0;
+    }
+    if (right > 127) {
+        right = 127;
+    }
+    SsUtSetVVol(voice, left, right);
+}
+
+void func_80171058(U47C *p, SoundReq req) {
+    s32 i;
+    s16 v;
+
+    SsUtGetProgAtr(p->unk3DC[req.unk34], req.unk36, &p->prog);
+    func_80170598((U484 *)p, SoundReq(req));
+    if (req.unk28 >= p->unk3D4) {
+        for (i = 0; i < p->prog.tones; i++) {
+            v = func_80171500((Rec18 *)p, SoundReq(req), i);
+            if (v != -1) {
+                SsUtGetVagAtr(p->unk3DC[req.unk34], req.unk36, i, &p->vag);
+                p->unk240[i].unk0 = v;
+                p->unk240[i].unk6 = p->vag.vol;
+                func_80170C50((UVoice *)p, SoundReq(req), v);
+                func_80170DF0(p, SoundReq(req), i);
+                p->unk0[v].unkC = p->unk3D4;
+                p->unk0[v].unk14 = 0;
+            }
+        }
+    } else {
+        func_80171580(p, SoundReq(req));
+    }
+}
 
 /* the voice playing a request, or -1 */
 s16 func_80171500(Rec18 *p, SoundReq req, s16 pri) {

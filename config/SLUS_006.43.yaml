@@ -83,10 +83,26 @@ segments:
     vram: 0x800F27B0
     subsegments:
       - [0x3590, .rodata, game_a]
+      - [0x3638, .rodata, path]
+      - [0x3668, .rodata, hud]
+      - [0x3F2C, .rodata, car]
+      - [0x3F88, .rodata, trails]
+      - [0x409C, .rodata, objects]
+      - [0x42C0, .rodata, particles]
+      - [0x4404, .rodata, world]
       - [0x4610, rodata, rodata_800F3830]     # movie
       - [0x461C, .rodata, vram]
-      - [0x4658, rodata, rodata_800F3878]     # game_mode, game_main, screen (one original file)
+      - [0x4658, .rodata, game_mode]
+      - [0x4680, rodata, rodata_800F38A0]     # texts of game_main and screen (one original file)
+      - [0x4D3C, .rodata, screen]             # its constants
+      - [0x4D80, rodata, rodata_800F3FA0]     # rest of the texts of screen
+      - [0x4DF0, .rodata, game_main]
       - [0x4EFC, .rodata, game_c]
+      - [0x5038, .rodata, debris]
+      - [0x506C, .rodata, wheels]
+      - [0x5080, .rodata, camera]
+      - [0x50E8, .rodata, player]
+      - [0x51B4, .rodata, traps]
       - [0x5360, rodata, rodata_800F4580]     # screen, sdk_a
       - [0x5E54, .rodata, engine_a]
       - [0x6150, rodata, rodata_800F5370]     # engine_anim, sdk_b
@@ -94,6 +110,13 @@ segments:
       - [0x61E0, .rodata, engine_b]
       - [0x6218, rodata, rodata_800F5438]     # view, SsSetTickMode, cd_audio, sdk_c
       - [0x6490, cpp, game_a]                 # game code
+      - [0x102A8, cpp, path]                  # computer cars following the paths
+      - [0x11CD0, cpp, hud]                   # head-up display of both views
+      - [0x1C5A8, cpp, car]                   # cars: driving, collisions, damage
+      - [0x21E48, cpp, trails]                # controller menus, skid marks and trails
+      - [0x2503C, cpp, objects]               # objects of the level: loading, cameras, damage
+      - [0x2BC04, cpp, particles]             # particles and sparks
+      - [0x2FB80, cpp, world]                 # weapons, players, the mission
       - [0x3DD04, cpp, link_session]          # link cable: open, handshake, checksummed packets
       - [0x3E23C, cpp, link_packet]           # link cable: the packet of each frame
       - [0x3E9F0, cpp, movie]                 # movie streaming (libpress)
@@ -103,7 +126,12 @@ segments:
       - [0x42E40, cpp, game_mode]             # game mode: race frame buffers, scheduled events, lives, car select helpers
       - [0x44CA0, cpp, game_main]             # from main (80133EC0)
       - [0x477FC, cpp, screen]                # textures, hit pass and screens (with -fvolatile, unlike main)
-      - [0x4C47C, cpp, game_c]                # game code
+      - [0x4C47C, cpp, game_c]                # text codes, sounds
+      - [0x4DE70, cpp, debris]                # skid marks and the pieces that fly off
+      - [0x4FD78, cpp, wheels]                # steering and wobble of the wheels
+      - [0x50D54, cpp, camera]                # cameras
+      - [0x536F8, cpp, player]                # the player: driving input, engine, damage, mission state
+      - [0x5A74C, cpp, traps]                 # the moving things of the levels that attack or carry cars
       - [0x65788, asm, sdk_a]               # Sony: __main, __start, BIOS stubs, PsyQ libraries, libcomb
       - [0x74770, cpp, engine_a]            # SingleTrac engine (clut anim, fileio, hit detection)
       - [0x79BD4, hasm, hdp_walk]           # SingleTrac hand-written asm: first model-tree (hdp) walker

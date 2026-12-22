@@ -334,15 +334,28 @@ va	words	name	lib	object	sdk_name	sdk	score	match	status
 8016668C	11	RotTransPers	libgte.lib	SMP_02	RotTransPers	psyq_4.3	1.000	object	confirmed
 801666BC	21	RotTransPers3	libgte.lib	SMP_03	RotTransPers3	psyq_4.3	1.000	object	confirmed
 8016671C	30	RotTransPers4	libgte.lib	CMB_00	RotTransPers4	psyq_4.3	1.000	object	confirmed
-80166F14	10	func_80166F14	libsio.lib	SIOHANDL	siocons	psyq_4.3	0.947	weak	likely
-80166F3C	10	func_80166F3C	libsio.lib	SIOHANDL	siocons	psyq_4.3	0.947	weak	likely
-80166F64	10	func_80166F64	libsio.lib	SIOHANDL	siocons	psyq_4.3	0.947	weak	likely
+80166E90	33	func_80166E90	libcd.lib	EVENT	CdInit	psyq_4.4	1.000	layout	confirmed
+80166F14	10	func_80166F14	libcd.lib	EVENT		psyq_4.4	1.000	layout	confirmed
+80166F3C	10	func_80166F3C	libcd.lib	EVENT		psyq_4.4	1.000	layout	confirmed
+80166F64	10	func_80166F64	libcd.lib	EVENT		psyq_4.4	1.000	layout	confirmed
+8016C150	84	func_8016C150	libpad.lib	PADPORTD	PadInitDirect	psyq_4.4	0.976	layout	confirmed
+8016C2A0	26	func_8016C2A0	libpad.lib	PADPORTD		psyq_4.4	1.000	layout	confirmed
+8016C308	54	func_8016C308	libpad.lib	PADPORTD		psyq_4.4	0.817	layout	confirmed
+8016C3E0	47	func_8016C3E0	libpad.lib	PADPORTD		psyq_4.4	1.000	layout	confirmed
+8016C49C	159	func_8016C49C	libpad.lib	PADPORTD		psyq_4.4	1.000	layout	confirmed
+8016C718	14	func_8016C718	libpad.lib	PADPORTD		psyq_4.4	1.000	layout	confirmed
+8016C750	8	func_8016C750	libpad.lib	PADPORTD		psyq_4.4	1.000	layout	confirmed
 8016C770	4	bzero	libc.lib	C40	bzero	psyq_4.3	1.000	object	confirmed
+8016C780	9	func_8016C780	libpad.lib	PADSEQD	_padInitDirSeq	psyq_4.4	0.818	layout	confirmed
+8016C7A4	50	func_8016C7A4	libpad.lib	PADSEQD		psyq_4.4	0.610	layout	confirmed
+8016C86C	153	func_8016C86C	libpad.lib	PADSEQD		psyq_4.4	0.778	layout	confirmed
+8016CAD0	54	func_8016CAD0	libpad.lib	PADSEQD	_dirFailAuto	psyq_4.4	0.909	layout	confirmed
+8016CBA8	11	func_8016CBA8	libpad.lib	PADSEQD		psyq_4.4	0.880	layout	confirmed
 80171A4C	15	SsUtFlush	libsnd.lib	UT_F	SsUtFlush	psyq_4.3	1.000	object	confirmed
 80171A8C	58	_SsInit	libsnd.lib	SSINIT	_SsInit	psyq_4.3	1.000	object	confirmed
 80171B7C	65	SsUtGetProgAtr	libsnd.lib	UT_GPA	SsUtGetProgAtr	psyq_4.3	1.000	object	confirmed
 80171C8C	142	SsUtGetVagAtr	libsnd.lib	UT_GVA	SsUtGetVagAtr	psyq_4.3	1.000	object	confirmed
-80171ECC	216	func_80171ECC	libsnd.lib	UT_KEYV	SsUtKeyOnV	psyq_4.3	0.986	similar	likely
+80171ECC	216	SsUtKeyOnV	libsnd.lib	UT_KEYV	SsUtKeyOnV	psyq_4.3	0.986	similar	confirmed
 8017222C	29	SsUtKeyOffV	libsnd.lib	UT_KEYV	SsUtKeyOffV	psyq_4.3	1.000	function	confirmed
 801722AC	35	SsUtSetReverbDepth	libsnd.lib	UT_RDEP	SsUtSetReverbDepth	psyq_4.3	1.000	object	confirmed
 8017233C	39	SsUtSetReverbType	libsnd.lib	UT_REV	SsUtSetReverbType	psyq_4.3	1.000	object	confirmed
@@ -408,16 +421,18 @@ va	words	name	lib	object	sdk_name	sdk	score	match	status
 80178C44	13	StopRCnt	libapi.lib	COUNTER	StopRCnt	psyq_4.3	1.000	object	confirmed
 80178C78	13	ResetRCnt	libapi.lib	COUNTER	ResetRCnt	psyq_4.3	1.000	object	confirmed
 801798B0	6	SetGeomOffset	libgte.lib	REG12	SetGeomOffset	psyq_4.3	1.000	object	confirmed
-801798D0	3	SetGeomScreen	libgte.lib	REG13	SetGeomScreen	psyq_4.3	1.000	weak	likely
+801798D0	3	SetGeomScreen	libgte.lib	REG13	SetGeomScreen	psyq_4.3	1.000	layout	confirmed
 8017A574	43	SsEnd	libsnd.lib	SSEND	SsEnd	psyq_4.3	1.000	object	confirmed
-8017A624	12	MemCardInit	libmcrd.lib	INIT	MemCardInit	psyq_4.4	1.000	object	confirmed
-8017A654	8	MemCardEnd	libmcrd.lib	INIT	MemCardEnd	psyq_4.4	1.000	object	confirmed
+8017A624	12	SsInit	libsnd.lib	SSINIT	SsInit	psyq_4.3	1.000	object	confirmed
+8017A654	8	SsQuit	libsnd.lib	SSQUIT	SsQuit	psyq_4.3	1.000	object	confirmed
 8017A674	140	func_8017A674	libsnd.lib	SSSTART		psyq_4.3	1.000	object	confirmed
 8017A8A4	8	SsStart	libsnd.lib	SSSTART	SsStart	psyq_4.3	1.000	object	confirmed
 8017A8C4	8	SsStart2	libsnd.lib	SSSTART	SsStart2	psyq_4.3	1.000	object	confirmed
 8017A8E4	19	func_8017A8E4	libsnd.lib	SSSTART		psyq_4.3	1.000	object	confirmed
 8017A930	18	func_8017A930	libsnd.lib	SSSTART		psyq_4.3	1.000	object	confirmed
 8017A984	156	SsSeqCalledTbyT	libsnd.lib	SSCALL	SsSeqCalledTbyT	psyq_4.3	1.000	object	confirmed
+8017ABF4	196	func_8017ABF4	libsnd.lib	CRES	_SsSndCrescendo	psyq_4.4	1.000	layout	confirmed
+8017AF04	232	func_8017AF04	libsnd.lib	DECRES	_SsSndDecrescendo	psyq_4.4	1.000	layout	confirmed
 8017B2A4	38	_SsSndPause	libsnd.lib	PAUSE	_SsSndPause	psyq_4.3	1.000	object	confirmed
 8017B344	11	_SsSndPlay	libsnd.lib	PLAY	_SsSndPlay	psyq_4.3	1.000	object	confirmed
 8017B374	63	_SsSeqPlay	libsnd.lib	MIDIREAD	_SsSeqPlay	psyq_4.3	1.000	object	confirmed
@@ -431,7 +446,7 @@ va	words	name	lib	object	sdk_name	sdk	score	match	status
 8017BE1C	11	SsSepStop	libsnd.lib	SSSTOP	SsSepStop	psyq_4.3	1.000	object	confirmed
 8017BE54	82	SsSetTickMode	libsnd.lib	SSTICK	SsSetTickMode	psyq_4.3	1.000	object	confirmed
 8017BFA4	135	_SsSndTempo	libsnd.lib	TEMPO	_SsSndTempo	psyq_4.3	1.000	object	confirmed
-8017C1C4	3	func_8017C1C4	libsnd.lib	VM_DOFF	_SsVmDamperOff	psyq_4.3	1.000	weak	likely
+8017C1C4	3	func_8017C1C4	libsnd.lib	VM_DOFF	_SsVmDamperOff	psyq_4.3	1.000	layout	confirmed
 8017C1D4	353	_SsVmSetSeqVol	libsnd.lib	VM_SEQ	_SsVmSetSeqVol	psyq_4.3	1.000	object	confirmed
 8017C758	25	_SsVmGetSeqVol	libsnd.lib	VM_SEQ	_SsVmGetSeqVol	psyq_4.3	1.000	object	confirmed
 8017C7BC	18	_SsVmGetSeqLVol	libsnd.lib	VM_SEQ	_SsVmGetSeqLVol	psyq_4.3	1.000	object	confirmed

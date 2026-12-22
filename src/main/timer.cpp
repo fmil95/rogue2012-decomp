@@ -58,7 +58,7 @@ void func_80178A10(s16 v) {
     D_801C2DD8 = v;
 }
 
-s32 timerGetFrameTicks(void) {
+s16 timerGetFrameTicks(void) {
     return D_801C2DD8;
 }
 

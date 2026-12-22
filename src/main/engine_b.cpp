@@ -71,7 +71,121 @@ s32 hdpIsPtInSphere(s32 *p, s32 r, s32 *c) {
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_80177D5C);
+void func_80177D5C(s32 list, s32 a, s32 *b) {
+    VECTOR v;
+    HdpEntry *e;
+    s32 type;
+    s32 sub;
+    s32 i;
+    s32 done;
+    s32 shift;
+    HitList *out = (HitList *)b;
+
+    e = 0;
+    D_801C38F4 = 0;
+    shift = func_8016CE84();
+    done = 0;
+    hdpPush((void *)list, (Vec3 *)a, 0, 0, shift);
+    while (!done && func_80177C2C(&e) >= 0) {
+        switch (*(u8 *)e->hit & 0xF) {
+        case 0:
+            break;
+        case 13: {
+            PlaneBox *box = (PlaneBox *)e->hit;
+            if (func_801784A8(box, &e->pos)) {
+                if (!((AnimHdr *)box)->f.type) {
+                    out->hits[out->count].type = e->type;
+                    out->hits[out->count].unk2 = (u8)((Obj *)((s32 *)e + 4))->hdr.f.unk2;
+                } else {
+                    out->hits[out->count].type = ((AnimHdr *)box)->f.type;
+                    out->hits[out->count].unk2 = ((AnimHdr *)box)->f.unk2;
+                }
+                out->hits[out->count].unk4 = box->unkC;
+                out->count++;
+                if (box->unk8) {
+                    animControl(box->unk8, box->unk6);
+                }
+            }
+            break;
+        }
+        case 1: {
+            HdpSphere *n = (HdpSphere *)e->hit;
+            if (hdpIsPtInSphere(&n->pos.vx, n->r, &e->pos.vx)) {
+                func_80177C7C(&type, &sub, (HdpProbe *)e, n->hdr.f.type, n->hdr.f.unk2);
+                for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                    hdpPush(n->hit[i], &e->pos, type, sub, e->shift);
+                }
+            }
+            break;
+        }
+        case 2:
+            hdpTestSphereBands((HdpBands *)e->hit, (HdpProbe *)e);
+            break;
+        case 4: {
+            HdpMove *n = (HdpMove *)e->hit;
+            e->pos.vx -= n->pos.vx;
+            e->pos.vy -= n->pos.vy;
+            e->pos.vz -= n->pos.vz;
+            func_80177C7C(&type, &sub, (HdpProbe *)e, n->hdr.f.type, n->hdr.f.unk2);
+            for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                hdpPush(n->hit[i], &e->pos, type, sub, e->shift);
+            }
+            break;
+        }
+        case 5: {
+            HdpTurn *n = (HdpTurn *)e->hit;
+            e->pos.vx -= n->mat.t[0];
+            e->pos.vy -= n->mat.t[1];
+            e->pos.vz -= n->mat.t[2];
+            v.vx = e->pos.vx;
+            v.vy = e->pos.vy;
+            v.vz = e->pos.vz;
+            mathMulVec(&n->mat, &v, (VECTOR *)&e->pos);
+            func_80177C7C(&type, &sub, (HdpProbe *)e, n->hdr.f.type, n->hdr.f.unk2);
+            for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                hdpPush(n->hit[i], &e->pos, type, sub, e->shift);
+            }
+            break;
+        }
+        case 9: {
+            HdpSteps *n = (HdpSteps *)e->hit;
+            func_80177C7C(&type, &sub, (HdpProbe *)e, n->hdr.f.type, n->hdr.f.unk2);
+            hdpPush(n->hit[n->at], &e->pos, type, sub, e->shift);
+            break;
+        }
+        case 3: {
+            HdpFrames *n = (HdpFrames *)e->hit;
+            func_80177C7C(&type, &sub, (HdpProbe *)e, n->hdr.f.type, n->hdr.f.unk2);
+            hdpPush(n->hit[n->at], &e->pos, type, sub, e->shift);
+            break;
+        }
+        case 11: {
+            AnimHdr *n = (AnimHdr *)e->hit;
+            func_80177C7C(&type, &sub, (HdpProbe *)e, n->f.type, n->f.unk2);
+            func_801785C4((HdpWork *)e, type, sub);
+            break;
+        }
+        case 12: {
+            HdpScale *n = (HdpScale *)e->hit;
+            s32 by = e->shift - n->shift;
+            if (by < 0) {
+                by = ABS(by);
+                e->pos.vx <<= by;
+                e->pos.vy <<= by;
+                e->pos.vz <<= by;
+            } else if (by > 0) {
+                e->pos.vx >>= by;
+                e->pos.vy >>= by;
+                e->pos.vz >>= by;
+            }
+            for (i = 0; i < (s32)n->hdr.f.count; i++) {
+                hdpPush(n->hit[i], &e->pos, e->type, e->unk12, n->shift);
+            }
+            break;
+        }
+        }
+    }
+}
 
 void hdpTestSphereBands(HdpBands *node, HdpProbe *pr) {
     s32 d[3];

@@ -102,9 +102,12 @@ in `asm/*/nonmatchings/`.
 **PsyQ library code in `SLUS_006.43` is not decompiled.** `tools/psyq_libmatch.py` reads the PsyQ 4.3/4.4/4.5 `.LIB`
 archives and finds their objects in the executable (immediates and jump targets masked, whole objects first, then
 single exported functions, then opcode similarity for older builds). The result is `config/SLUS_006.43.sdk.tsv`:
-461 functions **confirmed** (libgpu 75, libgte 60, libcd 60, libsnd 58, libapi 50, libspu 47, libetc 28, libpad 21,
-libc 18, libcard 17, libcomb 16, libgs 6, libmcrd 2, libsn 1, `8mbyte.obj` 2) and 31 **likely** (a short object found
-in several places, or another build of an SDK function). Nearly all are identical to the 4.3 build. Confirmed functions
+481 functions **confirmed** (libgpu 75, libgte 61, libcd 64, libsnd 61, libapi 50, libspu 47, libetc 28, libpad 33,
+libc 18, libcard 17, libcomb 16, libgs 6, libmcrd 2, libsn 1, `8mbyte.obj` 2) and 26 **likely** (a short object found
+in several places, or another build of an SDK function). The 20 rows with `layout` in the match column were added by
+hand: an older build of an object whose functions follow each other in the same order as in the SDK (`PADPORTD` and
+`PADSEQD` of libpad, `EVENT` of libcd, `CRES`, `DECRES`), or a short object next to one that is confirmed. Regenerating
+the table drops them, so put them back. Nearly all are identical to the 4.3 build. Confirmed functions
 with a unique SDK name carry it (`SetRCnt`, `CdGetToc2`, `SsSeqCalledTbyT`, ...). Library objects also sit inside
 `engine_a`, `engine_b` and `tail` (the engine was linked with the libraries it uses next to it), so check the table,
 not the file name. `make` runs `tools/check_sdk.py`, which fails if a confirmed library function is written as C.
