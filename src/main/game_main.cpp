@@ -3453,6 +3453,21 @@ void func_8013AF7C(s32 a, s32 loud)
     func_8013BDCC((s32 *)D_801C34F4, 0, 0);
 }
 
+#ifdef PLATFORM_PC
+/* The disc has music for the credits (MUSIC\CREDIT.DA, track 16), but the drive could not play it and read the
+ * pictures. Here it plays, and fades out with the last picture, a little before the track would start again */
+#define CREDITS_TRACK 16
+#define CREDITS_FADE 4350 /* in vertical blanks, of the 4800 that the credits take */
+
+static void creditsVolume(s32 tick)
+{
+    s32 left = tick < CREDITS_FADE ? 200 : tick < CREDITS_FADE + 200 ? CREDITS_FADE + 200 - tick : 0;
+
+    /* as loud as in the level that has the same track */
+    set_music_volume(func_8013B594() * func_8013C98C(D_801C34F4, 4) / 127 * left / 200);
+}
+#endif
+
 static inline void movie(char *path, s32 end, s32 hires) { func_8013B28C(path, end, hires, func_8013B1FC); }
 void func_8013AFF8(void)
 {
@@ -3491,6 +3506,10 @@ void func_8013AFF8(void)
     func_80133658();
     screenDisplayImage(0, image, 0, 0);
     screenDisplayImage(1, image, 0, 0);
+#ifdef PLATFORM_PC
+    creditsVolume(0);
+    D_801C34F8->play(CREDITS_TRACK);
+#endif
     for (i = 0; i < 8; i++)
     {
         s32 wait;
@@ -3500,13 +3519,31 @@ void func_8013AFF8(void)
             DrawSync(0);
             VSync(0);
             screenDisplayImage(1, image, 0, 0);
+#ifdef PLATFORM_PC
+            if (i * 600 + 600 - wait >= CREDITS_FADE)
+            {
+                creditsVolume(i * 600 + 600 - wait);
+            }
+#endif
         }
         if (i != 7)
         {
+#ifdef PLATFORM_PC
+            /* past the drive, which is playing */
+            sprintf(path, "\\SHELL\\CR\\CREND%d.TIM;1", i + 2);
+            if (psx_read_disc_file(path, 0, image, 153620))
+            {
+                continue;
+            }
+#endif
             sprintf(path, "SHELL\\CR\\CREND%d.TIM", i + 2);
             func_80166D2C(image, path);
         }
     }
+#ifdef PLATFORM_PC
+    D_801C34F8->stop(2);
+    set_music_volume(0);
+#endif
 }
 
 s32 func_8013B1FC(s32 frames, u32 end, s32 c)
