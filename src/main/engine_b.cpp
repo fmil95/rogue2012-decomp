@@ -7,7 +7,7 @@ extern "C"
 
 HdpEntry *D_801C368C = (HdpEntry *)D_801BC2B8;
 s32 D_801C3690 = 0;
-HdpEntry *D_801C3694 = (HdpEntry *)0x1F800000;
+HdpEntry *D_801C3694 = (HdpEntry *)PSX_SPAD(0x1F800000);
 
 static s32 D_801C38F4;
 

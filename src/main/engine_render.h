@@ -50,10 +50,27 @@ extern "C"
 #endif
 
 /* in this order, by address: the file lays its variables out in the order of their first declaration */
+#ifdef PLATFORM_PC
+/* one block: while a level loads, the stack for scanning its models is over
+ * the first three */
+typedef struct RenderLists
+{
+    u32 nearby[1100];
+    LightRec models[240];
+    LightRec glows[240];
+    MATRIX mats[150];
+} RenderLists;
+extern RenderLists rt_render_lists;
+#define D_801BC2B8 rt_render_lists.nearby
+#define D_801BD3E8 rt_render_lists.models
+#define D_801BE6A8 rt_render_lists.glows
+#define D_801BF968 rt_render_lists.mats
+#else
 extern u32 D_801BC2B8[];
 extern LightRec D_801BD3E8[240];
 extern LightRec D_801BE6A8[240];
 extern MATRIX D_801BF968[];
+#endif
 
 void func_8016CBE0(RenderFrame *f, Car *car, s32 near_);
 void func_8016CD60(Car *cs);

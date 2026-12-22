@@ -32,12 +32,16 @@ s32 D_801C3374 = 0;
 s32 D_801C3378 = 0;
 s32 D_801C337C = 20;
 
+#ifdef PLATFORM_PC
+FrameMemory rt_frame_memory;
+#else
 s32 D_80184D7C[20500];
 s32 D_80198DCC[20500];
 s32 D_801ACE1C[1536];
 s32 D_801AE61C[1536];
 s32 D_801AFE1C[1536];
 s32 D_801B161C[1536];
+#endif
 char D_801B2E1C[32];
 DRAWENV D_801B2E3C[2];
 Rec14 D_801B2EF4[2];
@@ -157,7 +161,7 @@ s32 func_80132090(void)
             D_801C3818 = 0;
         }
         func_8011EE48(D_801C34EC);
-        D_801C3814 = SetSp(0x1F8003FC);
+        D_801C3814 = SetSp(PSX_SPAD(0x1F8003FC));
         func_80164EA0();
         func_8011DDD0(timerGetFrameTicks());
         func_8011305C();
@@ -202,7 +206,7 @@ s32 func_80132090(void)
                 D_801C3810 = q;
                 ClearOTagR((u_long *)q->ot, 0x600);
             }
-            D_801C3814 = SetSp(0x1F8003FC);
+            D_801C3814 = SetSp(PSX_SPAD(0x1F8003FC));
             func_80179064(1);
             D_801C3810->unk8 = db->unk8;
             if (func_8013A06C() != 0)

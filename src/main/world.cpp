@@ -4962,12 +4962,12 @@ void func_80129E1C(Zap *z, s32 b, void *ot)
 {
     Vec3 from, to;
 
-    Prim *t1 = (Prim *)0x1F800000;
+    Prim *t1 = (Prim *)PSX_SPAD(0x1F800000);
     func_800F0318(t1, 0);
-    func_800F012C((Prim *)0x1F800000, 0xFF9696);
+    func_800F012C((Prim *)PSX_SPAD(0x1F800000), 0xFF9696);
     if (z->unk16 > 0)
     {
-        t1 = (Prim *)0x1F800000;
+        t1 = (Prim *)PSX_SPAD(0x1F800000);
         func_80124CF4(&from, &z->unk18->unk1E4, 63, 0, 63);
         func_8011D3A4(func_8011BC6C(&from, 0, 10, 20, 0, 0), -15);
         func_800F0154(t1, 0, &from);
@@ -5294,7 +5294,7 @@ void func_8012A5F0(Weapons *w)
         w->unk32 = 1;
     }
     slot = w->unk41;
-    if (D_801C34EC->unk123F8 != 0 && D_801C34EC->unk12408->unk7C4 == w->owner->unk7C4 && slot != 0 && (s8)w->unk42 == 50)
+    if (D_801C34EC->unk123F8 != 0 && NOT_NULL(D_801C34EC->unk12408) D_801C34EC->unk12408->unk7C4 == w->owner->unk7C4 && slot != 0 && (s8)w->unk42 == 50)
     {
         if (w->unk37 != 0 && w->unk33 != 0)
         {
@@ -5332,7 +5332,7 @@ void func_8012A5F0(Weapons *w)
         weaponShow((U17DC *)D_801C34EC->unk496C, w);
         return;
     }
-    if (D_801C34EC->unk12408->unk7C4 == w->owner->unk7C4)
+    if (NOT_NULL(D_801C34EC->unk12408) D_801C34EC->unk12408->unk7C4 == w->owner->unk7C4)
     {
         (*(Car **)&D_801C34EC->unk496C[0x60A8 - 0x496C])->unkC = 0;
     }

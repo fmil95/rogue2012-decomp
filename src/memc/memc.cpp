@@ -157,7 +157,7 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons)
     func_801F9810(cards);
     func_80133658();
     func_8016BB58();
-    func_8013841C((void *)0x800201D0, "SHELL\\MEMCARD.TMS", D_801FA4D8);
+    func_8013841C((void *)PSX_RAM(0x800201D0), "SHELL\\MEMCARD.TMS", D_801FA4D8);
     memset(dir, 0, sizeof(dir));
     func_801F94E4(cards);
     timer = 0;
@@ -944,7 +944,7 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons)
     func_801F9810(cards);
     func_80133658();
     func_8016BB58();
-    func_8013841C((void *)0x800201D0, "SHELL\\MEMCARD.TMS", D_801FA4D8);
+    func_8013841C((void *)PSX_RAM(0x800201D0), "SHELL\\MEMCARD.TMS", D_801FA4D8);
     memset(dir, 0, sizeof(dir));
     func_801F94E4(cards);
     timer = 0;

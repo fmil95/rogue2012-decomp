@@ -697,7 +697,7 @@ void func_8010C098(Player *p)
     {
         if (D_801C34EC->unk123F8 != 0)
         {
-            if (D_801C34EC->unk12408->unk7C4 == p->unk7C4)
+            if (NOT_NULL(D_801C34EC->unk12408) D_801C34EC->unk12408->unk7C4 == p->unk7C4)
             {
                 U17DC *u;
 

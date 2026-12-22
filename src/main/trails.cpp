@@ -1445,7 +1445,7 @@ static inline SpriteRect *trailRect(U25A *p)
 }
 void func_80113D0C(void *ot)
 {
-    Prim *spad = (Prim *)0x1F800000;
+    Prim *spad = (Prim *)PSX_SPAD(0x1F800000);
     s32 i = D_801C32A8;
     SVECTOR v[2][7];
 

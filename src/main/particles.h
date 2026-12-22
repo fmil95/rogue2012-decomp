@@ -135,8 +135,20 @@ extern Rec12 D_801823F0[];
 extern Rec12 D_80182AF8[];
 extern Rec12 D_80183200[20];
 extern Rec12 D_801832F0[20];
+#ifdef PLATFORM_PC
+/* one block: kinds from 62 on are looked up past the end of the first */
+typedef struct SpriteTables
+{
+    IdPair ids[62];
+    SpriteRect rects[240];
+} SpriteTables;
+extern SpriteTables rt_sprites;
+#define D_801833E0 rt_sprites.ids
+#define D_801834D8 rt_sprites.rects
+#else
 extern IdPair D_801833E0[];
 extern SpriteRect D_801834D8[];
+#endif
 extern u8 D_801C32D0[4];
 
 void func_8011AC14(ObjRef *a, Vec3 *pos);

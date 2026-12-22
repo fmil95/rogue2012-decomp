@@ -30,7 +30,7 @@ typedef struct PrimSpad
     /* 0x3C4 */ u32 tpage[2]; /* DR_TPAGE for the semi-transparent ones */
 } PrimSpad;
 
-#define PSPAD ((PrimSpad *)0x1F8003B0)
+#define PSPAD ((PrimSpad *)PSX_SPAD(0x1F8003B0))
 
 /* the original doesn't cut x to 16 bits: left of the screen it spills over y */
 #define BEAM_XY(x, y) ((x) | ((y) << 16))

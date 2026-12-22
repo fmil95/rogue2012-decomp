@@ -1360,8 +1360,8 @@ void func_801F8988(void)
     skip = 0;
     t = 0;
     func_80133658();
-    func_80166D2C((void *)0x800201D0, "SHELL\\DUKE.TIM");
-    func_80138370(1, (void *)0x800201D0, 0, 0);
+    func_80166D2C((void *)PSX_RAM(0x800201D0), "SHELL\\DUKE.TIM");
+    func_80138370(1, (void *)PSX_RAM(0x800201D0), 0, 0);
     do
     {
         func_8016BB9C();
@@ -1564,9 +1564,12 @@ s32 func_801F8F70(s32 first, void *buf, Options *opt)
             D_801C3470 = func_801F8C50(D_801C3504, 0);
         }
     }
+#ifdef PLATFORM_PC
+    D_801C3470 = rt_test_level(D_801C3470);
+#endif
     switch (D_801C3470)
     {
-    case 0 ... 11:
+    CASE_12(0):
         D_801C34EC->unk12688 = D_801C3470;
         break;
     case 0x10:

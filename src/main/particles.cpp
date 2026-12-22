@@ -28,8 +28,12 @@ Rec12 D_801823F0[150];
 Rec12 D_80182AF8[150];
 Rec12 D_80183200[20];
 Rec12 D_801832F0[20];
+#ifdef PLATFORM_PC
+SpriteTables rt_sprites;
+#else
 IdPair D_801833E0[62];
 SpriteRect D_801834D8[240];
+#endif
 
 static s32 D_801C3788;
 static s32 D_801C378C;
@@ -1600,7 +1604,7 @@ void func_8011DDD0(s32 a)
 void func_8011E990(void *ot)
 {
     s32 id = D_801C3788;
-    Prim *spad = (Prim *)0x1F800000;
+    Prim *spad = (Prim *)PSX_SPAD(0x1F800000);
 
     if (id != -1)
     {

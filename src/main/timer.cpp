@@ -40,9 +40,13 @@ void func_801788A0(void)
 /* root counter 2 plus the ticks its interrupt has counted */
 u32 GetCurTics(void)
 {
+#ifdef PLATFORM_PC
+    return psx_clock8(); /* counted without wrapping: no interrupt */
+#else
     u32 low = GetRCnt(RCntCNT2);
 
     return D_801C2DF0 + low;
+#endif
 }
 
 void func_80178910(void)

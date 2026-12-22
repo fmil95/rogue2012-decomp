@@ -19,10 +19,21 @@ typedef struct Manager
     s32 unk0;
     s32 unk4;
 
+#ifdef PLATFORM_PC
+    /* gcc 2.x's layout, which cd_audio.cpp's table is written in */
+    CdVEntry *vtbl;
+
+    void call(s32 i, s32 arg) { vtbl[i].fn((u8 *)this + vtbl[i].delta, arg, 0, 0); }
+    void off() { call(1, 0); }
+    void play(s32 track) { call(2, track); }
+    void stop(s32 how) { call(3, how); }
+    void resume(s32 how) { call(4, how); }
+#else
     virtual void off();
     virtual void play(s32 track);
     virtual void stop(s32 how);
     virtual void resume(s32 how);
+#endif
 } Manager;
 #endif
 

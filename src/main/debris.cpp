@@ -483,7 +483,7 @@ s32 func_8013DD50(Player *p, Wheel *w)
 
 void func_8013E2D0(void *ot)
 {
-    Prim *spad = (Prim *)0x1F800000;
+    Prim *spad = (Prim *)PSX_SPAD(0x1F800000);
     s16 last;
     s32 i, j, c;
 

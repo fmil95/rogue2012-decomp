@@ -48,23 +48,23 @@ void func_8011425C(s32 a, s32 b)
     s32 *q;
     s32 n, i, v;
 
-    p = (s32 *)0x800201D0;
+    p = (s32 *)PSX_RAM(0x800201D0);
     v = *p;
-    p = (s32 *)0x800201D4;
+    p = (s32 *)PSX_RAM(0x800201D4);
     v = *p;
-    p = (s32 *)0x800201D8;
+    p = (s32 *)PSX_RAM(0x800201D8);
     if (a)
     {
         v = *p;
     }
-    p = (s32 *)0x800201DC;
+    p = (s32 *)PSX_RAM(0x800201DC);
     v = *p;
-    p = (s32 *)0x800201E0;
+    p = (s32 *)PSX_RAM(0x800201E0);
     func_8016CE78(*p);
     D_801C3780 = *p;
-    p = (s32 *)0x800201E4;
+    p = (s32 *)PSX_RAM(0x800201E4);
     q = (s32 *)*p;
-    p = (s32 *)0x800201EC;
+    p = (s32 *)PSX_RAM(0x800201EC);
     func_8016B1F0((s32 *)*p);
     n = *q++;
     for (i = 0; i < n; i++)
@@ -242,7 +242,7 @@ void func_801143B8(s32 kind, Obj *rec, s32 unused, s32 arg)
         case 4009:
             func_8016FF8C(rec, 1);
             break;
-        case 4020 ... 4021:
+        CASE_2(4020):
             func_80127148(kind - 4020, (SpriteSource *)rec);
             break;
         case 700:
@@ -354,10 +354,10 @@ void func_801143B8(s32 kind, Obj *rec, s32 unused, s32 arg)
             }
             rec->hdr.f.unk2 = 0;
             break;
-        case 515 ... 517:
+        CASE_3(515):
             func_801F7144(blk100_515(D_801C34EC, kind), rec);
             break;
-        case 518 ... 520:
+        CASE_3(518):
             o = dbInitCsForAModel(rec);
             func_801F71B0(blk100_518(D_801C34EC, kind), o);
             break;
@@ -507,7 +507,7 @@ void func_801143B8(s32 kind, Obj *rec, s32 unused, s32 arg)
         case 604:
             func_801F5F20(D_801C34EC->unk11B70, dbInitCsForAModel(rec));
             break;
-        case 622 ... 624:
+        CASE_3(622):
             func_801F6804(D_801C34EC->unk11C24, rec, kind - 622);
             break;
         case 626:
@@ -540,7 +540,7 @@ void func_801143B8(s32 kind, Obj *rec, s32 unused, s32 arg)
         case 634:
             func_801F771C((u8 *)D_801C34EC + 0x11D28, rec);
             break;
-        case 641 ... 642:
+        CASE_2(641):
             o = dbInitCsForAModel(rec);
             func_801F557C(blk112(D_801C34EC, kind - 641), o);
             break;
@@ -610,10 +610,10 @@ void func_801143B8(s32 kind, Obj *rec, s32 unused, s32 arg)
                 func_801F599C(D_801C34EC->unk10FF4, rec);
             }
             break;
-        case 531 ... 534:
+        CASE_4(531):
             func_80127DC4(kind, D_801C3784, (SpriteObj *)rec);
             break;
-        case 4060 ... 4064:
+        CASE_5(4060):
             func_801F8138(rec, kind);
             break;
         case 4070:

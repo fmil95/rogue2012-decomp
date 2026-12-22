@@ -24,6 +24,7 @@ static Scroll D_801F3988[8];
  * hdp_walk3.s; the kinds it does not handle share an address */
 void hdpInitKindTable3(HdpKindFn *table)
 {
+#ifndef PLATFORM_PC /* only the asm walkers use the tables */
     table[0] = hdp3Kind0;
     table[1] = hdp3Kind1;
     table[2] = hdp3Kind2;
@@ -40,6 +41,7 @@ void hdpInitKindTable3(HdpKindFn *table)
     table[13] = hdp3Kind13;
     table[14] = hdp3Kind14;
     table[15] = hdp3Kind15;
+#endif
 }
 
 /* list one car's models to draw, on its own */

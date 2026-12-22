@@ -234,7 +234,7 @@ void func_8013B928(SoundBank *b)
 
     SsSetMVol(95, 95);
     func_8017D4E8(b);
-    b->unk4 = 0x80010000;
+    b->unk4 = PSX_RAM(0x80010000);
     for (i = 0; i < 31; i++)
     {
         b->unk8[i] = 0;
@@ -380,6 +380,13 @@ void func_8013BDCC(s32 *bank, s32 vary, s32 c)
 {
     s32 id = D_801C31CC.id;
 
+#ifdef PLATFORM_PC
+    if (id == -1) /* no sound: the entry before the table was only read */
+    {
+        func_8017DDC8();
+        return;
+    }
+#endif
     bank += D_801B3A94[id].unk4;
     if (bank[2])
     {
@@ -436,7 +443,11 @@ static inline void musicVolume(s32 v)
 }
 static inline void spin(void)
 {
+#ifdef PLATFORM_PC
+    char text[21]; /* the string and its end */
+#else
     char text[20];
+#endif
     s32 i;
 
     for (i = 0; i < 100; i++)
@@ -509,7 +520,7 @@ void func_8013C120(SoundBank *b, s32 i, char *name)
     {
         return;
     }
-    buf = (u8 *)0x800201D0;
+    buf = (u8 *)PSX_RAM(0x800201D0);
     size = 0xA20;
     if (i == 29)
     {
@@ -520,14 +531,14 @@ void func_8013C120(SoundBank *b, s32 i, char *name)
         func_8013B928(b);
         func_8013BED8((s32)b, 0);
         func_8017194C(D_801C34E8);
-        b->unk4 = 0x80010000;
+        b->unk4 = PSX_RAM(0x80010000);
         sprintf(path, "%s%s.%s", "SND\\", "RTCORE", "VAB");
     }
     else if (i == 1)
     {
         func_8013BED8((s32)b, 0);
         func_8017194C(D_801C34E8);
-        b->unk4 = 0x80010000;
+        b->unk4 = PSX_RAM(0x80010000);
         sprintf(path, "%s%s.%s", "SHELL\\", "RTSHELL", "VAB");
     }
     else if (i == 2)
@@ -544,9 +555,9 @@ void func_8013C120(SoundBank *b, s32 i, char *name)
     }
     else if (i == 30)
     {
-        b->unk4 = b->unk88 + 0x80010000;
+        b->unk4 = b->unk88 + PSX_RAM(0x80010000);
         sprintf(path, "%s%s.%s", "SHELLVOS\\", name, "VAB");
-        buf = (u8 *)0x800AB460;
+        buf = (u8 *)PSX_RAM(0x800AB460);
     }
     func_80166D2C(buf, path);
     size += *(u16 *)(buf + 0x12) * 512;

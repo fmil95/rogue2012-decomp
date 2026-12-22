@@ -17,10 +17,10 @@ static DECENV D_801CB960;
 
 void movieBuffersInit(DECENV *dec, s32 id, s32 x, s32 y, s32 x2, s32 y2, s32 w, s32 h)
 {
-    dec->vlcbuf[0] = (u_long *)0x800501D0;
-    dec->vlcbuf[1] = (u_long *)0x80062DD0;
+    dec->vlcbuf[0] = (u_long *)PSX_RAM(0x800501D0);
+    dec->vlcbuf[1] = (u_long *)PSX_RAM(0x80062DD0);
     dec->vlcid = 0;
-    dec->imgbuf = (u_short *)0x800759D0;
+    dec->imgbuf = (u_short *)PSX_RAM(0x800759D0);
     dec->rectid = id ^ 1;
     dec->isdone = 0;
     dec->rect[0].x = x;
@@ -41,7 +41,7 @@ void movieBuffersInit(DECENV *dec, s32 id, s32 x, s32 y, s32 x2, s32 y2, s32 w, 
     }
 }
 
-void movieStrInit(CdlLOC *loc, void (*callback)())
+void movieStrInit(CdlLOC *loc, void (*callback)(ANYARGS))
 {
     DecDCTReset(0);
     D_801C37D4 = 0;
@@ -180,7 +180,7 @@ s32 moviePlay(char *name, s32 (*func)(s32, u32, s32), u8 loop, u8 rgb24, u32 end
     {
         return 0;
     }
-    D_801C37D8 = (u_long *)0x800401D0;
+    D_801C37D8 = (u_long *)PSX_RAM(0x800401D0);
     SsSetSerialAttr(0, 0, 1);
     SsSetSerialVol(0, 0x4B, 0x4B);
     do
@@ -238,7 +238,7 @@ s32 moviePlay(char *name, s32 (*func)(s32, u32, s32), u8 loop, u8 rgb24, u32 end
 
 void func_8012E380(void)
 {
-    func_80166D2C((void *)0x800201D0, "MOVIE.BIN");
+    func_80166D2C((void *)PSX_RAM(0x800201D0), "MOVIE.BIN");
 }
 
 } /* extern "C" */

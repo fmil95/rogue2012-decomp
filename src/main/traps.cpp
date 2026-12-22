@@ -4100,7 +4100,7 @@ void func_80153B20(U17DC *p, Vec3 *pos, SVECTOR *rot, s32 i)
     func_801253C8(&p->unk173C->pos, pos);
     func_80125464(&p->unk173C->rot, rot);
     RotMatrixYXZ(&p->unk173C->rot, &p->unk173C->mat);
-    if (D_801C34EC->unk12408->unk820 != 0)
+    if (NOT_NULL(D_801C34EC->unk12408) D_801C34EC->unk12408->unk820 != 0)
     {
         func_8010B62C(&D_801C34EC->unk6220, i + 27, 1);
     }
@@ -4131,6 +4131,9 @@ void func_80153CA0(U17DC *p, s32 i)
         if (p->unk1740 - p->unk173C->pos.vz > 112)
         {
             p->unk173C->unkC = 0;
+#ifdef PLATFORM_PC
+            if (D_801C34EC->unk12408 != 0)
+#endif
             D_801C34EC->unk12408->unk210 = 1024;
         }
     }

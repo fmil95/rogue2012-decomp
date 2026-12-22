@@ -13,7 +13,7 @@ typedef struct NearPoly
 } NearPoly;
 
 #define NEAR_IN_SPAD 70 /* so many are in the scratchpad, the others in the caller's buffer */
-#define NEAR_SPAD    ((NearPoly *)0x1F8000B0)
+#define NEAR_SPAD    ((NearPoly *)PSX_SPAD(0x1F8000B0))
 
 #ifdef __cplusplus
 extern "C"

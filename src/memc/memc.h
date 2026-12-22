@@ -194,8 +194,8 @@ void func_80139FC4(s32);
 void func_8013B8AC(char *, const char *);
 char *func_80154A9C(const char *, const char *); /* strstr */
 
-#define LOAD_BUF ((SaveFile *)0x8006D1B0)
-#define ICON_BUF ((u8(*)[0x200])0x800695B0) /* icon blocks of both cards' files, 15 per card */
+#define LOAD_BUF ((SaveFile *)PSX_RAM(0x8006D1B0))
+#define ICON_BUF ((u8(*)[0x200])PSX_RAM(0x800695B0)) /* icon blocks of both cards' files, 15 per card */
 
 /* whether a card file is one of this game's saves */
 #define IS_GAME_FILE(f) ((f) != 0 && func_80154A9C((f)->name, "BASLUS-00643") != 0)

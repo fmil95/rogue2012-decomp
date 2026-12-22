@@ -43,12 +43,29 @@ extern "C"
 #endif
 
 /* in this order, by address: the file lays its variables out in the order of their first declaration */
+#ifdef PLATFORM_PC
+/* one block: the menus load pictures over both of the first two, and the
+ * list of textures takes more than one of the others */
+typedef struct FrameMemory
+{
+    s32 prims[2][20500];
+    s32 ots[4][1536];
+} FrameMemory;
+extern FrameMemory rt_frame_memory;
+#define D_80184D7C rt_frame_memory.prims[0]
+#define D_80198DCC rt_frame_memory.prims[1]
+#define D_801ACE1C rt_frame_memory.ots[0]
+#define D_801AE61C rt_frame_memory.ots[1]
+#define D_801AFE1C rt_frame_memory.ots[2]
+#define D_801B161C rt_frame_memory.ots[3]
+#else
 extern s32 D_80184D7C[];
 extern s32 D_80198DCC[];
 extern s32 D_801ACE1C[];
 extern s32 D_801AE61C[];
 extern s32 D_801AFE1C[];
 extern s32 D_801B161C[];
+#endif
 extern char D_801B2E1C[];
 
 void func_80132060(void);

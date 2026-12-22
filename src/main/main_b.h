@@ -101,7 +101,7 @@ typedef struct PolySpad
     /* 0xB0 */ NearRec nearFirst[70];
 } PolySpad;
 
-#define SPAD     ((PolySpad *)0x1F800000)
+#define SPAD     ((PolySpad *)PSX_SPAD(0x1F800000))
 #define MAX_NEAR 200
 
 /* a grid of corners: rows * cols of them, drawn as it goes with the last two rows at hand */
@@ -164,7 +164,7 @@ typedef struct MeshSpad
     /* 0xB0 */ MeshPoint rows[2][35];
 } MeshSpad;
 
-#define MSPAD ((MeshSpad *)0x1F800000)
+#define MSPAD ((MeshSpad *)PSX_SPAD(0x1F800000))
 
 /* the corners of a cell, on the row before and on this one. A grid's own uvs come in the same order */
 enum

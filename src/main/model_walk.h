@@ -199,7 +199,7 @@ typedef struct Walk1Spad
     /* 0xD4 */ s32 unkD4;
     /* 0xD8 */ Car *cars;
 } Walk1Spad;
-#define WALK1 ((Walk1Spad *)0x1F800000)
+#define WALK1 ((Walk1Spad *)PSX_SPAD(0x1F800000))
 
 typedef struct PointHit
 {
@@ -233,7 +233,7 @@ typedef struct Walk2Spad
     /* 0x44 */ s32 carRange;
     /* 0x48 */ Vec3 nodePos;
 } Walk2Spad;
-#define WALK2 ((Walk2Spad *)0x1F800000)
+#define WALK2 ((Walk2Spad *)PSX_SPAD(0x1F800000))
 
 typedef struct MatrixPair
 {
@@ -281,7 +281,7 @@ typedef struct Walk3Spad
     /* 0x64 */ Vec3 pos;
     /* 0x70 */ Car *cars;
 } Walk3Spad;
-#define WALK3 ((Walk3Spad *)0x1F800000)
+#define WALK3 ((Walk3Spad *)PSX_SPAD(0x1F800000))
 
 extern "C" void hdpWalkCar(Car *car);
 

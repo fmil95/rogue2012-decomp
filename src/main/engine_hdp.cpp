@@ -18,6 +18,7 @@ static u8 D_801F31C8[64];
  * hdp_walk.s; the kinds it does not handle share an address */
 void hdpInitKindTable(HdpKindFn *table)
 {
+#ifndef PLATFORM_PC /* only the asm walkers use the tables */
     table[0] = hdpKind0;
     table[1] = hdpKind1;
     table[2] = hdpKind2;
@@ -34,6 +35,7 @@ void hdpInitKindTable(HdpKindFn *table)
     table[13] = hdpKind13;
     table[14] = hdpKind14;
     table[15] = hdpKind15;
+#endif
 }
 
 s32 func_80169F08(void *a, Vec3 *v, s32 shift, SVECTOR *p, SVECTOR *q)

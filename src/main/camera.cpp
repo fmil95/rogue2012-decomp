@@ -182,6 +182,12 @@ void func_80140444(UnkB4 *p)
     Vec3 *d = &v, *w;
     Player *q = p->unk0;
 
+#ifdef PLATFORM_PC
+    if (q == 0) /* not in use: nothing looks at the position */
+    {
+        return;
+    }
+#endif
     d->vx = (s8)q->unk744[0];
     d->vy = (s8)q->unk744[1];
     d->vz = (s8)q->unk744[2];
@@ -277,7 +283,7 @@ void func_80140720(void *ot)
     SVECTOR base, prev, cur;
     SVECTOR *pt;
     s32 *a, *b;
-    Prim *spad = (Prim *)0x1F800000;
+    Prim *spad = (Prim *)PSX_SPAD(0x1F800000);
 
     if (D_801C35C0 != 0)
     {
@@ -1014,7 +1020,7 @@ void func_80141270(Camera *c)
             c->unk5C = pt->link[0];
             c->unk5A = c->unk5C;
         }
-        if (c->unk330->unk820 != 0)
+        if (NOT_NULL(c->unk330) c->unk330->unk820 != 0)
         {
             if ((func_80178A70() & 255) == 0)
             {

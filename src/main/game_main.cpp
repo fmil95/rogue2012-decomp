@@ -82,7 +82,17 @@ static POLY_F4 D_801CC800;
 static Game D_801CC820;
 static s32 D_801DF010[504];
 static s32 D_801DF7F0[176];
+#ifdef PLATFORM_PC
+/* func_80170598 takes it for a U484, which is longer */
+static struct
+{
+    U47C sound;
+    s32 more[4];
+} rt_sound;
+#define D_801DFAB0 rt_sound.sound
+#else
 static U47C D_801DFAB0;
+#endif
 static s32 D_801DFF30[4];
 static s32 D_801DFF40[4];
 static s32 D_801DFF50[4];
@@ -121,7 +131,7 @@ s32 main(void)
     D_801C34E8 = &D_801DFAB0;
     D_801C34F8 = (Manager *)&cd;
     func_80136C58();
-    heap = 0x800201D0;
+    heap = PSX_RAM(0x800201D0);
     func_80136CFC();
     buf = func_80132F8C();
     SetDispMask(0);
@@ -312,7 +322,7 @@ s32 func_801345EC(s32 a0)
     s32 ret;
 
     func_8013841C((u32 *)a0, "SHELL\\MAIN.TMS", D_801B39B0);
-    func_8013841C((u32 *)0x800BECE0, "SHELL\\LITS.TMS", D_801B3A14);
+    func_8013841C((u32 *)PSX_RAM(0x800BECE0), "SHELL\\LITS.TMS", D_801B3A14);
     SetDispMask(1);
     D_801C3840 = 16;
     D_801C383C = 0;
@@ -330,8 +340,8 @@ s32 func_801345EC(s32 a0)
     case 1:
         ret = 3;
     load:;
-        func_80166D2C((void *)0x800201D0, "SHELL\\CARS.TMS");
-        shellTextureInit((u32 *)0x800201D0);
+        func_80166D2C((void *)PSX_RAM(0x800201D0), "SHELL\\CARS.TMS");
+        shellTextureInit((u32 *)PSX_RAM(0x800201D0));
         break;
     case 2:
         ret = 5;
@@ -794,7 +804,7 @@ s32 func_801355CC(void)
     s32 skip = 0;
     s32 i, buf;
 
-    func_8013841C((u32 *)0x800BECE0, "SHELL\\LITS.TMS", D_801B3A14);
+    func_8013841C((u32 *)PSX_RAM(0x800BECE0), "SHELL\\LITS.TMS", D_801B3A14);
     if (D_801B3960.level == 5 && D_801B3960.unkA == 0 && carKind3(&D_801C34EC->players[0]) != 224)
     {
         if (D_801B3960.unk6 < 2 || carKind3(&D_801C34EC->players[1]) != 224)
@@ -815,12 +825,12 @@ s32 func_801355CC(void)
         func_80133658();
         if (D_801B3960.level < 6)
         {
-            func_8013841C((u32 *)0x800201D0, "SHELL\\LVLTR.TMS", D_801B39B0);
+            func_8013841C((u32 *)PSX_RAM(0x800201D0), "SHELL\\LVLTR.TMS", D_801B39B0);
             pic = D_801B3960.level + 4;
         }
         else
         {
-            func_8013841C((u32 *)0x800201D0, "SHELL\\LVLTR1.TMS", D_801B39B0);
+            func_8013841C((u32 *)PSX_RAM(0x800201D0), "SHELL\\LVLTR1.TMS", D_801B39B0);
             pic = D_801B3960.level - 2;
         }
         ret = func_801352C4(3, D_801B3960.unk6 < 2 ? 0 : 5, pic, back);
@@ -971,10 +981,13 @@ s32 func_80135A84(s32 a0)
     state = 0;
     DrawSync(0);
     VSync(0);
-    size = func_80166D2C((void *)0x800201D0, "SHELL\\CARS.DMD");
-    func_8013841C((u32 *)((s32)((s32 *)0x800201DC + size / 4)), "SHELL\\CARSEL.TMS", D_801B39B0);
+    size = func_80166D2C((void *)PSX_RAM(0x800201D0), "SHELL\\CARS.DMD");
+#ifdef PLATFORM_PC
+    rt_model_relocate((void *)PSX_RAM(0x800201D0)); /* it is not at the address it was made for */
+#endif
+    func_8013841C((u32 *)((s32)((s32 *)PSX_RAM(0x800201DC) + size / 4)), "SHELL\\CARSEL.TMS", D_801B39B0);
     model = (s32)func_80132ED4();
-    obj = *(Node **)0x800201F4;
+    obj = *(Node **)PSX_RAM(0x800201F4);
     sub = obj->parts[0];
     func_8012700C();
     if ((obj->count & 0x7F) >= 2)
@@ -1433,12 +1446,12 @@ s32 func_8013689C(void)
         D_801C3508 = 1;
         func_8013B28C("\\\\MOVIES\\TUTOR15.STR;1", 645, 1, func_8013B1FC);
         SetDispMask(0);
-        func_801369BC(0x800201D0, "SHELL\\LOADAP.TIM");
+        func_801369BC(PSX_RAM(0x800201D0), "SHELL\\LOADAP.TIM");
         DrawSync(0);
         VSync(0);
         PutDrawEnv(func_80133934(1));
         PutDrawEnv(func_80133934(0));
-        screenDisplayImage(0, (u_long *)0x800201D0, 0, 0);
+        screenDisplayImage(0, (u_long *)PSX_RAM(0x800201D0), 0, 0);
         VSync(0);
         SetDispMask(1);
         func_8013B478(0, 170);
@@ -1666,8 +1679,8 @@ void func_80136EA4(void)
     func_801161F8(0);
     func_8013B478(10, 0);
     sprintf(path, "%s%s.%s", "TMS\\", D_801B379C[D_801B3960.level], "TMS");
-    func_80166D2C((void *)0x800201D0, path);
-    tpage = bitmapParseContainer((u32 *)0x800201D0, 0);
+    func_80166D2C((void *)PSX_RAM(0x800201D0), path);
+    tpage = bitmapParseContainer((u32 *)PSX_RAM(0x800201D0), 0);
     func_8013B478(20, 0);
     want14 = 0;
     if (D_801B399C.lock != 0)
@@ -1705,14 +1718,14 @@ void func_80136EA4(void)
         }
         sprintf(track, "TOURIST%d", D_801C3474);
         sprintf(path, "%s%s.%s", "TMS\\", track, "TMS");
-        func_80166D2C((void *)0x800201D0, path);
-        tpage = bitmapParseContainer((u32 *)0x800201D0, tex++);
+        func_80166D2C((void *)PSX_RAM(0x800201D0), path);
+        tpage = bitmapParseContainer((u32 *)PSX_RAM(0x800201D0), tex++);
     }
     for (i = 0; i < D_801B3960.unk6; i++)
     {
         sprintf(path, "%s%s.%s", "TMS\\", D_801B3828[D_801B38E4[i]], "TMS");
-        func_80166D2C((void *)0x800201D0, path);
-        tpage = bitmapParseContainer((u32 *)0x800201D0, tex++);
+        func_80166D2C((void *)PSX_RAM(0x800201D0), path);
+        tpage = bitmapParseContainer((u32 *)PSX_RAM(0x800201D0), tex++);
     }
     func_8013B478(30, 0);
     if (D_801B3960.unk5 != 0)
@@ -1835,8 +1848,8 @@ void func_80136EA4(void)
                     if (ok)
                     {
                         sprintf(path, "%s%s.%s", "TMS\\", D_801B3828[car], "TMS");
-                        func_80166D2C((void *)0x800201D0, path);
-                        tpage = bitmapParseContainer((u32 *)0x800201D0, tex++);
+                        func_80166D2C((void *)PSX_RAM(0x800201D0), path);
+                        tpage = bitmapParseContainer((u32 *)PSX_RAM(0x800201D0), tex++);
                     }
                 }
             }
@@ -1880,7 +1893,10 @@ void func_80136EA4(void)
     }
     func_8013B478(60, 0);
     sprintf(path, "%s%s.%s", "DMD\\", D_801B379C[D_801B3960.level], "DMD");
-    size = func_80166D2C((void *)0x800201D0, path);
+    size = func_80166D2C((void *)PSX_RAM(0x800201D0), path);
+#ifdef PLATFORM_PC
+    rt_model_relocate((void *)PSX_RAM(0x800201D0)); /* it is not at the address it was made for */
+#endif
     while (size & 3)
     {
         size++;
@@ -1892,12 +1908,12 @@ void func_80136EA4(void)
     {
         base = size;
         sprintf(path, "%s%s.%s", "DMD\\", track, "DMD");
-        size = base + func_80166D2C((void *)(base + 0x800201D0), path);
+        size = base + func_80166D2C((void *)(base + PSX_RAM(0x800201D0)), path);
         while (size & 3)
         {
             size++;
         }
-        func_801313FC((s32 *)(base + 0x800201D0), tex++);
+        func_801313FC((s32 *)(base + PSX_RAM(0x800201D0)), tex++);
     }
     n = 0;
     while (1)
@@ -1908,13 +1924,13 @@ void func_80136EA4(void)
         }
         base = size;
         sprintf(path, "%s%s.%s", "DMD\\", D_801B3828[D_801B38E4[n]], "DMD");
-        size = base + func_80166D2C((void *)(base + 0x800201D0), path);
+        size = base + func_80166D2C((void *)(base + PSX_RAM(0x800201D0)), path);
         while (size & 3)
         {
             size++;
         }
         func_801161F8(D_801B393C[n]);
-        func_801313FC((s32 *)(base + 0x800201D0), tex++);
+        func_801313FC((s32 *)(base + PSX_RAM(0x800201D0)), tex++);
         if (D_801B38E4[n] == 14)
         {
             D_801C34EC->unk127E5 = 0;
@@ -1929,12 +1945,12 @@ void func_80136EA4(void)
         {
             base = size;
             sprintf(path, "%s%s.%s", "DMD\\", D_801B3828[extra[m]], "DMD");
-            size = base + func_80166D2C((void *)(base + 0x800201D0), path);
+            size = base + func_80166D2C((void *)(base + PSX_RAM(0x800201D0)), path);
             while (size & 3)
             {
                 size++;
             }
-            func_801313FC((s32 *)(base + 0x800201D0), tex++);
+            func_801313FC((s32 *)(base + PSX_RAM(0x800201D0)), tex++);
         }
     }
     func_8013B478(90, 0);
@@ -2406,7 +2422,7 @@ s32 func_80138DB8(void)
     if (D_801B3960.level == 5 && D_801B3960.unkA != 0 && D_801B399C.unk0 == 0)
     {
         screenLostALife();
-        func_801369BC(0x800201D0, "SHELL\\CONTSTOP.TIM");
+        func_801369BC(PSX_RAM(0x800201D0), "SHELL\\CONTSTOP.TIM");
         while (!done)
         {
             DrawSync(0);
@@ -2443,11 +2459,11 @@ void func_80138F34(void)
     screenLostALife();
     if (D_801B3960.level == 5)
     {
-        func_801369BC(0x800201D0, "SHELL\\BOSS2.TIM");
+        func_801369BC(PSX_RAM(0x800201D0), "SHELL\\BOSS2.TIM");
     }
     else
     {
-        func_801369BC(0x800201D0, "SHELL\\BOSS3.TIM");
+        func_801369BC(PSX_RAM(0x800201D0), "SHELL\\BOSS3.TIM");
     }
 }
 
@@ -3374,7 +3390,7 @@ static inline void movie(char *path, s32 end, s32 hires) { func_8013B28C(path, e
 void func_8013AFF8(void)
 {
     char path[40];
-    u_long *image = (u_long *)0x800201D0;
+    u_long *image = (u_long *)PSX_RAM(0x800201D0);
     s32 ends[17] = {
         488, 487, 479, 504, 498, 486, 486, 504, 490, 515, 472, 120, 338, 338, 338, 338, 338};
     s32 i;
@@ -3540,7 +3556,11 @@ void func_8013B5A4(s32 v)
     {
         return;
     }
+#ifdef PLATFORM_PC
+    rt_overlay_load(name);
+#else
     func_80166D2C((void *)D_800F4580, name);
+#endif
 }
 
 s32 func_8013B690(void)

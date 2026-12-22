@@ -15,16 +15,20 @@ extern "C"
 
 s32 D_801C3654 = 4800;
 s32 D_801C3658 = 4800;
-RenderSpad *D_801C365C = (RenderSpad *)0x1F800000;
+RenderSpad *D_801C365C = (RenderSpad *)PSX_SPAD(0x1F800000);
 s32 D_801C3660 = 0;
 s32 D_801C3664 = 1;
 s32 D_801C3668 = 0;
-RenderSpad *D_801C366C = (RenderSpad *)0x1F800000;
+RenderSpad *D_801C366C = (RenderSpad *)PSX_SPAD(0x1F800000);
 
+#ifdef PLATFORM_PC
+RenderLists rt_render_lists;
+#else
 u32 D_801BC2B8[1100];
 LightRec D_801BD3E8[240];
 LightRec D_801BE6A8[240];
 MATRIX D_801BF968[150];
+#endif
 s32 D_801C0C28[1200];
 s32 D_801C1EE8[340];
 HdpKindFn D_801C2438[16];
@@ -89,7 +93,7 @@ void func_8016CD60(Car *cs)
     D_801C3654 = D_801C3658;
     func_8016D9A0(func_8017985C());
     ((void (*)(Car *))func_8016EB48)(cs);
-    n = ((AnimSpad *)0x1F800000)->lights;
+    n = ((AnimSpad *)PSX_SPAD(0x1F800000))->lights;
     D_801C3684[0] = 0;
     D_801C3684[1] = 0;
     D_801C38D8 = n;
@@ -523,7 +527,7 @@ void func_8016D9A0(s32 a)
 
 void func_8016DA7C(RenderFrame *f, s32 v)
 {
-    RenderSpad *spad = (RenderSpad *)0x1F800000;
+    RenderSpad *spad = (RenderSpad *)PSX_SPAD(0x1F800000);
 
     func_8016D9A0(v);
     func_8016DC60();

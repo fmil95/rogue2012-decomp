@@ -5,7 +5,11 @@
 extern "C"
 {
 
+#ifdef PLATFORM_PC
+PadRec D_801BC218[4]; /* func_8016B614 clears four */
+#else
 PadRec D_801BC218[2];
+#endif
 u32 *D_801C3650;
 
 static s32 D_801C3888;
@@ -21,6 +25,12 @@ static s32 D_801C38AC;
 static s32 D_801C38B0;
 static u8 D_801C38B4[4];
 static u8 D_801C38B8;
+#ifdef PLATFORM_PC
+/* the cars that no one plays have player -1, and what is around the array makes that controller 0 */
+#define PAD_OF(player) ((u32)(player) < 4 ? D_801C38B4[player] : 0)
+#else
+#define PAD_OF(player) D_801C38B4[player]
+#endif
 static s32 D_801C38BC[2];
 static s32 D_801C38C4[2];
 static s32 D_801C38CC[2];
@@ -32,6 +42,7 @@ static s32 D_801F3298[4];
  * hdp_walk2.s; the kinds it does not handle share an address */
 void hdpInitKindTable2(HdpKindFn *table)
 {
+#ifndef PLATFORM_PC /* only the asm walkers use the tables */
     table[0] = hdp2Kind0;
     table[1] = hdp2Kind1;
     table[2] = hdp2Kind2;
@@ -48,6 +59,7 @@ void hdpInitKindTable2(HdpKindFn *table)
     table[13] = hdp2Kind13;
     table[14] = hdp2Kind14;
     table[15] = hdp2Kind15;
+#endif
 }
 
 void func_8016B1F0(s32 *p)
@@ -222,7 +234,7 @@ u8 func_8016B6DC(s32 button, s32 v)
     }
     if (D_801C38B8 == 1)
     {
-        v = D_801C38B4[v];
+        v = PAD_OF(v);
     }
     if (D_801C38B8 == 0)
     {
@@ -466,7 +478,7 @@ void func_8016BD94(s32 i, u8 v)
 
 s32 func_8016BDA8(s32 i)
 {
-    return D_801C38B4[i] < 2;
+    return PAD_OF(i) < 2;
 }
 
 /* the type of the controller */
@@ -590,7 +602,7 @@ s32 func_8016C10C(s32 i)
 {
     if (D_801C38B8 == 1)
     {
-        i = D_801C38B4[i];
+        i = PAD_OF(i);
     }
     return D_801BC218[i].b[0] == 0;
 }

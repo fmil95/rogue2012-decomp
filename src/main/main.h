@@ -38,11 +38,20 @@ typedef union AnimHdr
     u32 word;
     struct
     {
+#ifdef PLATFORM_PC
+        /* MSVC would start a word at each change of type */
+        u16 kind : 4;
+        u16 type : 12;
+        u8 unk2;
+        u8 count : 7;
+        u8 unk3_7 : 1;
+#else
         u32 kind : 4; /* 3 timed frames, 9 step list */
         u32 type : 12;
         u8 unk2;
         u32 count : 7; /* frames */
         u32 unk3_7 : 1;
+#endif
     } f;
 } AnimHdr;
 
@@ -1230,8 +1239,8 @@ typedef struct DrawSpad
     DR_MODE unk6C;
 } DrawSpad;
 
-#define DRAW_SPAD ((DrawSpad *)0x1F800000)
-#define HDP_SPAD  ((HdpSpad *)0x1F800000)
+#define DRAW_SPAD ((DrawSpad *)PSX_SPAD(0x1F800000))
+#define HDP_SPAD  ((HdpSpad *)PSX_SPAD(0x1F800000))
 
 typedef struct Flyer
 {
@@ -1421,7 +1430,9 @@ typedef struct Hud
     DR_MODE unk1CC8[12][2];
     u8 barOn[2];
     s8 barTime[2];
+#ifndef PLATFORM_PC /* no size */
     u8 pad1DEC[0x1DEC - 0x1DEC];
+#endif
     Icon unk1DEC[4];
     DR_MODE unk1FEC[2][2][2];
     Icon unk204C[2];

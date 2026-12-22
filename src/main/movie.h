@@ -21,7 +21,7 @@ extern "C"
 #endif
 
 void movieBuffersInit(DECENV *dec, s32 id, s32 x, s32 y, s32 x2, s32 y2, s32 x3, s32 y3);
-void movieStrInit(CdlLOC *loc, void (*callback)());
+void movieStrInit(CdlLOC *loc, void (*callback)(ANYARGS));
 void movieStrCallback(void);
 s32 movieStrNextVlc(DECENV *dec, u32 end);
 u_long *movieStrNext(DECENV *dec, u32 end);

@@ -14,7 +14,7 @@ u8 D_801BC150[32] = {
 s32 D_801C3614 = 0;
 Car *D_801C3618 = 0;
 DbScanRec *D_801C361C = (DbScanRec *)D_801BC2B8;
-DbScanRec *D_801C3620 = (DbScanRec *)0x1F800000;
+DbScanRec *D_801C3620 = (DbScanRec *)PSX_SPAD(0x1F800000);
 
 static s32 D_801C386C;
 static s32 D_801C3870;

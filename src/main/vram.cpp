@@ -203,7 +203,7 @@ s32 vramUploadClut(s32 w, s32 h, u_long *img, s32 col, s32 row)
 
 void func_801313FC(s32 *f, s32 b)
 {
-    s32 delta = (s32)f - (s32)0x800201D0;
+    s32 delta = (s32)f - (s32)0x800201D0 /* the address the file was made for */;
     s32 *p;
     u32 i, n;
     Obj *o;
