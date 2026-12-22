@@ -36,6 +36,18 @@ typedef union Point
     u32 xy;
 } Point;
 
+/* A corner on its way from the GTE to a packet. The PC build can draw polygons from where their corners
+ * are before rounding (stable geometry), and has to know about each copy. */
+#ifdef PLATFORM_PC
+#define COPY_XY(to, p)     ((to) = (p).xy, psx_exact_copy(&(to), &(p)))
+#define MOVED_XY(to, p)    psx_exact_moved(&(to), &(p)) /* `to` was made from p by moving it */
+#define LOAD_SXY3(a, b, c) psx_exact_ldsxy3(&(a), &(b), &(c))
+#else
+#define COPY_XY(to, p)     ((to) = (p).xy)
+#define MOVED_XY(to, p)
+#define LOAD_SXY3(a, b, c) gte_ldsxy3((a).xy, (b).xy, (c).xy)
+#endif
+
 static inline s32 max2(s32 a, s32 b) { return a < b ? b : a; }
 static inline s32 min2(s32 a, s32 b) { return a < b ? a : b; }
 static inline s32 max3(s32 a, s32 b, s32 c) { return max2(max2(a, b), c); }

@@ -226,7 +226,25 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                     gte_stopz(&mac);
                     if (mac < 0)
                     {
+#ifdef PLATFORM_PC
+                        /* a bent quad's other half may still face the camera, and leaves a crack. With
+                         * stable geometry that half stays, the first one folded away */
+                        if (!(flags & 1) || !psx_exact_has(&s[0]))
+                        {
+                            continue;
+                        }
+                        gte_ldv0(&verts[(s32)poly[2] >> 16]);
+                        gte_rtps();
+                        gte_nclip();
+                        gte_stopz(&mac);
+                        if (mac >= 0)
+                        {
+                            continue;
+                        }
+                        COPY_XY(s[0].xy, s[1]);
+#else
                         continue;
+#endif
                     }
                 }
                 if (flags & 1)
@@ -270,6 +288,12 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 {
                     continue;
                 }
+#ifdef PLATFORM_PC
+                Point end[2];
+
+                COPY_XY(end[0].xy, s[0]);
+                COPY_XY(end[1].xy, s[1]);
+#endif
                 a = ratan2(s[0].c.y - s[1].c.y, s[0].c.x - s[1].c.x);
                 bw = beamWidth(size, screen, z[0]);
                 dx = bw * rsin(a) / 4096;
@@ -282,6 +306,10 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 s[1].c.y = s[0].c.y + dy;
                 s[0].c.x = s[0].c.x + dx;
                 s[0].c.y = s[0].c.y - dy;
+                MOVED_XY(s[0], end[0]);
+                MOVED_XY(s[1], end[0]);
+                MOVED_XY(s[2], end[1]);
+                MOVED_XY(s[3], end[1]);
             }
             else
             {
@@ -300,21 +328,30 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 {
                     continue;
                 }
+#ifdef PLATFORM_PC
+                Point middle;
+
+                COPY_XY(middle.xy, s[3]);
+#endif
                 sw = spriteSize((s32)poly[1] >> 16, screen, z[0]);
                 sh = spriteSize((s16)poly[2], screen, z[0]);
                 s[0].c.x = s[2].c.x = s[3].c.x - sw;
                 s[0].c.y = s[1].c.y = s[3].c.y - sh;
                 s[1].c.x = s[3].c.x = s[0].c.x + sw * 2;
                 s[2].c.y = s[3].c.y = s[0].c.y + sh * 2;
+                MOVED_XY(s[0], middle);
+                MOVED_XY(s[1], middle);
+                MOVED_XY(s[2], middle);
+                MOVED_XY(s[3], middle);
             }
 
             q = p + 2;
-            q[0] = s[0].xy;
-            q[stride] = s[1].xy;
-            q[stride * 2] = s[2].xy;
+            COPY_XY(q[0], s[0]);
+            COPY_XY(q[stride], s[1]);
+            COPY_XY(q[stride * 2], s[2]);
             if (flags & 1)
             {
-                q[stride * 3] = s[3].xy;
+                COPY_XY(q[stride * 3], s[3]);
             }
             if (flags & PRIM_TEXTURED)
             {
@@ -629,7 +666,7 @@ void func_800F1684(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                         }
                         if (!PRIM_TWO_SIDED(flags))
                         {
-                            gte_ldsxy3(c->s.xy, d->s.xy, b->s.xy);
+                            LOAD_SXY3(c->s, d->s, b->s);
                             gte_nclip();
                             gte_stopz(&mac);
                             if (mac <= 0)
@@ -663,14 +700,14 @@ void func_800F1684(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                         zB = zmax(c, d, cut ? a : b) >> MSPAD->shift;
                         if (!PRIM_TWO_SIDED(flags))
                         {
-                            gte_ldsxy3(a->s.xy, (cut ? d : c)->s.xy, b->s.xy);
+                            LOAD_SXY3(a->s, (cut ? d : c)->s, b->s);
                             gte_nclip();
                             gte_stopz(&mac);
                             if (mac <= 0)
                             {
                                 parts &= 2;
                             }
-                            gte_ldsxy3(c->s.xy, d->s.xy, (cut ? a : b)->s.xy);
+                            LOAD_SXY3(c->s, d->s, (cut ? a : b)->s);
                             gte_nclip();
                             gte_stopz(&mac);
                             if (mac <= 0)
@@ -738,7 +775,7 @@ void func_800F1684(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                     q = p + 2;
                     for (k = 0; k < n; k++, q += stride)
                     {
-                        *q = pt[t[k]]->s.xy;
+                        COPY_XY(*q, pt[t[k]]->s);
                     }
                     if (flags & PRIM_TEXTURED)
                     {
@@ -850,7 +887,7 @@ void func_800F1684(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 /* with rows of two corners there may be three left, and the original loses its place */
                 MeshPoint *from = &cur[mesh->cols + left - min2(left, 2) + i];
 
-                last[i].s.xy = from->s.xy;
+                COPY_XY(last[i].s.xy, from->s);
                 last[i].uvz = from->uvz;
                 last[i].color = from->color;
             }

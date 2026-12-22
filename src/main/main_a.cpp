@@ -64,10 +64,10 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim)
         {
             return;
         }
-        xy[0] = s[0].xy;
-        xy[stride] = s[1].xy;
-        xy[stride * 2] = s[2].xy;
-        xy[stride * 3] = s[3].xy;
+        COPY_XY(xy[0], s[0]);
+        COPY_XY(xy[stride], s[1]);
+        COPY_XY(xy[stride * 2], s[2]);
+        COPY_XY(xy[stride * 3], s[3]);
         otz = otIndex(otz >> PSPAD->shift, flags);
         break;
     }
@@ -94,6 +94,10 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim)
         setXY0((POLY_F3 *)(xy + stride - 2), x + w * 2, y);
         setXY0((POLY_F3 *)(xy + stride * 2 - 2), x, y + h * 2);
         setXY0((POLY_F3 *)(xy + stride * 3 - 2), x + w * 2, y + h * 2);
+        MOVED_XY(xy[0], s);
+        MOVED_XY(xy[stride], s);
+        MOVED_XY(xy[stride * 2], s);
+        MOVED_XY(xy[stride * 3], s);
         break;
     }
     case KIND_BEAM:
@@ -129,6 +133,10 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim)
         xy[stride] = BEAM_XY(s[0].c.x - dx, s[0].c.y + dy);
         xy[stride * 2] = BEAM_XY(s[1].c.x + dx, s[1].c.y - dy);
         xy[stride * 3] = BEAM_XY(s[1].c.x - dx, s[1].c.y + dy);
+        MOVED_XY(xy[0], s[0]);
+        MOVED_XY(xy[stride], s[0]);
+        MOVED_XY(xy[stride * 2], s[1]);
+        MOVED_XY(xy[stride * 3], s[1]);
         break;
     }
     case KIND_LINE:

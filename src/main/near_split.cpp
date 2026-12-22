@@ -101,6 +101,7 @@ void renderNearPolys(void *frame, u32 *rest, s32 count)
         u32 *ot, *next;
         u32 *c0, *c1, *c2, *c3;
         s32 k;
+        s32 parts = 4;
 
         p[0] = near_->packet;
         p[1] = (u32 *)f->unk8;
@@ -115,6 +116,20 @@ void renderNearPolys(void *frame, u32 *rest, s32 count)
         c1 = c0 + stride;
         c2 = c1 + stride;
         c3 = c2 + stride;
+#ifdef PLATFORM_PC
+        /* with stable geometry its texture does not bend: it stays whole */
+        if (psx_exact_has(c0) && psx_exact_has(c1) && psx_exact_has(c2) && (!quad || psx_exact_has(c3)))
+        {
+            if (flags & PRIM_TEXTURED)
+            {
+                tpage = c1[1] >> 16;
+            }
+            parts = 1;
+            p[3] = p[0];
+            next = p[1];
+            goto link;
+        }
+#endif
         if (quad)
         {
             u32 m02 = midPoint(*c0, *c2);
@@ -176,16 +191,19 @@ void renderNearPolys(void *frame, u32 *rest, s32 count)
             p[1][1] = p[2][1] = p[3][1] = *c0;
         }
 
+        next = p[3] + len;
+#ifdef PLATFORM_PC
+    link:
+#endif
         /* the last one linked is the first one drawn */
         ot = (u32 *)f->ot + near_->z;
-        next = p[3] + len;
         if (flags & PRIM_WINDOW)
         { /* back to the frame's own window after it */
             *(DR_MODE *)next = DRAW_SPAD->plain;
             linkPrim(ot, next, 2);
             next += 3;
         }
-        for (k = 0; k < 4; k++)
+        for (k = 0; k < parts; k++)
         {
             linkPrim(ot, p[k], len - 1);
         }
