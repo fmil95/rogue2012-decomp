@@ -173,6 +173,30 @@ static inline s32 l2_armed(Player *c)
 #ifdef PLATFORM_PC
 #define OR_KEY(key) || (keys & (key))
 static u32 rt_turbo; /* for func_801302A4 */
+
+/* E, R1 on the keyboard, upgrades the weapon chosen, as L2 does, where weapons are upgraded: the conditions are
+ * func_8012A5F0's. As long as it is held after that, it is not R1 */
+static void upgradeKey(Player *c, u32 keys)
+{
+    static s32 held[4];
+    s32 *upgrading = &held[c->unk7D0 & 3];
+    Game *g = D_801C34EC;
+
+    if (!(keys & PSX_KEY_USE))
+    {
+        *upgrading = 0;
+    }
+    if ((keys & PSX_KEY_USE_START) && g->unk123F8 != 0 && g->unk12408 != 0 && g->unk12408->unk7C4 == c->unk7C4 &&
+        c->weapons.unk41 != 0 && (s8)c->weapons.unk42 == 50)
+    {
+        *upgrading = 1;
+        c->unkB8 = 1; /* for one frame, and so one upgrade */
+    }
+    if (*upgrading)
+    {
+        c->unkB6 = (keys & PSX_KEY_WEAPON_UP) != 0;
+    }
+}
 #else
 #define OR_KEY(key)
 #endif
@@ -212,6 +236,9 @@ void func_8012F320(Player *c)
     c->unkB6 = func_8016B6DC(8, pad) OR_KEY(PSX_KEY_WEAPON_UP);
     c->unkB7 = func_8016B6DC(4, pad) OR_KEY(PSX_KEY_WEAPON_DOWN);
     c->unkB8 = func_8016B6DC(1, pad);
+#ifdef PLATFORM_PC
+    upgradeKey(c, keys);
+#endif
     if (l2_armed(c))
     {
         c->unkBA = func_8016B6DC(0x10, pad);

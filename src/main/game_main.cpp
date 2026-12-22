@@ -3454,17 +3454,17 @@ void func_8013AF7C(s32 a, s32 loud)
 }
 
 #ifdef PLATFORM_PC
-/* The disc has music for the credits (MUSIC\CREDIT.DA, track 16), but the drive could not play it and read the
- * pictures. Here it plays, and fades out with the last picture, a little before the track would start again */
-#define CREDITS_TRACK 16
-#define CREDITS_FADE 4350 /* in vertical blanks, of the 4800 that the credits take */
+/* The credits had no music: the drive could not play it and read the pictures. The disc has their song, though, as
+ * its last track, which nothing plays (MUSIC\BLANK.DA; CREDIT.DA is what Funtopia plays). It is longer than the
+ * credits, and fades out with the last picture */
+#define CREDITS_TRACK 17
+#define CREDITS_FADE 4590 /* in vertical blanks, of the 4800 that the credits take */
 
 static void creditsVolume(s32 tick)
 {
     s32 left = tick < CREDITS_FADE ? 200 : tick < CREDITS_FADE + 200 ? CREDITS_FADE + 200 - tick : 0;
 
-    /* as loud as in the level that has the same track */
-    set_music_volume(func_8013B594() * func_8013C98C(D_801C34F4, 4) / 127 * left / 200);
+    set_music_volume(func_8013B594() * left / 200);
 }
 #endif
 
@@ -3507,8 +3507,11 @@ void func_8013AFF8(void)
     screenDisplayImage(0, image, 0, 0);
     screenDisplayImage(1, image, 0, 0);
 #ifdef PLATFORM_PC
-    creditsVolume(0);
-    D_801C34F8->play(CREDITS_TRACK);
+    if (rt_credits_music())
+    {
+        creditsVolume(0);
+        D_801C34F8->play(CREDITS_TRACK);
+    }
 #endif
     for (i = 0; i < 8; i++)
     {
@@ -3520,7 +3523,7 @@ void func_8013AFF8(void)
             VSync(0);
             screenDisplayImage(1, image, 0, 0);
 #ifdef PLATFORM_PC
-            if (i * 600 + 600 - wait >= CREDITS_FADE)
+            if (rt_credits_music() && i * 600 + 600 - wait >= CREDITS_FADE)
             {
                 creditsVolume(i * 600 + 600 - wait);
             }
