@@ -67,7 +67,26 @@ void func_8016B4CC(Rec12 *p, s32 n, s32 *last) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B504);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B574);
+/* take entry i out of the list of the used ones */
+void func_8016B574(Rec12 *p, s32 i, s32 *head) {
+    Rec12 *q = &p[i];
+
+    if (q->unk0 == 1) {
+        s32 next = q->unk8;
+
+        if (next != -1) {
+            p[next].unk4 = q->unk4;
+        }
+        if (i == *head) {
+            *head = q->unk8;
+        } else {
+            p[q->unk4].unk8 = q->unk8;
+        }
+        q->unk8 = -1;
+        q->unk4 = -1;
+        q->unk0 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B614);
 
@@ -426,7 +445,29 @@ void animPickPeriod(Anim *a, s32 on) {
     a->period = v;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016D6BC);
+/* put a step list at step n */
+void func_8016D6BC(AnimSteps *s, u32 n) {
+    s32 ok = 0;
+
+    if (s && n < s->hdr.f.count) {
+        u32 k = s->hdr.word;
+
+        k &= 0xF;
+        ok = k == 9;
+    }
+    if (ok) {
+        s32 hit;
+
+        s->cur = n;
+        hit = 0;
+        if (s->child) {
+            hit = s->cur == s->trigger;
+        }
+        if (hit) {
+            animControl(s->child, s->child_frame);
+        }
+    }
+}
 
 void animControl(void *p, s32 mode) {
     AnimSteps *s = (AnimSteps *)p;

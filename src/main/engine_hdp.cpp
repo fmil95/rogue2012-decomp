@@ -42,7 +42,15 @@ void func_8016A3B8(s32 v) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_hdp", func_8016A3C4);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_hdp", func_8016A5A0);
+/* is the point behind the hit plane? */
+void func_8016A5A0(s32 *pos, U14B *out) {
+    if ((pos[0] * D_801BC1F8.x + pos[1] * D_801BC1F8.y + pos[2] * D_801BC1F8.z) / 4096 + D_801BC1F8.d > 0) {
+        out->unk0 = 1;
+        out->unk2 = D_801BC1F8.unkE;
+        out->unk1 = 0;
+        out->unk14 = 0;
+    }
+}
 
 void func_8016A630(void) {
 }

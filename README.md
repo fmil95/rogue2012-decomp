@@ -152,7 +152,7 @@ functions. Being library code, it stays as asm (`asm/movie/`) and has nothing to
    `include/psyq44/bin/cc1plpsx.exe` exists), or run `make PSYQ44=/path/to/psyq_4.4`.
    `make` checks its md5 against `tools/psyq44_cc1plpsx.md5`.
    Everything is built with `cc1plpsx.exe -O2 -fvolatile`: the level overlays with ASPSX 2.67, `SLUS_006.43` with
-   `-G8` and ASPSX 2.56 (`funcs_a` without `-fvolatile`, `timer` with `-G0`).
+   `-G8 -fno-builtin` and ASPSX 2.56 (`funcs_a` without `-fvolatile`, `timer` with `-G0`).
    PRINTVER on `SLUS_006.43` reports libmcrd 4.2.1.0, libapi 4.1.2.0, libpad 4.1.1.0 and the rest 4.1.0.0 for the
    linked Sony libraries (unchanged libs keep their old stamp); `MOVIE.BIN`: libpress 3.6.1.0.
 

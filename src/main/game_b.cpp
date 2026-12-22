@@ -22,9 +22,44 @@ INCLUDE_ASM("asm/main/nonmatchings/game_b", func_8012F320);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_b", func_8012FF6C);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_b", func_80130198);
+void func_80130198(Player *p, s32 *a, s32 *b, u8 *c, u8 *d) {
+    *b = 0;
+    *a = *a + p->unk7D4;
+    if (*a < 20) {
+        s32 r = 0;
 
-INCLUDE_ASM("asm/main/nonmatchings/game_b", func_80130218);
+        if (!*c) {
+            r = *d == 0;
+        }
+        if (r) {
+            *c = 1;
+        }
+    } else if (!*d) {
+        *c = 0;
+        *d = 0;
+    }
+}
+
+void func_80130218(Player *p, s32 *a, s32 *b, u8 *c, u8 *d) {
+    *a = 0;
+    *b = *b + p->unk7D4;
+    if (*b > 20) {
+        s32 r = 0;
+
+        if (*c) {
+            r = 1;
+        } else if (*d) {
+            r = 1;
+        }
+        if (r) {
+            *c = 0;
+            *d = 0;
+        }
+    } else if (*c) {
+        *c = 0;
+        *d = 1;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_b", func_801302A4);
 

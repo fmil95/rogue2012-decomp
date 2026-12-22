@@ -7,6 +7,7 @@ s32 D_801C3614;
 Car *D_801C3618;
 DbScanRec *D_801C361C;
 DbScanRec *D_801C3620;
+s32 D_801C3624;
 s32 D_801C3634;
 s32 D_801C3638;
 s16 D_801C363C;
@@ -50,7 +51,19 @@ void clutAnimStartSweep(s32 id, s32 sub, s32 rate) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80163A60);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80163B54);
+void func_80163B54(void) {
+    s32 i;
+    ClutAnim *a;
+
+    for (i = 0, a = D_801ECB48; i < 7; i++, a++) {
+        if (a->active) {
+            if ((u32)a->def->type < 9) {
+                clutAnimStepCycle(a);
+                clutAnimStepCycle(a);
+            }
+        }
+    }
+}
 
 /* palette animation types 0/3: rotate the palette by one colour, ping-ponging the two buffers */
 void clutAnimStepCycle(ClutAnim *a) {
@@ -191,7 +204,21 @@ void func_80164168(Car *cs) {
     cs->next = head;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", csReset);
+void csReset(Car *cs) {
+    cs->obj = 0;
+    cs->light = func_8016F210(0);
+    *(u32 *)&cs->unk8 = 0x808080;
+    cs->unkC = 1;
+    cs->unkD = 1;
+    cs->next = 0;
+    cs->rot.vx = 0;
+    cs->rot.vy = 0;
+    cs->rot.vz = 0;
+    cs->pos.vx = 0;
+    cs->pos.vy = 0;
+    cs->pos.vz = 0;
+    memcpy(&cs->mat, D_801BC150, sizeof(MATRIX));
+}
 
 Car *csAlloc(void) {
     Car *cs;
@@ -277,7 +304,23 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801643F8);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", MulRotMatrix0);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80164D98);
+void func_80164D98(void) {
+    s32 i;
+    Car *cs;
+
+    for (i = 0; i < 8; i++) {
+        cs = csAlloc();
+        D_801F2360[i].cs = cs;
+        func_80164168(cs);
+        csSetDrawEnable(D_801F2360[i].cs, 0);
+        D_801F2360[i].active = 0;
+    }
+    for (i = 0; i < 4; i++) {
+        D_801F25E0[i].active = 0;
+    }
+    csReset(&D_801F2480);
+    csReset(&D_801F2530);
+}
 
 void debrisClear(void) {
     s32 i;
@@ -337,7 +380,24 @@ void func_801661D4(s32 *p) {
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166234);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166340);
+/* number the primitives of a sprite 0 to 7, in turn */
+void func_80166340(SpriteSource *source) {
+    PrimHead *prim;
+    s32 i;
+
+    if (D_801C3624 < 0) {
+        D_801C3624 = 0;
+    }
+    prim = (PrimHead *)source->prims;
+    for (i = 0; i < source->count; i++) {
+        prim->order = D_801C3624;
+        D_801C3624++;
+        if (D_801C3624 >= 8) {
+            D_801C3624 = 0;
+        }
+        prim = (PrimHead *)((u32 *)prim + prim->len);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", SetLightMatrix);
 
@@ -397,7 +457,20 @@ s32 func_801668E0(s32 unused, s32 i) {
     return --D_801F2E40[i];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80166908);
+s32 func_80166908(u8 *buf, char *name) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (!D_801BC170[i]) {
+            D_801BC170[i] = 1;
+            D_801F2E50[i] = func_80166D2C((u32)buf, name);
+            D_801F2E40[i] = buf;
+            buf[D_801F2E50[i]] = 0xFF;
+            return i;
+        }
+    }
+    return -1;
+}
 
 void func_801669B4(s32 i) {
     D_801BC170[i] = 0;
@@ -510,7 +583,7 @@ s32 fileioAsyncReadCompleted(void) {
     return CdReadSync(1, result) == 0;
 }
 
-s32 func_80166D24(void) {
+s32 func_80166D24(...) {
     return 0;
 }
 
@@ -613,13 +686,42 @@ void func_80167104(s32 font) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80167154);
+void func_80167154(s32 font) {
+    SPRT *s = &D_801BC180[font].sprite;
+
+    switch (font) {
+    case 0:
+        D_801BC180[0].r = 47;
+        D_801BC180[0].g = 82;
+        D_801BC180[0].b = 37;
+        s->r0 = 47;
+        s->g0 = 82;
+        s->b0 = 37;
+        break;
+    case 1:
+        D_801BC180[1].r = 62;
+        D_801BC180[1].g = 230;
+        D_801BC180[1].b = 46;
+        s->r0 = 62;
+        s->g0 = 230;
+        s->b0 = 46;
+        break;
+    case 2:
+        D_801BC180[2].r = 120;
+        D_801BC180[2].g = 130;
+        D_801BC180[2].b = 160;
+        s->r0 = 120;
+        s->g0 = 130;
+        s->b0 = 160;
+        break;
+    }
+}
 
 void func_80167208(s32 font, u8 v) {
     D_801BC180[font].unk2 = v;
 }
 
-void fontPrintXY(s32 font, s16 x, s16 y, char *text) {
+void fontPrintXY(s32 font, s32 x, s32 y, char *text) {
     D_801C363C = x;
     D_801C363E = y;
     fontPrint(font, text);
@@ -653,7 +755,25 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80167698);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_80167844);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", func_801679F0);
+/* place the sprite of a character at the cursor */
+void func_801679F0(SPRT *s, s32 font, u8 c) {
+    FontState *f = &D_801BC180[font];
+    s32 n, row, col;
+    s16 x;
+
+    if (c >= 'a' && c <= 'z') {
+        c -= 0x20;
+    }
+    n = c - 0x21;
+    row = n >> 5;
+    col = n - row * 32;
+    s->u0 = f->cellW * col;
+    s->v0 = f->v0 + f->h * row;
+    x = D_801C363C;
+    s->x0 = x;
+    s->y0 = D_801C363E;
+    D_801C363C = x + (f->w + f->unk2);
+}
 
 /* upload a 16-colour CLUT to (x, y) */
 u16 Load4BitClut(u_long *clut, s32 x, s32 y) {

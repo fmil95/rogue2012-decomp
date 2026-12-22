@@ -7,7 +7,22 @@ s32 D_801C3698;
 s32 D_801C369C;
 s32 D_801C3908[2];
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_80178CB8);
+void func_80178CB8(void) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        D_801C38F8[i] = 0;
+        D_801C3900[i] = 0;
+        D_801C3908[i] = 1;
+        D_801F5090[i].unk0 = 0;
+        D_801F5090[i].unk4 = 0;
+    }
+    func_8017942C();
+    D_801C30D4[2] = 0;
+    D_801C30D4[1] = 0;
+    D_801C30D4[0] = 0;
+    D_801C369C = 0;
+}
 
 void viewCreate(ViewEnv *env, s32 mode, s32 i) {
     s32 w, h, x, y, dw, dh;
@@ -187,7 +202,12 @@ void viewGetCentre(s32 i, s32 *x, s32 *y) {
     *y = D_801C2E34[D_801C3908[i]].h / 2;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/view", func_801796BC);
+void func_801796BC(s32 i, s32 *x, s32 *y, s32 *w, s32 *h) {
+    *x = D_801C2E34[D_801C3908[i]].x;
+    *y = D_801C2E34[D_801C3908[i]].y;
+    *w = D_801C2E34[D_801C3908[i]].w;
+    *h = D_801C2E34[D_801C3908[i]].h;
+}
 
 s32 func_8017976C(void) {
     return D_801C369C;

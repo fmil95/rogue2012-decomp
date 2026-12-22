@@ -29,7 +29,19 @@ void func_80179C1C(AnimPlayer *a, s32 b, s32 c, s32 d) {
     func_80179BC0(a, b);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_80179C74);
+/* offsets to addresses */
+void func_80179C74(U1C *p, s32 base) {
+    s32 i;
+
+    p->unk8 += base;
+    p->unkC += base;
+    p->unk14 += base;
+    for (i = 0; i < p->count; i++) {
+        if (p->unk18[i]) {
+            p->unk18[i] += base;
+        }
+    }
+}
 
 void func_80179CF8(AnimPlayer *a, u8 v) {
     a->unk1EC = v;

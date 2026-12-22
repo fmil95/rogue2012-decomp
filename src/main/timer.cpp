@@ -2,7 +2,18 @@
 
 extern "C" {
 
-INCLUDE_ASM("asm/main/nonmatchings/timer", func_80178810);
+/* start root counter 2, which counts time */
+void func_80178810(void) {
+    D_801C2DF0 = 0;
+    EnterCriticalSection();
+    D_801F5088 = OpenEvent(RCntCNT2, EvSpINT, EvMdINTR, (long (*)())func_80178AB0);
+    ExitCriticalSection();
+    EnableEvent(D_801F5088);
+    SetRCnt(RCntCNT2, 0xFFFF, RCntMdINTR);
+    StartRCnt(RCntCNT2);
+    D_801C2DE0 = 0;
+    D_801F508C = 60;
+}
 
 void func_801788A0(void) {
     StopRCnt(RCntCNT2);

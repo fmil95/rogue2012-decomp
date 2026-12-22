@@ -41,7 +41,7 @@ typedef struct Obj {
 
 typedef struct Car {
     Obj *obj;
-    u8 pad4[0x8 - 0x4];
+    void *light; /* its light environment */
     u8 unk8;
     u8 unk9;
     u8 unkA;
@@ -66,7 +66,11 @@ typedef struct Weapons {
     s32 unk8;
     u8 padC[0x28 - 0xC];
     s32 unk28;
-    u8 pad2C[0x43 - 0x2C];
+    u8 pad2C[0x3E - 0x2C];
+    u8 unk3E;
+    u8 pad3F[0x40 - 0x3F];
+    u8 unk40;
+    u8 pad41[0x43 - 0x41];
     s8 unk43[9];
     s8 unk4C[9];
 } Weapons;
@@ -117,17 +121,27 @@ typedef struct Player {
     s16 unk154;
     u8 pad156[0x15C - 0x156];
     s16 unk15C;
-    u8 pad15E[0x160 - 0x15E];
+    s16 unk15E;
     s16 unk160;
     u8 pad162[0x17E - 0x162];
     s16 unk17E;
     u8 pad180[0x182 - 0x180];
     s16 unk182;
-    u8 pad184[0x19E - 0x184];
+    u8 pad184[0x196 - 0x184];
+    u8 unk196;
+    u8 pad197[0x198 - 0x197];
+    u8 unk198;
+    u8 unk199;
+    u8 unk19A;
+    u8 pad19B[0x19D - 0x19B];
+    u8 unk19D;
     u8 unk19E;
-    u8 pad19F[0x1A2 - 0x19F];
+    u8 unk19F;
+    u8 pad1A0[0x1A1 - 0x1A0];
+    u8 unk1A1;
     u8 unk1A2;
-    u8 pad1A3[0x1E4 - 0x1A3];
+    u8 unk1A3;
+    u8 pad1A4[0x1E4 - 0x1A4];
     Vec3 unk1E4; /* position */
     u8 pad1F0[0x1F8 - 0x1F0];
     s32 unk1F8;
@@ -176,19 +190,25 @@ typedef struct Player {
     u8 pad7BC[0x7C0 - 0x7BC];
     s32 unk7C0;
     s32 unk7C4;
-    u8 pad7C8[0x7CC - 0x7C8];
+    s32 unk7C8;
     s32 unk7CC;
     s32 unk7D0;
     s32 unk7D4;
     u8 pad7D8[0x7DC - 0x7D8];
     s32 score;
-    u8 pad7E0[0x7F4 - 0x7E0];
+    u8 pad7E0[0x7E4 - 0x7E0];
+    s32 unk7E4;
+    s32 unk7E8;
+    s32 unk7EC;
+    s32 unk7F0;
     s32 unk7F4;
     u8 pad7F8[0x808 - 0x7F8];
     s32 unk808;
     u8 pad80C[0x818 - 0x80C];
     s32 unk818;
-    u8 pad81C[0x82A - 0x81C];
+    u8 pad81C[0x820 - 0x81C];
+    u8 unk820;
+    u8 pad821[0x82A - 0x821];
     u8 unk82A;
     u8 unk82B;
     u8 pad82C[0x870 - 0x82C];
@@ -217,16 +237,39 @@ typedef struct Camera {
 } Camera;
 
 /* points of a path */
+/* 32 bytes: a point, the ones it leads to and the stretch it is in */
 typedef struct GamePathPt {
     Vec3 pos;
-    u8 padC[0x20 - 0xC];
+    s16 link[8];
+    u8 unk1C;
+    s8 node;
+    u8 unk1E;
+    u8 unk1F;
 } GamePathPt;
 
 typedef struct GamePath {
     GamePathPt *pts;
-    u8 pad4[4];
-    struct PathNode *nodes[1];
+    struct Rec4B *unk4;
+    struct PathNode *nodes[27];
+    s32 count;     /* 0x74 points */
+    s32 unk78;
+    s32 nodeCount; /* 0x7C */
 } GamePath;
+
+typedef struct GameNode {
+    u8 pad0[0x84];
+} GameNode;
+
+typedef struct GameNodes {
+    GameNode node[27];
+    s32 count;
+} GameNodes;
+
+/* a computer player */
+typedef struct AiPlayer {
+    Player p;
+    u8 pad8B8[0x958 - 0x8B8];
+} AiPlayer;
 
 typedef struct FocusTarget {
     u8 pad0[0x14];
@@ -284,11 +327,12 @@ typedef struct Stats {
 } Stats;
 
 typedef struct Game {
-    u8 pad0[0x7D8];
+    u8 pad0[0x7C8 - 0x0];
+    Vec3 unk7C8;
+    s32 unk7D4;
     s32 unk7D8; /* game type */
-    u8 pad7DC[0x15CC - 0x7DC];
+    GameNodes nodes;
     GamePath path;
-    u8 pad15D8[0x164C - 0x15D8];
     Light lights[0x12F];
     u8 pad3C2C[0x3C44 - 0x3C2C];
     u8 unk3C44[0x496C - 0x3C44];
@@ -296,8 +340,9 @@ typedef struct Game {
     Stats unk6220;
     u8 pad65F0[0xB744 - 0x65F0];
     Focus focus;
-    Player players[9];
-    u8 pad10600[0x10A64 - 0x10600];
+    Player players[2];
+    AiPlayer ais[7];
+    u8 pad10A60[4];
     Camera camera;
     s32 unk10DE4;
     u8 pad10DE8[0x1106D - 0x10DE8];
@@ -324,11 +369,16 @@ typedef struct Game {
     u8 pad123F4[0x1240C - 0x123F4];
     Car *unk1240C[4];
     s32 unk1241C[8];
-    u8 pad1243C[0x12500 - 0x1243C];
+    s32 unk1243C[7];
+    u8 pad12458[0x124D8 - 0x12458];
+    s32 unk124D8;
+    s32 unk124DC;
+    u8 pad124E0[0x12500 - 0x124E0];
     s32 unk12500[10][8];
     u8 pad12640[0x12654 - 0x12640];
     s32 unk12654[10];
-    u8 pad1267C[0x12688 - 0x1267C];
+    s32 unk1267C;
+    u8 pad12680[0x12688 - 0x12680];
     s32 unk12688;
     s32 unk1268C[8];
     s32 unk126AC[8];
@@ -348,7 +398,13 @@ typedef struct Game {
     u8 pad12760[0x12764 - 0x12760];
     s32 unk12764[10];
     s32 unk1278C;
-    u8 pad12790[0x127AE - 0x12790];
+    u8 pad12790[0x12794 - 0x12790];
+    s32 unk12794;
+    u8 pad12798[0x127A4 - 0x12798];
+    s32 unk127A4;
+    s32 unk127A8;
+    u8 unk127AC;
+    u8 unk127AD;
     u8 unk127AE[4];
     u8 unk127B2[4];
     u8 unk127B6[4];
@@ -358,8 +414,11 @@ typedef struct Game {
     u8 unk127C6[4];
     u8 pad127CA[0x127E1 - 0x127CA];
     u8 unk127E1;
-    u8 pad127E2[0x127E5 - 0x127E2];
+    u8 pad127E2[0x127E3 - 0x127E2];
+    u8 unk127E3;
+    u8 pad127E4[0x127E5 - 0x127E4];
     u8 unk127E5;
+    u8 unk127E6;
 } Game;
 
 /* what func_8012A0B8 registers: a 4-byte base, at the start of most level objects */
@@ -383,6 +442,8 @@ typedef struct SoundReq {
     s32 unk30;
     s16 unk34;
     s16 unk36;
+    s16 unk38;
+    s16 unk3A;
 } SoundReq;
 
 /* positional sound emitter */

@@ -46,9 +46,55 @@ s32 func_8017CD30(s32 mode, u_char *result) {
     return CdSync(mode, result);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017CD50);
+/* play tracks from a to b, watched by the ready callback */
+void func_8017CD50(void *unused, s32 a, s32 b) {
+    u_char param[8];
+    u_char result[8];
+    s32 status;
+    s16 vol;
 
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017CE00);
+    D_801C370C = b;
+    D_801C3708 = D_801C3710 = a;
+    D_801C3704 = 0;
+    CdControl(CdlGetparam, param, result);
+    status = result[1];
+    param[0] = CdlModeRept | CdlModeDA;
+    func_8017CD30(0, 0);
+    CdControlF(CdlSetmode, param);
+    if (status & 0x80) {
+        VSync(3);
+    }
+    CdReadyCallback(cdAudioReadyCallback);
+    cdAudioRestart(CdlPlay);
+    SsSetSerialAttr(SS_SERIAL_A, SS_MIX, SS_SON);
+    vol = D_801C36C0;
+    SsSetSerialVol(SS_SERIAL_A, vol, vol);
+}
+
+/* the same with the position polled at each vertical blank */
+void func_8017CE00(void *unused, s32 a, s32 b) {
+    u_char param[8];
+    u_char result[8];
+    s32 status;
+    s16 vol;
+
+    D_801C370C = b;
+    D_801C3708 = D_801C3710 = a;
+    D_801C3704 = 0;
+    CdControl(CdlGetparam, param, result);
+    status = result[1];
+    param[0] = CdlModeSpeed | CdlModeRT;
+    func_8017CD30(0, 0);
+    CdControlB(CdlSetmode, param, 0);
+    if (status & 0x80) {
+        VSync(3);
+    }
+    VSyncCallback(cdAudioVSyncPoll);
+    cdAudioRestart(CdlReadN);
+    SsSetSerialAttr(SS_SERIAL_A, SS_MIX, SS_SON);
+    vol = D_801C36C0;
+    SsSetSerialVol(SS_SERIAL_A, vol, vol);
+}
 
 void cdAudioReadyCallback(u8 intr, u8 *result) {
     CdlLOC pos;

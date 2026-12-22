@@ -35,11 +35,54 @@ s32 func_8013B6F8(u8 c) {
     return (u16)(D_801B3A44[k][0] + c - D_801B3A44[k][1]);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013B770);
+/* Shift-JIS (as stored) to an ASCII digit or letter */
+s32 func_8013B770(u16 raw) {
+    u16 c = ((raw & 0xFF00) >> 8) | ((raw & 0xFF) << 8);
+    s32 k;
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013B7F8);
+    if (c >= 0x824F && c <= 0x8258) {
+        k = 0;
+    } else if (c >= 0x8260 && c <= 0x8279) {
+        k = 1;
+    } else if (c >= 0x8281 && c <= 0x829A) {
+        k = 2;
+    } else {
+        return ' ';
+    }
+    return (u8)(D_801B3A44[k][1] + (c - D_801B3A44[k][0]));
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013B8AC);
+void func_8013B7F8(u8 *dst, u8 *src) {
+    u8 *p;
+    u16 c;
+
+    if (dst && src) {
+        p = dst;
+        while (*src) {
+            if (p >= dst + 64) {
+                return;
+            }
+            c = func_8013B6F8(*src++);
+            *p++ = c >> 8;
+            *p++ = c;
+        }
+        if (p < dst + 64) {
+            *p++ = 0;
+            *p = 0;
+        }
+    }
+}
+
+void func_8013B8AC(u8 *dst, u16 *src) {
+    if (src && dst) {
+        u16 *end = src + 32;
+
+        while (*src && src != end) {
+            *dst++ = func_8013B770(*src++);
+        }
+        *dst = 0;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013B928);
 
@@ -62,7 +105,29 @@ void func_8013C530(VoiceSet *p, s32 i) {
     func_801718EC(D_801C34E8, i);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013C568);
+static inline Car *StatsCar(Stats *s, s32 i) {
+    s32 *p = &s->vals[i];
+
+    return (Car *)p[0xE4];
+}
+
+/* the distance to the nearer view */
+s32 func_8013C568(s32 unused, Vec3 *pos) {
+    s32 best;
+
+    if (func_80133040()) {
+        s32 d;
+
+        best = func_801250C8(&StatsCar(&D_801C34EC->unk6220, 0)->pos, pos);
+        d = func_801250C8(&StatsCar(&D_801C34EC->unk6220, 1)->pos, pos);
+        if (d < best) {
+            best = d;
+        }
+    } else {
+        best = func_801250C8(&StatsCar(&D_801C34EC->unk6220, 0)->pos, pos);
+    }
+    return best;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013C61C);
 
@@ -108,13 +173,52 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013CEBC);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013CF68);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013D090);
+void func_8013D090(void) {
+    SVECTOR up;
+    s32 i;
+
+    func_8016B4CC(D_801E24E0, 200, &D_801C3854);
+    func_8016B4CC(D_801E2E40, 200, &D_801C3858);
+    up.vx = 0;
+    up.vy = 0;
+    up.vz = -0x1000;
+    for (i = 0; i < 200; i++) {
+        D_801E37A0[i] = 0;
+        func_8016B504(D_801E2E40, i, &D_801C3858);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013D134);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013D7BC);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013DB18);
+s32 func_8013DB18(Player *p, U4C *q) {
+    s32 r = 1;
+
+    if (q->unk4C) {
+        r = 0;
+    } else {
+        switch (q->unk4A) {
+        case 2:
+        case 7:
+        case 8:
+        case 9:
+            r = 0;
+            break;
+        }
+    }
+    if (D_801C34EC->unk12688 == 7) {
+        s32 in = 0;
+
+        if (p->unk1E4.vy > 0xA00) {
+            in = p->unk1E4.vz < 400;
+        }
+        if (in) {
+            r = 0;
+        }
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013DBB4);
 
@@ -129,15 +233,53 @@ void func_8013E560(void) {
     D_801C385C = 0;
     for (i = 0; i < 16; i++) {
         D_801E3F78[i].unk24 = 3;
-        D_801E3F78[i].unk0 = 0;
+        D_801E3F78[i].cs = 0;
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013E598);
+void func_8013E598(Obj *o) {
+    if (OBJ_TYPE(o) < 0x488) {
+        D_801E3F78[OBJ_TYPE(o) - 0x474].obj = o;
+        D_801C385C++;
+    } else if (D_801C385E < 7) {
+        D_801E3F78[D_801C385E++ + 9].obj = o;
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013E62C);
+void func_8013E62C(void) {
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013E6C8);
+    for (i = 0; i < 16; i++) {
+        if (i < 7) {
+            D_801E3F78[i].cs = dbInitCsForAModel(0);
+            if (D_801E3F78[i].cs) {
+                D_801E3F78[i].cs->unkD = 0;
+                D_801E3F78[i].cs->unkC = 0;
+            }
+        } else {
+            D_801E3F78[i].cs = D_801E3F78[i - 7].cs;
+        }
+    }
+}
+
+void func_8013E6C8(Rec28 *r) {
+    switch (r->unk24) {
+    case 0:
+        break;
+    case 1:
+        func_8011B994((U3D *)r->unk8);
+        break;
+    case 2:
+        func_80112368((Player *)r->unk8);
+        break;
+    }
+    if (r->cs) {
+        func_8011BC6C(&r->cs->pos, 0, 10, 0x48, 0, 0);
+        r->cs->unkC = 0;
+        r->cs->obj = 0;
+    }
+    r->unk24 = 3;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8013E77C);
 
@@ -362,7 +504,18 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80147784);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80147934);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801479F0);
+void func_801479F0(Player *p, u8 on) {
+    if (on || p->unk1A2) {
+        p->unk15C = p->unk15E;
+        p->unk1A2 = 0x21;
+        p->unk1A3 = 1;
+    } else {
+        p->unk15C = p->unk15E;
+        p->unk1A2 = 0;
+        p->unk1A3 = 0;
+    }
+    func_801446AC(p, p->unk15E);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80147A6C);
 
@@ -391,7 +544,18 @@ void func_8014936C(Player *p) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801493A0);
+void func_801493A0(Player *p, U5C *q) {
+    s32 big = q->unk5C > 14;
+
+    if (big) {
+        p->unk7E4++;
+        p->unk7F0 += q->unk48;
+    } else {
+        func_800F90BC((UDEC *)p, (U20 *)q);
+    }
+    p->unk7EC += q->unk48;
+    p->unk7E8++;
+}
 
 void func_80149444(Player *p, s32 v) {
     p->unk7F4 += v;
@@ -461,7 +625,29 @@ void func_8014D250(void *p, U5E *q) {
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014D260);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014D2E0);
+void func_8014D2E0(void *a, U5C *q) {
+    if (q->unk1C) {
+        if (q->unk28 == 3) {
+            s32 n;
+
+            switch (q->unk20) {
+            case 1:
+                n = 10;
+                break;
+            case 7:
+                n = 15;
+                break;
+            case 5:
+                n = 40;
+                break;
+            default:
+                n = 30;
+                break;
+            }
+            func_8011BC6C(&q->cs->pos, (Vec3 *)q, n, q->unk4E, 0, 0);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8014D388);
 
@@ -537,7 +723,15 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8015100C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_8015112C);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80151864);
+void func_80151864(U17DC *p, s32 id, s32 on, s32 i) {
+    p->unk17FC[i] = 1;
+    p->unk17FA[i] = 0;
+    if (on) {
+        func_80153E34(p, func_801244FC(D_801C34EC, func_8012340C(D_801C34EC, id)), on, 17);
+    } else {
+        func_80153E34(p, func_801244FC(D_801C34EC, func_8012340C(D_801C34EC, id)), 0, 17);
+    }
+}
 
 void func_8015190C(U17DC *p, Car *cs, s32 i, s32 j) {
     p->unk1820[i][j] = cs;
@@ -574,7 +768,19 @@ INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80152BE4);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80152EB0);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80153260);
+void func_80153260(U17DC *p, Car *cs, s32 i) {
+    if (p->unk18B0[i]) {
+        if (p->unk18A4[i]) {
+            p->unk18A4[i]->unk8 = 0x80;
+            p->unk18A4[i]->unk9 = 0x80;
+            p->unk18A4[i]->unkA = 0x80;
+        }
+    }
+    p->unk18B0[i] = 1;
+    p->unk18AC[i] = 0;
+    p->unk18B2[i] = 0;
+    p->unk18A4[i] = cs;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_c", func_801532DC);
 
@@ -643,6 +849,12 @@ void func_801548C8(U17DC *p, Player *pl) {
     pl->unk89 = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_c", func_80154918);
+void func_80154918(void *unused, U15C *p) {
+    func_8011BC6C(&p->cs->pos, 0, 5, 7, 0, 0);
+    func_8011BC6C(&p->cs->pos, 0, 15, 14, 0, 0);
+    func_8011BC6C(&p->cs->pos, 0, 30, 0x49, 0, 0);
+    func_8011B994(p->unk158);
+    p->unk88 = 0;
+}
 
 } /* extern "C" */

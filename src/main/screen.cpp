@@ -6,7 +6,11 @@ extern "C" {
 s32 D_801C3474;
 Game *D_801C34EC;
 s32 D_801C34F4;
+s32 D_801C3508;
+s32 D_801C383C;
+s32 D_801C3840;
 s32 D_801C3844;
+s32 D_801C3850;
 
 static RECT D_801C3828;    /* screenDisplayImage: where the image goes */
 
@@ -73,13 +77,39 @@ char *func_80136C10(void) {
     return D_801CC6D0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/screen", func_80136C58);
+/* start the hardware and the engine */
+void func_80136C58(void) {
+    void *a;
+
+    SetVideoMode(MODE_NTSC);
+    SetDispMask(0);
+    ResetCallback();
+    ResetGraph(0);
+    SetGraphDebug(0);
+    InitGeom();
+    a = func_80132F8C();
+    fileioInit((s32)a, (s32)func_80132F98());
+    func_80178810();
+    func_8013B5A4(2);
+    func_801F57E4(D_801B2F1C);
+    func_8013B5A4(1);
+    func_8016B614();
+    func_80132FA4();
+    func_801F59F8();
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/screen", func_80136CFC);
 
 INCLUDE_ASM("asm/main/nonmatchings/screen", func_80136EA4);
 
-INCLUDE_ASM("asm/main/nonmatchings/screen", func_801382EC);
+void func_801382EC(s32 i) {
+    u8 *k = D_801B399C;
+
+    (D_801C34EC->players + i)->unk196 = k[7];
+    (D_801C34EC->players + i)->unk198 = k[6];
+    (D_801C34EC->players + i)->unk19A = k[4];
+    (D_801C34EC->players + i)->unk199 = k[5];
+}
 
 void func_80138368(void) {
 }
@@ -154,9 +184,32 @@ void func_80139D54(void) {
 
 INCLUDE_ASM("asm/main/nonmatchings/screen", func_80139DB8);
 
-INCLUDE_ASM("asm/main/nonmatchings/screen", func_80139F20);
+/* blinking text */
+void func_80139F20(char *text, s32 x, s32 y, s32 *tick) {
+    *tick = *tick + 1;
+    if (*tick > 30) {
+        *tick = 1;
+    }
+    if (*tick > 15) {
+        func_801670B4(1);
+        fontPrintXY(1, x, y, text);
+    } else if (*tick < 16) {
+        fontPrintXY(1, x, y, text);
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/screen", func_80139FC4);
+/* an animated screen: 6 frames in two halves */
+void func_80139FC4(s32 right) {
+    if (--D_801C3840 < 0) {
+        D_801C383C++;
+        if (D_801C383C >= 6) {
+            D_801C383C = 0;
+        }
+        D_801C3840 = 16;
+    }
+    screenDisplayImage(right, D_801B3A14[D_801C383C], 0, 0);
+    screenDisplayImage(right, D_801B3A14[D_801C383C + 6], 0x11F, 0);
+}
 
 s32 func_8013A06C(void) {
     return D_801B3967;
@@ -202,11 +255,43 @@ void func_8013AF34(s32 id) {
     func_8013BDCC(D_801C34F4, 0, 0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/screen", func_8013AF7C);
+void func_8013AF7C(s32 a, s32 loud) {
+    s32 id = 25;
+
+    D_801C31CC.id = id;
+    D_801C31CC.idx = rand();
+    D_801C31CC.unk14 = a;
+    D_801C31CC.unk10 = -1;
+    if (loud) {
+        D_801C31CC.unk18 = 100;
+    } else {
+        D_801C31CC.unk18 = 50;
+    }
+    func_8013BDCC(D_801C34F4, 0, 0);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/screen", func_8013AFF8);
 
-INCLUDE_ASM("asm/main/nonmatchings/screen", func_8013B1FC);
+s32 func_8013B1FC(s32 frames) {
+    s32 r;
+
+    D_801C3850 = 0;
+    if (D_801C3508) {
+        if (frames >= 35) {
+            if (func_8016B6DC(0x800, 5)) {
+                D_801C3850 = 0x800;
+            }
+            r = 0;
+            if (func_8016B6DC(0x40, 5)) {
+                r = 1;
+            } else if (func_8016B6DC(0x800, 5)) {
+                r = 1;
+            }
+            return r;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/screen", func_8013B28C);
 

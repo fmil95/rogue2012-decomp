@@ -3,7 +3,9 @@
 extern "C" {
 
 /* this file's own variables: defined here, so reached through $gp */
+s32 D_801C32B8;
 s32 D_801C32BC;
+s32 D_801C32C0;
 s32 D_801C32D4;
 U2 *D_801C3778;
 U2 *D_801C377C;
@@ -56,11 +58,37 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800F7F9C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800F810C);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800F81F8);
+void func_800F81F8(UDEC *p) {
+    s32 r = 0;
+
+    if (!p->unk954) {
+        r = p->unk88C >= 1801;
+    }
+    if (r) {
+        Game *g = D_801C34EC;
+
+        if (g->unk7D8) {
+            if (p->score < g->unk12688 * 1000) {
+                p->score += (g->unk7D4 * 2 + 1) * 1000;
+                p->unk954 = 1;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800F82AC);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800F836C);
+void func_800F836C(UDEC *p) {
+    p->unkAD = 1;
+    func_800FF4C8(p->unk44, p->unk5C, p->unkC, p->unk4);
+    func_800FECB4(p->unk44, &p->unk3C->pos, p->unk5C, p->unkC);
+    func_80144FF8(p, p->unk20);
+    if (func_80147B88(p)) {
+        p->unk6E = 0;
+        p->unk77C = 420;
+    }
+    p->unk874 = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800F840C);
 
@@ -193,7 +221,11 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FE4CC);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FE76C);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FE848);
+void func_800FE848(Player *p) {
+    D_801C3C78[p->unk7C0 >> 4][p->unk78]->unk4 = 0;
+    D_801C3BE8[p->unk7C0 >> 4][p->unk78]->hdr.f.level = 0;
+    D_801C3D08[p->unk7C0 >> 4][p->unk78]->hdr.f.level = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FE8EC);
 
@@ -213,7 +245,21 @@ void func_800FEC08(U74 *p, s32 a, s32 b) {
     p->unk4 = b;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FEC24);
+void func_800FEC24(GamePath *p) {
+    GameNodes *nodes;
+    s32 i;
+
+    p->count = func_80100C5C((Rec20 *)p->pts);
+    nodes = &D_801C34EC->nodes;
+    p->nodeCount = nodes->count;
+    for (i = 0; i < p->nodeCount; i++) {
+        GameNode *n = &nodes->node[i];
+
+        p->nodes[i] = (struct PathNode *)n;
+    }
+    p->unk78 = func_80100C88((SVECTOR *)p->unk4);
+    func_800FF004((U78 *)p);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FECB4);
 
@@ -229,9 +275,36 @@ void func_800FF004(U78 *p) {
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FF040);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FF164);
+void func_800FF164(GamePath *p, s32 a, s32 b, PathDir *out) {
+    Vec3 d;
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FF20C);
+    func_80125050(&p->pts[a].pos, &p->pts[b].pos, &d);
+    out->dist = func_80125094(&d, 0);
+    if (!d.vy) {
+        d.vy = 1;
+    }
+    if (!out->dist) {
+        out->dist = 1;
+    }
+    out->yaw = ratan2(d.vx, d.vy);
+    out->pitch = -ratan2(d.vz, out->dist);
+}
+
+/* the point nearest to pos */
+s32 func_800FF20C(GamePath *p, Vec3 *pos) {
+    s32 best = 0x7FFFFFFF;
+    s32 i, d;
+    s32 r = 0;
+
+    for (i = 0; i < p->count; i++) {
+        d = func_80125094(pos, &p->pts[i].pos);
+        if (d < best) {
+            r = i;
+            best = d;
+        }
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FF2B0);
 
@@ -284,9 +357,33 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80100228);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801003CC);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801004E4);
+s32 func_801004E4(UDEC2 *p) {
+    GamePathPt *pt = p->path->pts + p->unk58;
+    s32 node = pt->node;
+    s32 n = func_800FF594(p->path, &p->car->pos);
+    s32 r;
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010058C);
+    if (n != node) {
+        r = p->unk58;
+    } else {
+        r = func_801003CC(p, p->unk30, func_800FF2B0(p->path, &p->car->pos, n), n);
+    }
+    return r;
+}
+
+void func_8010058C(UDEC2 *p, Vec3 *out, s32 node) {
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        s16 k = func_800FF040(p->path, p->unk58, p->unk5A);
+        GamePathPt *pt = &p->path->pts[k];
+
+        if (pt->node == node) {
+            func_801253C8(out, &pt->pos);
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80100630);
 
@@ -294,7 +391,27 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010085C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80100A28);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80100BE0);
+void func_80100BE0(GamePath *p, s32 n, s32 m) {
+    s32 i, j;
+    GamePathPt *pt = p->pts;
+    Rec4B *q;
+
+    for (i = 0; i < n; i++, pt++) {
+        pt->unk1F = 0;
+        pt->node = 0;
+        pt->unk1E = 0;
+        for (j = 0; j < 8; j++) {
+            pt->link[j] = -1;
+        }
+        pt->unk1C = 0;
+    }
+    q = p->unk4;
+    for (i = 0; i < m; i++) {
+        q->unk0 = -1;
+        q->unk2 = 0;
+        q++;
+    }
+}
 
 s32 func_80100C5C(Rec20 *p) {
     s32 n = 0;
@@ -387,7 +504,22 @@ void func_80101144(U3EE *p, s32 v) {
     p->unk3CC = v;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80101150);
+void func_80101150(U3F4 *p, u32 i, Player *pl) {
+    if (i < 2 && pl) {
+        Player *o = p->players[i];
+
+        if (o) {
+            o->unk7CC = i;
+            o->unk820 = 0;
+        }
+        p->players[i] = pl;
+        o = p->players[i];
+        o->unk7CC = i;
+        o->unk820 = 1;
+        func_801011E4((s32 *)p, i, p->unk0[i], 0);
+        p->unk3F4[i] = 1;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801011E4);
 
@@ -513,9 +645,32 @@ void func_8010B62C(void *unused, s32 id, s32 level) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010B684);
+void func_8010B684(void) {
+    if (--D_801C3FA8.unk10 <= 0 || D_801C3FA8.unkC < D_801C3FA8.unk8) {
+        D_801C3FA8.unk10 = 100;
+        D_801C3FA8.unk0 = D_801C3FA8.unk4;
+        D_801C3FA8.unk8 = D_801C3FA8.unkC;
+        if (!D_801C3FA8.unk0) {
+            D_801C3FA8.unk0 = D_801C34EC->unk12754;
+            D_801C3FA8.unk8 = 50;
+        }
+        D_801C3FA8.unk4 = D_801C34EC->unk12754;
+        D_801C3FA8.unkC = 10;
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010B71C);
+/* switch between the two screen splits */
+void func_8010B71C(Player *p) {
+    if (p->unk3A8 == 1) {
+        viewCreate((ViewEnv *)func_80132ED4(), 2, 0);
+        viewCreate((ViewEnv *)func_80133034(), 3, 1);
+        p->unk3A8 = 2;
+    } else {
+        viewCreate((ViewEnv *)func_80132ED4(), 5, 0);
+        viewCreate((ViewEnv *)func_80133034(), 6, 1);
+        p->unk3A8 = 1;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010B7C8);
 
@@ -537,13 +692,36 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010ED2C);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010F3CC);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010F52C);
+s32 func_8010F52C(void *unused, u8 *to, u8 *cur, u8 *on) {
+    s32 t;
+
+    if (*on) {
+        t = *to;
+    } else {
+        t = 0x80;
+    }
+    *cur = func_80176CBC(*cur, t, 5);
+    if (*cur == t && t != 0x80) {
+        *on = 0;
+    }
+    return *cur != 0x80;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010F5B8);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010F6C0);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010F7A4);
+/* move what a has into b, at most as much as cancels it */
+void func_8010F7A4(void *unused, s32 *a, s32 *b) {
+    if (*b * *a >= 0) {
+        if (__builtin_abs(*a) > __builtin_abs(*b)) {
+            *a = *a - *b;
+        } else {
+            *a = 0;
+        }
+    }
+    *b = *b + *a;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010F828);
 
@@ -555,7 +733,18 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010FCFC);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010FDC4);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010FEB8);
+void func_8010FEB8(Player *p, Player *q) {
+    Vec3 dir;
+
+    func_8013FD30(p, 3, 2, 2);
+    func_8013FD30(q, 4, 2, 2);
+    if (q->unk7A4 < p->unkCC) {
+        q->unk86 = 1;
+        q->unk208.vy = q->unkCC;
+        func_80125130((VECTOR *)func_80123488((Vec3 (*)[8])D_801C34EC, q->unk7C8, p->unk7C8), (VECTOR *)&dir);
+        q->unk1FC.vz = dir.vz;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8010FF5C);
 
@@ -647,7 +836,17 @@ void func_80112388(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801123F8);
+void func_801123F8(void) {
+    s32 i;
+
+    func_8016B4CC(D_80180B3C, 20, &D_801C32A8);
+    func_8016B4CC(D_80180C2C, 20, &D_801C32AC);
+    D_80180D1C.unk10 = 1;
+    func_80112388();
+    for (i = 0; i < 20; i++) {
+        func_8016B504(D_80180C2C, i, &D_801C32AC);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80112484);
 
@@ -691,7 +890,12 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80116204);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801168B4);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801174C8);
+void func_801174C8(UDEC2 *p, SVECTOR *rot) {
+    func_80164F34(p->car->obj, &p->car->pos, rot, 20, 80);
+    func_8013CAE0(D_801C34F4, 15, &p->car->pos);
+    func_8011D5A0(&p->car->pos, 0, 31, 7, 12, 15, 0x49, 5, 0xC0, 6);
+    p->car->unkC = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80117578);
 
@@ -699,7 +903,16 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80117AEC);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80117F80);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80118174);
+/* a random walk of up to 7 steps along the path */
+s32 func_80118174(UDEC2 *p, s32 at) {
+    s32 n = rand() & 7;
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        at = func_800FF040(p->path, at, -1);
+    }
+    return at;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801181F0);
 
@@ -738,16 +951,36 @@ void func_8011A1D4(void) {
     func_8011ADE4();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011A1F8);
+void func_8011A1F8(Obj *o, void *b) {
+    if (OBJ_KIND(o) == 9) {
+        func_8011A308(&D_80180D30[D_801C32BC], o, b);
+        if (OBJ_TYPE(o) == 0x1FC) {
+            D_801C32B8 = D_801C32BC;
+        }
+        D_801C32BC++;
+    } else if (OBJ_KIND(o) == 0) {
+        Rec32 *r = &D_80180D30[D_801C32B8];
 
-void func_8011A2A8(void *a, void *b, s16 c, u16 d, s32 e) {
+        r->unk14 = o;
+    }
+}
+
+void func_8011A2A8(Obj *a, Vec3 *b, s16 c, u16 d, s32 e) {
     func_8011A430(&D_80180D30[D_801C32BC], a, b, c, d, e);
     D_801C32BC++;
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011A308);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011A430);
+void func_8011A430(Rec32 *r, Obj *o, Vec3 *pos, s16 c, u16 d, s32 e) {
+    r->unk1C = c;
+    r->unk1E = d;
+    r->obj = o;
+    r->unk18 = e;
+    r->unk14 = 0;
+    func_801253C8(&r->pos, pos);
+    r->obj->hdr.f.unk2 = func_8012A0B8((U7D0 *)D_801C34F0, 27, (s32 *)r, (s32)&r->pos);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011A4AC);
 
@@ -776,7 +1009,16 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011AE24);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011B0B0);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011B4F0);
+void func_8011B4F0(s32 i, SpriteSource *source) {
+    s32 n = source->count;
+
+    if (D_801C32C0 + n < 240) {
+        grutilsParseSpriteRects(source, (SpriteRect *)&D_801834D8[D_801C32C0], n);
+        D_801833E0[i].sub = n;
+        D_801833E0[i].id = D_801C32C0;
+        D_801C32C0 += n;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011B57C);
 
@@ -803,13 +1045,34 @@ void func_8011B93C(u32 i) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011B994);
+void func_8011B994(U3D *p) {
+    s32 ok = 0;
+
+    if (p && p->slot >= 0) {
+        ok = p->slot < 20;
+    }
+    if (ok) {
+        func_8016B574(D_80183200, p->slot, &D_801C3790);
+        func_8016B504(D_801832F0, p->slot, &D_801C3794);
+    }
+}
 
 Rec12 *func_8011BA28(s32 i) {
     return &D_801834D8[D_801833E0[i].id];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011BA5C);
+/* a point of a car (in bytes) in the world */
+void func_8011BA5C(Vec3 *out, Car *car, s8 *at) {
+    SVECTOR v;
+
+    v.vx = at[0];
+    v.vy = at[1];
+    v.vz = at[2];
+    mathMulTransVecShort(&car->mat, &v, (VECTOR *)out);
+    out->vx = out->vx + car->pos.vx;
+    out->vy = out->vy + car->pos.vy;
+    out->vz = out->vz + car->pos.vz;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011BB04);
 
@@ -840,7 +1103,23 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011DDD0);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011E990);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011EDA0);
+void func_8011EDA0(Game *g) {
+    s32 i;
+
+    g->unk127E3 = 1;
+    for (i = 0; i < 4; i++) {
+        g->unk127AE[i] = 1;
+        g->unk127B2[i] = 0;
+        g->unk127B6[i] = 0;
+        g->unk127BA[i] = 0;
+        g->unk127C2[i] = 0;
+        g->unk127BE[i] = 0;
+        g->unk127C6[i] = 0;
+    }
+    g->unk12794 = 0;
+    memset(g->players, 0, sizeof(g->players));
+    memset(g->ais, 0, sizeof(g->ais));
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011EE48);
 
@@ -851,9 +1130,34 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011FA30);
 void func_8011FE2C(void) {
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011FE34);
+void func_8011FE34(Game *g, s32 i, s32 on) {
+    Player *p;
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011FECC);
+    g->unk127B2[i] = on;
+    g->unk127B6[i] = on;
+    g->unk127BA[i] = on;
+    g->unk127C2[i] = on;
+    p = &g->players[i];
+    p->unk19D = on;
+    p->unk19E = !on;
+    p->unk19F = on;
+    p->unk1A1 = on;
+    p->weapons.unk3E = on;
+    if (on) {
+        func_8012BCB0(&p->weapons, -1);
+        p->weapons.unk40 = 2;
+    } else {
+        func_8012BFD0(&p->weapons);
+    }
+}
+
+void func_8011FECC(Game *g, s32 i) {
+    if (g->unk127B2[i]) {
+        func_8011FE34(g, i, 1);
+    } else if (g->unk127BA[i]) {
+        func_8012BCB0(&g->players[i].weapons, -1);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8011FF4C);
 
@@ -889,13 +1193,50 @@ void func_80120A00(Game *g) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80120A48);
+void func_80120A48(Game *g) {
+    s32 i;
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80120AD8);
+    g->unk12728 = 0;
+    for (i = 0; i < 4; i++) {
+        g->unk1240C[i] = 0;
+        g->unk12718[i] = -1;
+        func_8012EEA0(&g->players[i]);
+    }
+}
+
+void func_80120AD8(Game *g) {
+    s32 i;
+
+    g->unk12750 = 0;
+    for (i = 0; i < 7; i++) {
+        g->unk1243C[i] = 0;
+        g->unk12734[i] = -1;
+    }
+    g->unk124D8 = 0;
+    g->unk124DC = 0;
+    func_801254DC(&g->unk7C8, 0, 0, 0);
+    g->unk127E6 = 0;
+    g->unk127AC = 0;
+    g->unk127AD = 0;
+    g->unk127A4 = 0;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80120B68);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80120EB4);
+s32 func_80120EB4(Game *g, Vec3 *pos) {
+    s32 r = g->unk1267C;
+
+    if (g->unk12688 == 9) {
+        if (pos->vy < 0) {
+            r = __builtin_abs(pos->vy) / 4 + 0x230;
+        } else if (pos->vy > 0x2F80) {
+            r = 0x970;
+        } else {
+            r = pos->vy * 0x740 / 0x2F80 + 0x230;
+        }
+    }
+    return r;
+}
 
 void func_80120F68(Game *g) {
     s32 i;
@@ -915,7 +1256,14 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801211B4);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801214D8);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801215DC);
+void func_801215DC(Game *g, Car *cs, s32 b, s32 id) {
+    g->unk1241C[g->unk1270C] = (s32)cs;
+    g->unk1268C[g->unk1270C] = b;
+    g->unk126CC[g->unk1270C] = id;
+    g->focus.unk24[g->unk1270C] = 0;
+    cs->unkC = 0;
+    g->unk1270C++;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80121664);
 
@@ -979,7 +1327,28 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80122904);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80122C74);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80122E88);
+/* the player with the most of unk10C */
+Player *func_80122E88(Game *g) {
+    Player *r;
+
+    if (!g->unk7D8) {
+        Camera *c = &g->camera;
+
+        r = c->unk330;
+    } else {
+        s32 best = 0;
+        s32 i;
+
+        r = 0;
+        for (i = 0; i < g->unk12728; i++) {
+            if ((g->players + i)->unk10C > best) {
+                r = g->players + i;
+                best = (g->players + i)->unk10C;
+            }
+        }
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80122F24);
 
@@ -1054,9 +1423,31 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801241AC);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012430C);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80124480);
+/* the far corner opposite to a player */
+void func_80124480(Game *g, s32 i, Vec3 *out) {
+    out->vx = 16000;
+    out->vy = 16000;
+    out->vz = 3200;
+    if ((g->players + i)->unk1E4.vx > 0) {
+        out->vx = -out->vx;
+    }
+    if ((g->players + i)->unk1E4.vy > 0) {
+        out->vy = -out->vy;
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801244FC);
+/* the player or computer player i */
+Player *func_801244FC(Game *g, s32 i) {
+    if (g->focus.unk24[i] == 1) {
+        Player *p = g->players;
+
+        return &p[g->unk126EC[i]];
+    } else {
+        AiPlayer *a = g->ais;
+
+        return &a[g->unk126EC[i]].p;
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80124584);
 
@@ -1078,7 +1469,7 @@ u8 func_80124A30(Game *g, s32 id, s32 *out) {
     return found;
 }
 
-u8 func_80124A94(Game *g, s32 id, s32 *out) {
+s32 func_80124A94(Game *g, s32 id, s32 *out) {
     u8 found = 0;
     s32 i;
 
@@ -1149,7 +1540,23 @@ void func_801250FC(Vec3 *from, Vec3 *to, VECTOR *out) {
     func_80125130((VECTOR *)&d, out);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80125130);
+/* pitch and yaw of a direction */
+void func_80125130(VECTOR *in, VECTOR *out) {
+    Vec3 zero;
+    s32 dist;
+
+    zero.vx = zero.vy = zero.vz = 0;
+    dist = func_8016FEA4((Vec3 *)in, &zero);
+    if (!in->vy) {
+        in->vy = 1;
+    }
+    if (!dist) {
+        dist = 1;
+    }
+    out->vx = -ratan2(in->vz, dist);
+    out->vy = 0;
+    out->vz = ratan2(in->vx, in->vy);
+}
 
 void func_801251C0(void *a, void *b) {
     VECTOR w;
@@ -1281,7 +1688,23 @@ INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80126250);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_801268A0);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_80126D8C);
+s32 func_80126D8C(Game *g, Vec3 *pos) {
+    s32 i;
+    s32 best = func_801250C8(pos, &((Car *)g->unk6220.vals[0xE4])->pos);
+    Stats *st;
+
+    i = 1;
+    st = &g->unk6220;
+    while (i < st->count) {
+        s32 d = func_801250C8(pos, &((Car *)g->unk6220.vals[0xE4])->pos);
+
+        if (d < best) {
+            best = d;
+        }
+        i++;
+    }
+    return best;
+}
 
 s32 func_80126E2C(Game *g, s32 kind) {
     if (g->unk7D8 == 1 || g->unk7D8 == 3) {
@@ -1524,7 +1947,16 @@ void func_8012CCFC(U33 *p, u8 v) {
 
 INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012CD0C);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012CDF4);
+/* use one shot of weapon i */
+void func_8012CDF4(Weapons *w, s8 i) {
+    if (w->unk43[i] != -1) {
+        w->unk43[i]--;
+        if (w->unk43[i] <= 0) {
+            func_8012B084(w, i);
+            func_8012B094(w, 1);
+        }
+    }
+}
 
 s32 func_8012CE70(Weapons *w) {
     s32 found = 0;
@@ -1539,6 +1971,23 @@ s32 func_8012CE70(Weapons *w) {
     return found;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_8012CEA8);
+/* a weapon in use, looked for from a random one */
+s32 func_8012CEA8(Weapons *w) {
+    s32 r = -1;
+    s32 k = rand() & 7;
+    s32 i;
+
+    for (i = 1; i < 9; i++) {
+        if (w->unk4C[k]) {
+            r = k;
+            break;
+        }
+        k++;
+        if (k >= 9) {
+            k = 1;
+        }
+    }
+    return r;
+}
 
 } /* extern "C" */

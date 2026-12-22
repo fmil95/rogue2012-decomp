@@ -11,7 +11,27 @@ static CdlLOC D_801C37D0;
 s32 D_801C37D4;
 u_long *D_801C37D8;
 
-INCLUDE_ASM("asm/main/nonmatchings/movie", movieBuffersInit);
+void movieBuffersInit(DECENV *dec, s32 id, s32 x, s32 y, s32 x2, s32 y2, s32 w, s32 h) {
+    dec->vlcbuf[0] = (u_long *)0x800501D0;
+    dec->vlcbuf[1] = (u_long *)0x80062DD0;
+    dec->vlcid = 0;
+    dec->imgbuf = (u_short *)0x800759D0;
+    dec->rectid = id ^ 1;
+    dec->isdone = 0;
+    dec->rect[0].x = x;
+    dec->rect[0].y = y;
+    dec->rect[0].w = w;
+    dec->rect[0].h = h;
+    dec->rect[1].x = x2;
+    dec->rect[1].y = y2;
+    dec->rect[1].w = w;
+    dec->rect[1].h = h;
+    if (D_801C37CC) {
+        (&dec->slice)->x = (x),(&dec->slice)->y = (y),(&dec->slice)->w = (24),(&dec->slice)->h = (h);
+    } else {
+        (&dec->slice)->x = (x),(&dec->slice)->y = (y),(&dec->slice)->w = (16),(&dec->slice)->h = (h);
+    }
+}
 
 void movieStrInit(CdlLOC *loc, void (*callback)()) {
     DecDCTReset(0);

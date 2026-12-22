@@ -66,7 +66,18 @@ void func_8017DDC8(void) {
     D_801C31CC.unk4 = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_sfx", func_8017DE0C);
+void func_8017DE0C(void) {
+    s32 i;
+
+    func_80171790(D_801C34E8);
+    for (i = 0; i < 24; i++) {
+        if (D_801C310C[i].id != -1) {
+            if (!func_801716DC(D_801C34E8, i)) {
+                func_8017DD9C(i);
+            }
+        }
+    }
+}
 
 void func_8017DE94(void) {
     s32 i;

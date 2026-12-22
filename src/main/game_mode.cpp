@@ -21,7 +21,19 @@ INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132090);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_801327B8);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132C78);
+s32 func_80132C78(s32 a, s32 b) {
+    if (func_8013A06C()) {
+        if (func_8012DB48(a)) {
+            return 1;
+        }
+        if (func_8016BDA8(a) && b) {
+            func_8012DA78(a);
+        }
+    } else if (b) {
+        return 1;
+    }
+    return 0;
+}
 
 void func_80132CF4(s32 value, s32 time) {
     s32 n;
@@ -134,7 +146,25 @@ void *func_80132F98(void) {
     return D_801ACE1C;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80132FA4);
+void func_80132FA4(void) {
+    s32 n = 0x14000;
+    u8 *a, *b;
+
+    D_801CBB78[0].prims = a = (u8 *)D_80184D7C;
+    D_801CBB78[1].prims = b = (u8 *)D_80198DCC;
+    D_801CBB78[0].ot = D_801ACE1C;
+    D_801CBB78[1].ot = D_801AE61C;
+    D_801CBB78[0].end = a + n;
+    D_801CBB78[1].end = b + n;
+    D_801C380C = D_801CBB78;
+    D_801CBC78[0].ot = D_801AFE1C;
+    D_801CBC78[1].ot = D_801B161C;
+    D_801CBC78[0].prims = a;
+    D_801CBC78[1].prims = b;
+    D_801CBC78[0].end = a + n;
+    D_801CBC78[1].end = b + n;
+    D_801C3810 = D_801CBC78;
+}
 
 RenderFrame *func_80133034(void) {
     return D_801CBC78;
@@ -167,7 +197,14 @@ INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_801330E4);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_801333BC);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_mode", func_80133658);
+void func_80133658(void) {
+    SetDefDrawEnv((DRAWENV *)&D_801B2E3C[0], 320, 0, 320, 240);
+    SetDefDrawEnv((DRAWENV *)&D_801B2E3C[1], 0, 0, 320, 240);
+    SetDefDispEnv((DISPENV *)&D_801B2EF4[0], 320, 0, 320, 240);
+    SetDefDispEnv((DISPENV *)&D_801B2EF4[1], 0, 0, 320, 240);
+    PutDrawEnv((DRAWENV *)&D_801B2E3C[0]);
+    PutDispEnv((DISPENV *)&D_801B2EF4[0]);
+}
 
 void screenLostALife(void) {
     POLY_F4 poly;

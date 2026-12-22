@@ -51,7 +51,21 @@ void func_8012DA78(s32 i) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/link_packet", func_8012DAC4);
+void func_8012DAC4(s32 id, s32 on) {
+    if (on) {
+        if (!D_801C32E8 || D_801C3328 < 0) {
+            D_801C3328 = id;
+        }
+    } else if (D_801C3328 == id) {
+        D_801C3328 = -1;
+    } else if (!D_801C32E8) {
+        s32 other = D_801C3324;
+
+        if (other >= 0) {
+            D_801C3328 = other;
+        }
+    }
+}
 
 s32 func_8012DB48(s32 v) {
     return v == D_801C3328;

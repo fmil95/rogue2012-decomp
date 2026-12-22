@@ -43,11 +43,12 @@ GVAL           := 0
 # SLUS_006.43: -G8, ASPSX 2.56. -fconserve-space makes a file's own variables commons, so that they
 # take their address from the data segment, which is still asm (it does not change the code)
 MAIN_O         := $(patsubst %.cpp,$(BUILD)/%.o,$(wildcard src/main/*.cpp))
-$(MAIN_O): CXXFLAGS := -O2 -fvolatile -fconserve-space
+# (-fno-builtin: the EXE calls memcpy even to copy 4 bytes)
+$(MAIN_O): CXXFLAGS := -O2 -fvolatile -fconserve-space -fno-builtin
 $(MAIN_O): ASPSX_VER := 2.56
 $(MAIN_O): GVAL := 8
 # the setters in funcs_a were built without -fvolatile (with it, their stores move)
-$(BUILD)/src/main/funcs_a.o: CXXFLAGS := -O2 -fconserve-space
+$(BUILD)/src/main/funcs_a.o: CXXFLAGS := -O2 -fconserve-space -fno-builtin
 # the timers were built with -G0: their small variables are in .data, not .sdata
 $(BUILD)/src/main/timer.o: GVAL := 0
 

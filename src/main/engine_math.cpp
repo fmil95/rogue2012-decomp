@@ -99,7 +99,30 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016F240);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016F490);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016F564);
+/* the first light environment's */
+void func_8016F564(void) {
+    D_801F3758[0] = 160;
+    D_801F3758[1] = 160;
+    D_801F3758[2] = 200;
+    D_801F3768[0][2] = -100;
+    D_801F3768[0][0] = 10;
+    D_801F3768[0][1] = 0;
+    D_801F3798[0][0] = 255;
+    D_801F3798[0][1] = 225;
+    D_801F3798[0][2] = 195;
+    D_801F3768[1][2] = -170;
+    D_801F3768[1][0] = 20;
+    D_801F3768[1][1] = 0;
+    D_801F3798[1][1] = 235;
+    D_801F3798[1][2] = 215;
+    D_801F3798[1][0] = 255;
+    D_801F3768[2][2] = 90;
+    D_801F3768[2][0] = 10;
+    D_801F3768[2][1] = 0;
+    D_801F3798[2][0] = 32;
+    D_801F3798[2][1] = 64;
+    D_801F3798[2][2] = 255;
+}
 
 /* out = m * in / 4096 */
 void mathMulVec(MATRIX *m, VECTOR *in, VECTOR *out) {
@@ -171,7 +194,23 @@ s32 func_8016FEA4(Vec3 *a, Vec3 *b) {
     return dy + (dx >> 1);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016FEF8);
+/* scale a pair down by the texture page's colour mode */
+void func_8016FEF8(s16 *a, s16 *b, u32 tpage) {
+    s32 mode = (tpage >> 7) & 3;
+
+    switch (mode) {
+    case 0:
+        *a >>= 2;
+        *b >>= 2;
+        break;
+    case 1:
+        *a >>= 1;
+        *b >>= 1;
+        break;
+    case 2:
+        break;
+    }
+}
 
 void func_8016FF7C(void) {
     D_801C38EC = D_801C38EE = 0;
@@ -206,11 +245,40 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80170DF0);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80171058);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80171500);
+/* the voice playing a request, or -1 */
+s16 func_80171500(Rec18 *p, SoundReq req) {
+    s32 i;
+    s32 found = -1;
+    s32 same;
+
+    for (i = 0; i < 24; i++, p++) {
+        same = 0;
+        if (p->unk0 == req.id) {
+            if (p->unk4 == req.idx) {
+                same = p->unk10 == req.unk38;
+            }
+        }
+        if (same) {
+            found = i;
+            break;
+        }
+    }
+    return (s16)found;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80171580);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_80171658);
+void func_80171658(U47C *p) {
+    s32 i;
+
+    for (i = 0; i < 24; i++) {
+        SpuSetVoiceRR(i, 5);
+        SsUtKeyOffV(i);
+        func_8017173C(p, i);
+        p->unk370[i] = 0;
+    }
+    SsUtFlush();
+}
 
 s32 func_801716DC(U47C *p, s32 i) {
     return p->unk370[i];
