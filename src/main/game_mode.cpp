@@ -530,47 +530,47 @@ void func_801330E4(void) {
 
     if (D_801C338C != 0) {
         v = (Vec3 *)func_8016F168(0);
-D_801CBD90.a.back[0].word = v->vx;
-D_801CBD90.a.back[1].word = v->vy;
-D_801CBD90.a.back[2].word = v->vz;
+        D_801CBD90.a.back[0].word = v->vx;
+        D_801CBD90.a.back[1].word = v->vy;
+        D_801CBD90.a.back[2].word = v->vz;
         v = (Vec3 *)func_8016F168(1);
-D_801CBD90.b.back[0].word = v->vx;
-D_801CBD90.b.back[1].word = v->vy;
-D_801CBD90.b.back[2].word = v->vz;
+        D_801CBD90.b.back[0].word = v->vx;
+        D_801CBD90.b.back[1].word = v->vy;
+        D_801CBD90.b.back[2].word = v->vz;
         v = (Vec3 *)func_8016F168(2);
-D_801CBD90.c.back[0].word = v->vx;
-D_801CBD90.c.back[1].word = v->vy;
-D_801CBD90.c.back[2].word = v->vz;
+        D_801CBD90.c.back[0].word = v->vx;
+        D_801CBD90.c.back[1].word = v->vy;
+        D_801CBD90.c.back[2].word = v->vz;
         for (i = 0; i < 3; i++) {
             v = (Vec3 *)func_8016F184(0, i);
-D_801CBD90.a.dir[i][0].word = v->vx;
-D_801CBD90.a.dir[i][1].word = v->vy;
-D_801CBD90.a.dir[i][2].word = v->vz;
+            D_801CBD90.a.dir[i][0].word = v->vx;
+            D_801CBD90.a.dir[i][1].word = v->vy;
+            D_801CBD90.a.dir[i][2].word = v->vz;
             v = (Vec3 *)func_8016F184(1, i);
-D_801CBD90.b.dir[i][0].word = v->vx;
-D_801CBD90.b.dir[i][1].word = v->vy;
-D_801CBD90.b.dir[i][2].word = v->vz;
+            D_801CBD90.b.dir[i][0].word = v->vx;
+            D_801CBD90.b.dir[i][1].word = v->vy;
+            D_801CBD90.b.dir[i][2].word = v->vz;
             v = (Vec3 *)func_8016F184(2, i);
-D_801CBD90.c.dir[i][0].word = v->vx;
-D_801CBD90.c.dir[i][1].word = v->vy;
-D_801CBD90.c.dir[i][2].word = v->vz;
+            D_801CBD90.c.dir[i][0].word = v->vx;
+            D_801CBD90.c.dir[i][1].word = v->vy;
+            D_801CBD90.c.dir[i][2].word = v->vz;
         }
         for (i = 0; i < 3; i++) {
             v = (Vec3 *)func_8016F1B0(0, i);
-D_801CBD90.a.color[i][0].word = v->vx;
-D_801CBD90.a.color[i][1].word = v->vy;
-D_801CBD90.a.color[i][2].word = v->vz;
+            D_801CBD90.a.color[i][0].word = v->vx;
+            D_801CBD90.a.color[i][1].word = v->vy;
+            D_801CBD90.a.color[i][2].word = v->vz;
             v = (Vec3 *)func_8016F1B0(1, i);
-D_801CBD90.b.color[i][0].word = v->vx;
-D_801CBD90.b.color[i][1].word = v->vy;
-D_801CBD90.b.color[i][2].word = v->vz;
+            D_801CBD90.b.color[i][0].word = v->vx;
+            D_801CBD90.b.color[i][1].word = v->vy;
+            D_801CBD90.b.color[i][2].word = v->vz;
             v = (Vec3 *)func_8016F1B0(2, i);
-D_801CBD90.c.color[i][0].word = v->vx;
-D_801CBD90.c.color[i][1].word = v->vy;
-D_801CBD90.c.color[i][2].word = v->vz;
+            D_801CBD90.c.color[i][0].word = v->vx;
+            D_801CBD90.c.color[i][1].word = v->vy;
+            D_801CBD90.c.color[i][2].word = v->vz;
         }
         func_80179610(&D_801CBD90.bg[0], &D_801CBD90.bg[1], &D_801CBD90.bg[2]);
-                {
+        {
             Player *p = &D_801C34EC->players[0];
             Vec3 *from = (Vec3 *)&p->unk1E4;
             Vec3 *rot = (Vec3 *)&p->unk1F0;

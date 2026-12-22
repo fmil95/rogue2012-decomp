@@ -2529,12 +2529,12 @@ void func_801490D4(Player *p) {
     }
     if (p->unk85 != 0) {
         if (p->unk89 != 0) {
-        func_801253C8(&((Car **)p->unk74C)[5]->pos, &p->unk1E4);
-        func_8014EAA8((U17DC *)D_801C34EC->unk496C, (FocusTarget *)p->unk74C);
-        p->unk74C = 0;
-        p->unk89 = 0;
-        func_8011B994(p->unk740);
-    }
+            func_801253C8(&((Car **)p->unk74C)[5]->pos, &p->unk1E4);
+            func_8014EAA8((U17DC *)D_801C34EC->unk496C, (FocusTarget *)p->unk74C);
+            p->unk74C = 0;
+            p->unk89 = 0;
+            func_8011B994(p->unk740);
+        }
     }
 }
 

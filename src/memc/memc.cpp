@@ -292,272 +292,272 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
         case 0:
             break;
         case -1: {
+            s32 c;
+
+            c = port >> 4;
+            if (open[c] && !reading && next[c] < count[c] && cards->slot[c][next[c]].file != 0 && !prompt &&
+                !(state >= 20 && state < 30) && !(state >= 10 && state < 20) && timer == 0) {
+                func_8017EA0C(port, &dir[c][next[c]], ICON_BUF[c * 15 + next[c]], 0, 0x200);
+                reading = 1;
+                break;
+            }
+            switch (state) {
+            default:
+                if (timer == 0) {
+                    port ^= 0x10;
+                    func_8017E018(port);
+                }
+                break;
+            case 10:
+                if (cards->slot[card][slot].save == 0) {
+                    menu = 1;
+                    show[1] = 1;
+                    func_80138370(db, D_801FA4D8[14], 0x8B, 0x24);
+                    label = -2;
+                    k = func_801F8874(cards, (u8 *)name, pad);
+                    if (k == 0) {
+                        saveTitle(msg, cards, game, name);
+                        break;
+                    }
+                    if (k == 2) {
+                        state = 0;
+                        break;
+                    }
+                    sprintf(file, "%s%s", "BASLUS-00643", name);
+                } else {
+                    func_80154A8C(file, cards->slot[card][slot].file->name);
+                }
+                state = 11;
+                port = card << 4;
+                break;
+            case 12:
+                k = func_8017F18C(port, file, 1);
+                switch (k) {
+                case 0:
+                    state += 3;
+                    break;
+                case 6:
+                    label = 0xD;
+                    state++;
+                    break;
+                default:
+                    state = 0;
+                    timer = 60;
+                    prompt = 0;
+                    break;
+                }
+                break;
+            case 14:
+                menu = 1;
+                if (!func_801F8708(cards, pad, &sel)) {
+                    if (sel == 0) {
+                        label = 0xD;
+                    }
+                    if (sel == 1) {
+                        label = 0xC;
+                    }
+                } else if (sel == 1) {
+                    label = 0xC;
+                    state++;
+                    name[0] = file[12]; /* the name follows the game code in the file name */
+                    name[1] = file[13];
+                    name[2] = file[14];
+                    name[3] = file[15];
+                    name[4] = 0;
+                } else {
+                    label = 0xD;
+                    state = 0;
+                }
+                break;
+            case 16:
+                prompt = 1;
+                strcpy(msg, "Saving. Do not remove memory card.");
+                memset(LOAD_BUF, 0, 0x33C);
+                func_8017EC34(port, file, LOAD_BUF, 0, 0x380);
+                break;
+            case 18: {
+                const char *players;
+
+                func_801F8BF8(cards, game, LOAD_BUF, msg, name);
+                func_8017EC34(port, file, LOAD_BUF, 0, 0x380);
+                saveTitle(msg, cards, game, name);
+                timer = 60;
+                break;
+            }
+            case 19:
+                sprintf(msg, "Save completed successfully.");
+                if (timer == 0) {
+                    func_8013AF34(0x2D);
+                    result = 1;
+                    done = 1;
+                }
+                break;
+            case 20:
+                sprintf(file, "%s", cards->slot[card][slot].file->name);
+                state = 21;
+                port = card << 4;
+                break;
+            case 23:
+                sprintf(msg, "Deleting... Do not remove card");
+                timer = 15;
+                func_8017E018(port);
+                state++;
+                break;
+            case 22:
+                label = 9;
+                menu = 1;
+                if (!func_801F8708(cards, pad, &sel)) {
+                    if (sel == 1) {
+                        label = 8;
+                    }
+                } else if (sel == 1) {
+                    label = 8;
+                    state++;
+                } else {
+                    state = 0;
+                }
+                break;
+            case 24:
+                if (func_8017F2F8(card << 4, file)) {
+                    strcpy(msg, "Delete failed.");
+                    timer = 60;
+                    func_8013AF34(0x30);
+                }
+                reading = 0;
+                fresh[card] = 1;
+                state = 0;
+                next[card] = 0;
+                count[card] = 0;
+                used[card] = 0;
+                func_801F9518(cards, card);
+                break;
+            case 30:
+                state = 31;
+                break;
+            case 11:
+            case 13:
+            case 15:
+            case 17:
+            case 21:
+            case 31:
+            case 33:
+                func_8017E018(port);
+                state++;
+                break;
+            case 32: {
+                s32 c;
+
+                first = 0;
+                c = port >> 4;
+                if (!prompt) {
+                    blank[c] = 0;
+                    func_8013AF34(0x30);
+                }
+                prompt = 1;
+                sprintf(msg, "Card %d is unformatted", c + 1);
+                label = 0x19;
+                if (c) {
+                    label = 0x1B;
+                }
+                show[5] = 1;
+                if (!func_801F8708(cards, pad, &sel)) {
+                    if (c) {
+                        if (sel == 0) {
+                            label = 0x1B;
+                        }
+                        if (sel == 1) {
+                            label = 0x1A;
+                        }
+                    } else {
+                        if (sel == 0) {
+                            label = 0x19;
+                        }
+                        if (sel == 1) {
+                            label = 0x18;
+                        }
+                    }
+                } else if (sel == 1) {
+                    label = 0x18;
+                    if (c) {
+                        label = 0x1A;
+                    }
+                    state++;
+                } else {
+                    label = 0x19;
+                    if (c) {
+                        label = 0x1B;
+                    }
+                    state = 0;
+                    prompt = 0;
+                }
+                break;
+            }
+            case 34:
+                sprintf(msg, "Formatting card %d...", (port >> 4) + 1);
+                state++;
+                break;
+            case 35: {
                 s32 c;
 
                 c = port >> 4;
-                if (open[c] && !reading && next[c] < count[c] && cards->slot[c][next[c]].file != 0 && !prompt &&
-                    !(state >= 20 && state < 30) && !(state >= 10 && state < 20) && timer == 0) {
-                    func_8017EA0C(port, &dir[c][next[c]], ICON_BUF[c * 15 + next[c]], 0, 0x200);
-                    reading = 1;
-                    break;
-                }
-                switch (state) {
-                default:
-                    if (timer == 0) {
-                        port ^= 0x10;
-                        func_8017E018(port);
-                    }
-                    break;
-                case 10:
-                    if (cards->slot[card][slot].save == 0) {
-                        menu = 1;
-                        show[1] = 1;
-                        func_80138370(db, D_801FA4D8[14], 0x8B, 0x24);
-                        label = -2;
-                        k = func_801F8874(cards, (u8 *)name, pad);
-                        if (k == 0) {
-                            saveTitle(msg, cards, game, name);
-                            break;
-                        }
-                        if (k == 2) {
-                            state = 0;
-                            break;
-                        }
-                        sprintf(file, "%s%s", "BASLUS-00643", name);
-                    } else {
-                        func_80154A8C(file, cards->slot[card][slot].file->name);
-                    }
-                    state = 11;
-                    port = card << 4;
-                    break;
-                case 12:
-                    k = func_8017F18C(port, file, 1);
-                    switch (k) {
-                    case 0:
-                        state += 3;
-                        break;
-                    case 6:
-                        label = 0xD;
-                        state++;
-                        break;
-                    default:
-                        state = 0;
-                        timer = 60;
-                        prompt = 0;
-                        break;
-                    }
-                    break;
-                case 14:
-                    menu = 1;
-                    if (!func_801F8708(cards, pad, &sel)) {
-                        if (sel == 0) {
-                            label = 0xD;
-                        }
-                        if (sel == 1) {
-                            label = 0xC;
-                        }
-                    } else if (sel == 1) {
-                        label = 0xC;
-                        state++;
-                        name[0] = file[12]; /* the name follows the game code in the file name */
-                        name[1] = file[13];
-                        name[2] = file[14];
-                        name[3] = file[15];
-                        name[4] = 0;
-                    } else {
-                        label = 0xD;
-                        state = 0;
-                    }
-                    break;
-                case 16:
-                    prompt = 1;
-                    strcpy(msg, "Saving. Do not remove memory card.");
-                    memset(LOAD_BUF, 0, 0x33C);
-                    func_8017EC34(port, file, LOAD_BUF, 0, 0x380);
-                    break;
-                case 18: {
-                    const char *players;
-
-                    func_801F8BF8(cards, game, LOAD_BUF, msg, name);
-                    func_8017EC34(port, file, LOAD_BUF, 0, 0x380);
-                    saveTitle(msg, cards, game, name);
+                if (func_8017F414(port)) {
+                    sprintf(msg, "Error formatting card %d", c + 1);
+                    func_8013AF34(0x30);
                     timer = 60;
-                    break;
                 }
-                case 19:
-                    sprintf(msg, "Save completed successfully.");
-                    if (timer == 0) {
-                        func_8013AF34(0x2D);
-                        result = 1;
-                        done = 1;
-                    }
-                    break;
-                case 20:
-                    sprintf(file, "%s", cards->slot[card][slot].file->name);
-                    state = 21;
-                    port = card << 4;
-                    break;
-                case 23:
-                    sprintf(msg, "Deleting... Do not remove card");
-                    timer = 15;
-                    func_8017E018(port);
-                    state++;
-                    break;
-                case 22:
-                    label = 9;
-                    menu = 1;
-                    if (!func_801F8708(cards, pad, &sel)) {
-                        if (sel == 1) {
-                            label = 8;
-                        }
-                    } else if (sel == 1) {
-                        label = 8;
-                        state++;
-                    } else {
-                        state = 0;
-                    }
-                    break;
-                case 24:
-                    if (func_8017F2F8(card << 4, file)) {
-                        strcpy(msg, "Delete failed.");
-                        timer = 60;
-                        func_8013AF34(0x30);
-                    }
-                    reading = 0;
-                    fresh[card] = 1;
-                    state = 0;
-                    next[card] = 0;
-                    count[card] = 0;
-                    used[card] = 0;
-                    func_801F9518(cards, card);
-                    break;
-                case 30:
-                    state = 31;
-                    break;
-                case 11:
-                case 13:
-                case 15:
-                case 17:
-                case 21:
-                case 31:
-                case 33:
-                    func_8017E018(port);
-                    state++;
-                    break;
-                case 32: {
-                        s32 c;
-
-                        first = 0;
-                        c = port >> 4;
-                        if (!prompt) {
-                            blank[c] = 0;
-                            func_8013AF34(0x30);
-                        }
-                        prompt = 1;
-                        sprintf(msg, "Card %d is unformatted", c + 1);
-                        label = 0x19;
-                        if (c) {
-                            label = 0x1B;
-                        }
-                        show[5] = 1;
-                        if (!func_801F8708(cards, pad, &sel)) {
-                            if (c) {
-                                if (sel == 0) {
-                                    label = 0x1B;
-                                }
-                                if (sel == 1) {
-                                    label = 0x1A;
-                                }
-                            } else {
-                                if (sel == 0) {
-                                    label = 0x19;
-                                }
-                                if (sel == 1) {
-                                    label = 0x18;
-                                }
-                            }
-                        } else if (sel == 1) {
-                            label = 0x18;
-                            if (c) {
-                                label = 0x1A;
-                            }
-                            state++;
-                        } else {
-                            label = 0x19;
-                            if (c) {
-                                label = 0x1B;
-                            }
-                            state = 0;
-                            prompt = 0;
-                        }
-                        break;
-                }
-                case 34:
-                    sprintf(msg, "Formatting card %d...", (port >> 4) + 1);
-                    state++;
-                    break;
-                case 35: {
-                        s32 c;
-
-                        c = port >> 4;
-                        if (func_8017F414(port)) {
-                            sprintf(msg, "Error formatting card %d", c + 1);
-                            func_8013AF34(0x30);
-                            timer = 60;
-                        }
-                        reading = 0;
-                        open[c] = 0;
-                        fresh[c] = 1;
-                        state = 0;
-                        next[c] = 0;
-                        count[c] = 0;
-                        used[c] = 0;
-                        func_801F9518(cards, c);
-                        prompt = 0;
-                        break;
-                }
-                }
+                reading = 0;
+                open[c] = 0;
+                fresh[c] = 1;
+                state = 0;
+                next[c] = 0;
+                count[c] = 0;
+                used[c] = 0;
+                func_801F9518(cards, c);
+                prompt = 0;
                 break;
+            }
+            }
+            break;
         }
         case 1:
             switch (ev) {
             case 1:
                 switch (err) {
                 case 0: {
-                        s32 c;
+                    s32 c;
 
-                        c = port >> 4;
-                        if (!open[c] || fresh[c]) {
-                            func_8017E234(port);
-                        }
-                        break;
+                    c = port >> 4;
+                    if (!open[c] || fresh[c]) {
+                        func_8017E234(port);
+                    }
+                    break;
                 }
                 case 3:
                     state = 0;
                     func_8017E234(port);
                     break;
                 default: {
-                        s32 c;
+                    s32 c;
 
-                        c = port >> 4;
-                        if (open[c]) {
-                            func_8013AF34(0x2D);
+                    c = port >> 4;
+                    if (open[c]) {
+                        func_8013AF34(0x2D);
+                    }
+                    if (card == c && open[c]) {
+                        card = c ^ 1;
+                        slot = slot / 3 * 3;
+                        if (card == 0) {
+                            slot += 2;
                         }
-                        if (card == c && open[c]) {
-                            card = c ^ 1;
-                            slot = slot / 3 * 3;
-                            if (card == 0) {
-                                slot += 2;
-                            }
-                        }
-                        reading = 0;
-                        first = 0;
-                        open[c] = 0;
-                        blank[c] = 1;
-                        count[c] = 0;
-                        next[c] = 0;
-                        used[c] = 0;
-                        break;
+                    }
+                    reading = 0;
+                    first = 0;
+                    open[c] = 0;
+                    blank[c] = 1;
+                    count[c] = 0;
+                    next[c] = 0;
+                    used[c] = 0;
+                    break;
                 }
                 }
                 break;
@@ -565,18 +565,18 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                 switch (err) {
                 case 0:
                 case 3: {
-                        s32 c;
+                    s32 c;
 
-                        c = port >> 4;
-                        if (fresh[c] || !open[c]) {
-                            func_8013AF34(0x2C);
-                            func_8017EE5C(port, "*", dir[c], &count[c], 0, 15);
-                            func_801F9250(cards, cards->slot[c], dir[c], count[c]);
-                            open[c] = 1;
-                            blank[c] = 1;
-                            fresh[c] = 0;
-                        }
-                        break;
+                    c = port >> 4;
+                    if (fresh[c] || !open[c]) {
+                        func_8013AF34(0x2C);
+                        func_8017EE5C(port, "*", dir[c], &count[c], 0, 15);
+                        func_801F9250(cards, cards->slot[c], dir[c], count[c]);
+                        open[c] = 1;
+                        blank[c] = 1;
+                        fresh[c] = 0;
+                    }
+                    break;
                 }
                 case 4:
                     if (blank[port >> 4] && !(state >= 30 && state < 40)) {
@@ -584,19 +584,19 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                     }
                     break;
                 default: {
-                        s32 c;
+                    s32 c;
 
-                        c = port >> 4;
-                        if (open[c]) {
-                            func_8013AF34(0x2D);
-                        }
-                        reading = 0;
-                        open[c] = 0;
-                        blank[c] = 1;
-                        count[c] = 0;
-                        next[c] = 0;
-                        used[c] = 0;
-                        break;
+                    c = port >> 4;
+                    if (open[c]) {
+                        func_8013AF34(0x2D);
+                    }
+                    reading = 0;
+                    open[c] = 0;
+                    blank[c] = 1;
+                    count[c] = 0;
+                    next[c] = 0;
+                    used[c] = 0;
+                    break;
                 }
                 }
                 break;
@@ -653,18 +653,18 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                     break;
                 case 1:
                 case 2: {
-                        s32 c;
+                    s32 c;
 
-                        reading = 0;
-                        c = port >> 4;
-                        open[c] = 0;
-                        fresh[c] = 1;
-                        blank[c] = 1;
-                        count[c] = 0;
-                        next[c] = 0;
-                        state = 0;
-                        used[c] = 0;
-                        break;
+                    reading = 0;
+                    c = port >> 4;
+                    open[c] = 0;
+                    fresh[c] = 1;
+                    blank[c] = 1;
+                    count[c] = 0;
+                    next[c] = 0;
+                    state = 0;
+                    used[c] = 0;
+                    break;
                 }
                 default:
                     sprintf(msg, "Read failed.");
@@ -929,121 +929,121 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
         case 0:
             break;
         case -1: {
+            s32 c;
+
+            c = port >> 4;
+            if (open[c] && !reading && next[c] < count[c] && cards->slot[c][next[c]].file != 0 && !loading &&
+                !(state >= 10 && state < 20) && timer == 0) {
+                func_8017EA0C(port, &dir[c][next[c]], ICON_BUF[c * 15 + next[c]], 0, 0x200);
+                reading = 1;
+                break;
+            }
+            switch (state) {
+            default:
+                if (timer == 0) {
+                    port ^= 0x10;
+                    func_8017E018(port);
+                }
+                break;
+            case 10:
+                loading = 1;
+                strcpy(msg, "Loading... Do not remove card.");
+                state = 11;
+                port = card << 4;
+                func_8017E018(port);
+                LOAD_BUF->size = 0;
+                break;
+            case 11:
+                if (cards->slot[card][slot].file != 0) {
+                    func_8017EA0C(port, cards->slot[card][slot].file, LOAD_BUF, 0,
+                                  cards->slot[card][slot].file->size);
+                } else {
+                    loading = 0;
+                    state = 0;
+                }
+                break;
+            case 30:
+                state = 31;
+                break;
+            case 31:
+            case 33:
+                func_8017E018(port);
+                state++;
+                break;
+            case 32: {
                 s32 c;
 
+                first = 0;
                 c = port >> 4;
-                if (open[c] && !reading && next[c] < count[c] && cards->slot[c][next[c]].file != 0 && !loading &&
-                    !(state >= 10 && state < 20) && timer == 0) {
-                    func_8017EA0C(port, &dir[c][next[c]], ICON_BUF[c * 15 + next[c]], 0, 0x200);
-                    reading = 1;
-                    break;
+                if (!prompt) {
+                    func_8013AF34(0x30);
+                    blank[c] = 0;
                 }
-                switch (state) {
-                default:
-                    if (timer == 0) {
-                        port ^= 0x10;
-                        func_8017E018(port);
-                    }
-                    break;
-                case 10:
-                    loading = 1;
-                    strcpy(msg, "Loading... Do not remove card.");
-                    state = 11;
-                    port = card << 4;
-                    func_8017E018(port);
-                    LOAD_BUF->size = 0;
-                    break;
-                case 11:
-                    if (cards->slot[card][slot].file != 0) {
-                        func_8017EA0C(port, cards->slot[card][slot].file, LOAD_BUF, 0,
-                                      cards->slot[card][slot].file->size);
-                    } else {
-                        loading = 0;
-                        state = 0;
-                    }
-                    break;
-                case 30:
-                    state = 31;
-                    break;
-                case 31:
-                case 33:
-                    func_8017E018(port);
-                    state++;
-                    break;
-                case 32: {
-                        s32 c;
-
-                        first = 0;
-                        c = port >> 4;
-                        if (!prompt) {
-                            func_8013AF34(0x30);
-                            blank[c] = 0;
+                sprintf(msg, "Card %d is unformatted", c + 1);
+                label = 0x19;
+                if (c) {
+                    label = 0x1B;
+                }
+                prompt = 1;
+                show[5] = 1;
+                if (!func_801F8708(cards, pad, &sel)) {
+                    if (c) {
+                        if (sel == 0) {
+                            label = 0x1B;
                         }
-                        sprintf(msg, "Card %d is unformatted", c + 1);
+                        if (sel == 1) {
+                            label = 0x1A;
+                        }
+                    } else {
+                        if (sel == 0) {
+                            label = 0x19;
+                        }
+                        if (sel == 1) {
+                            label = 0x18;
+                        }
+                    }
+                } else {
+                    if (sel == 1) {
+                        label = 0x18;
+                        if (c) {
+                            label = 0x1A;
+                        }
+                        state++;
+                    } else {
                         label = 0x19;
                         if (c) {
                             label = 0x1B;
                         }
-                        prompt = 1;
-                        show[5] = 1;
-                        if (!func_801F8708(cards, pad, &sel)) {
-                            if (c) {
-                                if (sel == 0) {
-                                    label = 0x1B;
-                                }
-                                if (sel == 1) {
-                                    label = 0x1A;
-                                }
-                            } else {
-                                if (sel == 0) {
-                                    label = 0x19;
-                                }
-                                if (sel == 1) {
-                                    label = 0x18;
-                                }
-                            }
-                        } else {
-                            if (sel == 1) {
-                                label = 0x18;
-                                if (c) {
-                                    label = 0x1A;
-                                }
-                                state++;
-                            } else {
-                                label = 0x19;
-                                if (c) {
-                                    label = 0x1B;
-                                }
-                                state = 0;
-                            }
-                            prompt = 0;
-                        }
-                        break;
-                }
-                case 34:
-                    sprintf(msg, "Formatting card %d...", (port >> 4) + 1);
-                    state++;
-                    break;
-                case 35: {
-                        s32 c;
-
-                        c = port >> 4;
-                        if (func_8017F414(port)) {
-                            sprintf(msg, "Error formatting card %d", c + 1);
-                            func_8013AF34(0x30);
-                            timer = 60;
-                        }
                         state = 0;
-                        reading = 0;
-                        open[c] = 0;
-                        next[c] = 0;
-                        count[c] = 0;
-                        used[c] = 0;
-                        func_801F9518(cards, c);
-                        break;
-                }
+                    }
+                    prompt = 0;
                 }
                 break;
+            }
+            case 34:
+                sprintf(msg, "Formatting card %d...", (port >> 4) + 1);
+                state++;
+                break;
+            case 35: {
+                s32 c;
+
+                c = port >> 4;
+                if (func_8017F414(port)) {
+                    sprintf(msg, "Error formatting card %d", c + 1);
+                    func_8013AF34(0x30);
+                    timer = 60;
+                }
+                state = 0;
+                reading = 0;
+                open[c] = 0;
+                next[c] = 0;
+                count[c] = 0;
+                used[c] = 0;
+                func_801F9518(cards, c);
+                break;
+            }
+            }
+            break;
         }
         case 1:
             switch (ev) {
@@ -1059,28 +1059,28 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
                     state = 0;
                     break;
                 default: {
-                        s32 c;
+                    s32 c;
 
-                        c = port >> 4;
-                        if (open[c]) {
-                            func_8013AF34(0x2D);
+                    c = port >> 4;
+                    if (open[c]) {
+                        func_8013AF34(0x2D);
+                    }
+                    if (card == c && open[c]) {
+                        card = c ^ 1;
+                        slot = slot / 3 * 3;
+                        if (card == 0) {
+                            slot += 2;
                         }
-                        if (card == c && open[c]) {
-                            card = c ^ 1;
-                            slot = slot / 3 * 3;
-                            if (card == 0) {
-                                slot += 2;
-                            }
-                        }
-                        reading = 0;
-                        loading = 0;
-                        first = 0;
-                        open[c] = 0;
-                        blank[c] = 1;
-                        count[c] = 0;
-                        next[c] = 0;
-                        used[c] = 0;
-                        break;
+                    }
+                    reading = 0;
+                    loading = 0;
+                    first = 0;
+                    open[c] = 0;
+                    blank[c] = 1;
+                    count[c] = 0;
+                    next[c] = 0;
+                    used[c] = 0;
+                    break;
                 }
                 }
                 break;
@@ -1088,17 +1088,17 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
                 switch (err) {
                 case 0:
                 case 3: {
-                        s32 c;
+                    s32 c;
 
-                        c = port >> 4;
-                        if (!open[c]) {
-                            func_8013AF34(0x2C);
-                            func_8017EE5C(port, "*", dir[c], &count[c], 0, 15);
-                            func_801F9250(cards, cards->slot[c], dir[c], count[c]);
-                            open[c] = 1;
-                            blank[c] = 1;
-                        }
-                        break;
+                    c = port >> 4;
+                    if (!open[c]) {
+                        func_8013AF34(0x2C);
+                        func_8017EE5C(port, "*", dir[c], &count[c], 0, 15);
+                        func_801F9250(cards, cards->slot[c], dir[c], count[c]);
+                        open[c] = 1;
+                        blank[c] = 1;
+                    }
+                    break;
                 }
                 case 4:
                     if (blank[port >> 4] && !(state >= 30 && state < 40)) {
@@ -1106,20 +1106,20 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
                     }
                     break;
                 default: {
-                        s32 c;
+                    s32 c;
 
-                        c = port >> 4;
-                        if (open[c]) {
-                            func_8013AF34(0x2D);
-                        }
-                        reading = 0;
-                        loading = 0;
-                        open[c] = 0;
-                        blank[c] = 1;
-                        count[c] = 0;
-                        next[c] = 0;
-                        used[c] = 0;
-                        break;
+                    c = port >> 4;
+                    if (open[c]) {
+                        func_8013AF34(0x2D);
+                    }
+                    reading = 0;
+                    loading = 0;
+                    open[c] = 0;
+                    blank[c] = 1;
+                    count[c] = 0;
+                    next[c] = 0;
+                    used[c] = 0;
+                    break;
                 }
                 }
                 break;
@@ -1162,26 +1162,26 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
                     break;
                 case 1:
                 case 2: {
-                        s32 c;
+                    s32 c;
 
-                        c = port >> 4;
-                        if (state >= 10 && state < 20) {
-                            if (err == 1) {
-                                sprintf(msg, "Load failed.  Card %d removed.", c + 1);
-                            } else {
-                                sprintf(msg, "Load failed.  Card %d invalid.", c + 1);
-                            }
-                            timer = 60;
+                    c = port >> 4;
+                    if (state >= 10 && state < 20) {
+                        if (err == 1) {
+                            sprintf(msg, "Load failed.  Card %d removed.", c + 1);
+                        } else {
+                            sprintf(msg, "Load failed.  Card %d invalid.", c + 1);
                         }
-                        reading = 0;
-                        loading = 0;
-                        state = 0;
-                        open[c] = 0;
-                        blank[c] = 1;
-                        count[c] = 0;
-                        next[c] = 0;
-                        used[c] = 0;
-                        break;
+                        timer = 60;
+                    }
+                    reading = 0;
+                    loading = 0;
+                    state = 0;
+                    open[c] = 0;
+                    blank[c] = 1;
+                    count[c] = 0;
+                    next[c] = 0;
+                    used[c] = 0;
+                    break;
                 }
                 default:
                     if (state >= 10 && state < 20) {

@@ -123,22 +123,22 @@ void func_801F58D0(Ride *r) {
                     busy = r->car->unk8 != 0x80;
                 }
                 if (!busy) {
-                r->unk5 = state;
-                r->car->unk8 -= 20;
-                r->car->unk9 -= 20;
-                func_8013CAE0(D_801C34F4, 0xF, &r->car->pos);
-                func_8011BC6C(&r->car->pos, 0, 0x32, 0x49, 0, 0);
-                if (r->unk7 < 5) {
-                    pl = func_801244FC(D_801C34EC, id);
-                    if (pl != 0) {
-                        if (pl->unk82A) {
-                            pl->score += 1000;
-                        } else {
-                            pl->score += 500;
+                    r->unk5 = state;
+                    r->car->unk8 -= 20;
+                    r->car->unk9 -= 20;
+                    func_8013CAE0(D_801C34F4, 0xF, &r->car->pos);
+                    func_8011BC6C(&r->car->pos, 0, 0x32, 0x49, 0, 0);
+                    if (r->unk7 < 5) {
+                        pl = func_801244FC(D_801C34EC, id);
+                        if (pl != 0) {
+                            if (pl->unk82A) {
+                                pl->score += 1000;
+                            } else {
+                                pl->score += 500;
+                            }
+                            func_801544FC(D_801C34EC->unk496C, &r->car->pos, &pl->unk1E4);
                         }
-                        func_801544FC(D_801C34EC->unk496C, &r->car->pos, &pl->unk1E4);
                     }
-                }
                 }
             }
         }

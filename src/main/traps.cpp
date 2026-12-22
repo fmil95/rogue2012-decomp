@@ -442,12 +442,12 @@ s32 func_8014A5F8(U17DC *u, FocusTarget *t) {
         t->unk4E = t->unk61 != 0 ? 65 : 64;
         if (t->unk1C->unkBA != 0) {
             func_80125518(&D_80180D1C.unk0, 0, -96, 0);
-        D_80180D1C.unk10 = 1;
+            D_80180D1C.unk10 = 1;
             D_80180D1C.unk8 = t->unk61 != 0 ? 200 : 100;
             D_80180D1C.unk10 = 1;
         } else {
             func_80125518(&D_80180D1C.unk0, 0, 80, 0);
-        D_80180D1C.unk10 = 1;
+            D_80180D1C.unk10 = 1;
             D_80180D1C.unk8 = t->unk61 != 0 ? -200 : -100;
             D_80180D1C.unk10 = 1;
         }
@@ -1058,17 +1058,17 @@ void func_8014C2C4(U17DC *u, FocusTarget *t) {
     }
     if (t->unk54 > 0) {
         if (t->unk18 != 0) {
-        if (rand() & 1) {
-            t->unk14->rot.vx += rand() % (t->unk54 >> 1);
-        } else {
-            t->unk14->rot.vx -= rand() % (t->unk54 >> 1);
+            if (rand() & 1) {
+                t->unk14->rot.vx += rand() % (t->unk54 >> 1);
+            } else {
+                t->unk14->rot.vx -= rand() % (t->unk54 >> 1);
+            }
+            if (rand() & 1) {
+                t->unk14->rot.vz += rand() % t->unk54;
+            } else {
+                t->unk14->rot.vz -= rand() % t->unk54;
+            }
         }
-        if (rand() & 1) {
-            t->unk14->rot.vz += rand() % t->unk54;
-        } else {
-            t->unk14->rot.vz -= rand() % t->unk54;
-        }
-    }
     }
     func_8014F1BC(u, t);
 }

@@ -265,46 +265,46 @@ s32 func_8016B9B8(s32 button, s16 pad) {
     s32 ly = 128 - func_8016BE78(1, pad);
 
     switch (button) {
-        case 0x8000:
-            if (rx > 120) {
-                r = 1;
-            }
-            break;
-        case 0x2000:
-            if (rx < -120) {
-                r = 1;
-            }
-            break;
-        case 0x1000:
-            if (ry > 120) {
-                r = 1;
-            }
-            break;
-        case 0x4000:
-            if (ry < -120) {
-                r = 1;
-            }
-            break;
-        case 0x80:
-            if (lx > 120) {
-                r = 1;
-            }
-            break;
-        case 0x20:
-            if (lx < -120) {
-                r = 1;
-            }
-            break;
-        case 0x10:
-            if (ly > 120) {
-                r = 1;
-            }
-            break;
-        case 0x40:
-            if (ly < -120) {
-                r = 1;
-            }
-            break;
+    case 0x8000:
+        if (rx > 120) {
+            r = 1;
+        }
+        break;
+    case 0x2000:
+        if (rx < -120) {
+            r = 1;
+        }
+        break;
+    case 0x1000:
+        if (ry > 120) {
+            r = 1;
+        }
+        break;
+    case 0x4000:
+        if (ry < -120) {
+            r = 1;
+        }
+        break;
+    case 0x80:
+        if (lx > 120) {
+            r = 1;
+        }
+        break;
+    case 0x20:
+        if (lx < -120) {
+            r = 1;
+        }
+        break;
+    case 0x10:
+        if (ly > 120) {
+            r = 1;
+        }
+        break;
+    case 0x40:
+        if (ly < -120) {
+            r = 1;
+        }
+        break;
     }
     return r;
 }

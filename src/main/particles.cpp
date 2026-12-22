@@ -40,43 +40,43 @@ void func_8011AC14(ObjRef *a, Vec3 *pos) {
     while (i < 5 && !done) {
         if (r->unk103 == 0) {
             if ((a->unk10->unk3 & 0x7F) >= 4) {
-            s32 j;
-            s32 *src;
-            s32 *dst;
-            s32 size;
+                s32 j;
+                s32 *src;
+                s32 *dst;
+                s32 size;
 
-            r->pos.vx = pos->vx;
-            r->pos.vy = pos->vy;
-            r->pos.vz = pos->vz;
-            memCopyWords((s32 *)&r->head, (s32 *)a->unk14, 9);
-            a->unk10->unk18 = (s32 *)&r->head;
-            a->unk10->unk4 = 3;
-            r->unk101 = 0;
-            r->unk102 = 0;
-            r->unk103 = 2;
-            r->unkF4 = a->unk10;
-            src = a->unk14->prims;
-            r->head.prims = r->words;
-            j = 0;
-            do {
-                if (j >= a->unk14->unk12) {
-                    break;
-                }
-                dst = &r->words[n];
-                size = ((ModelPrim *)src)->len;
-                memCopyWords(dst, src, size);
-                if (j == a->unk14->unk2) {
-                    u16 *t = (u16 *)(dst + 3);
+                r->pos.vx = pos->vx;
+                r->pos.vy = pos->vy;
+                r->pos.vz = pos->vz;
+                memCopyWords((s32 *)&r->head, (s32 *)a->unk14, 9);
+                a->unk10->unk18 = (s32 *)&r->head;
+                a->unk10->unk4 = 3;
+                r->unk101 = 0;
+                r->unk102 = 0;
+                r->unk103 = 2;
+                r->unkF4 = a->unk10;
+                src = a->unk14->prims;
+                r->head.prims = r->words;
+                j = 0;
+                do {
+                    if (j >= a->unk14->unk12) {
+                        break;
+                    }
+                    dst = &r->words[n];
+                    size = ((ModelPrim *)src)->len;
+                    memCopyWords(dst, src, size);
+                    if (j == a->unk14->unk2) {
+                        u16 *t = (u16 *)(dst + 3);
 
-                    r->unkFA = t[1];
-                    t[1] = r->unkF8;
-                }
-                n += size;
-                src += ((ModelPrim *)src)->len;
-                j++;
-            } while (j < 4);
-            done = 1;
-        }
+                        r->unkFA = t[1];
+                        t[1] = r->unkF8;
+                    }
+                    n += size;
+                    src += ((ModelPrim *)src)->len;
+                    j++;
+                } while (j < 4);
+                done = 1;
+            }
         }
         r++;
         i++;
@@ -1155,176 +1155,176 @@ void func_8011DDD0(s32 a) {
     SpinUv *s;
 
     if (id != -1) {
-    do {
-        Rec12 *link = &D_801823F0[id];
-        Rec58 *r = &D_801C7580[id];
-        s32 next = link->unk8;
-        s32 flags = r->unk24;
-        s32 state;
+        do {
+            Rec12 *link = &D_801823F0[id];
+            Rec58 *r = &D_801C7580[id];
+            s32 next = link->unk8;
+            s32 flags = r->unk24;
+            s32 state;
 
-        state = 3;
-        r->unk3E--;
-        if (r->unk3E <= 0) {
-            if (flags & 0x400) {
-                r->unk3E += r->unk3C;
-                r->unk47 = r->unk46;
-            } else if (r->unk49 >= 70) {
-                IdPair *k;
+            state = 3;
+            r->unk3E--;
+            if (r->unk3E <= 0) {
+                if (flags & 0x400) {
+                    r->unk3E += r->unk3C;
+                    r->unk47 = r->unk46;
+                } else if (r->unk49 >= 70) {
+                    IdPair *k;
 
-                r->unk3C = r->unk49 == 70 ? r->unk3C >> 1 : r->unk3C << 1;
-                r->unk40 = r->unk3C;
-                r->unk3E = r->unk40;
-                k = &D_801833E0[10];
-                r->unk47 = k->id;
-                r->unk46 = r->unk47;
-                r->unk48 = k->sub;
-                r->unk24 |= 0x2800;
-                flags = r->unk24;
-                r->unk2C = ((Rec12 *)D_801834D8)[r->unk46].unk8;
-                r->unk44 = (r->unk48 << 12) / r->unk3C;
-                r->unk42 = 0x1000;
-                if (r->unk38 < 8) {
-                    r->unk38 = 8;
-                }
-                r->unk49 = 10;
-                state = 2;
-            } else {
-            kill:
-                func_8011B93C(id);
-                id = next;
-                continue;
-            }
-        }
-        if (state & 2) {
-            if (flags & 4) {
-                if (r->unk34 != 0) {
-                    r->unk38 = r->unk38 * r->unk34 >> 12;
-                }
-                r->unk14 += r->unk38;
-                r->unk26 = r->unk14 >> 4;
-                if (!(flags & 0x80)) {
-                    s8 v;
-
-                    r->unk55 = (r->unk14 >> 8) + 10;
-                    v = r->unk55;
-                    if (v > 63) {
-                        v = 63;
+                    r->unk3C = r->unk49 == 70 ? r->unk3C >> 1 : r->unk3C << 1;
+                    r->unk40 = r->unk3C;
+                    r->unk3E = r->unk40;
+                    k = &D_801833E0[10];
+                    r->unk47 = k->id;
+                    r->unk46 = r->unk47;
+                    r->unk48 = k->sub;
+                    r->unk24 |= 0x2800;
+                    flags = r->unk24;
+                    r->unk2C = ((Rec12 *)D_801834D8)[r->unk46].unk8;
+                    r->unk44 = (r->unk48 << 12) / r->unk3C;
+                    r->unk42 = 0x1000;
+                    if (r->unk38 < 8) {
+                        r->unk38 = 8;
                     }
-                    r->unk55 = v;
-                }
-                if (flags & 0x20) {
-                    r->unk3A += -r->unk3A >> 5;
-                    r->unk18 += r->unk3A;
-                } else if (r->unk49 == 0x18) {
-                    r->unk18 = r->unk14;
-                    r->unk28 = r->unk18 >> 4;
+                    r->unk49 = 10;
+                    state = 2;
                 } else {
-                    r->unk28 = r->unk26;
+                kill:
+                    func_8011B93C(id);
+                    id = next;
+                    continue;
                 }
             }
-            if (flags & 0x100) {
-                func_8011BA5C(&r->pos, r->u.on.car, r->u.on.at);
-                r->unk1C = r->pos.vx;
-                r->unk1E = r->pos.vy;
-                r->unk20 = r->pos.vz;
-            } else if (flags & 1) {
-                if (r->unk4E != 0) {
-                    r->u.vel[0] -= r->u.vel[0] >> r->unk4E;
-                    r->u.vel[1] -= r->u.vel[1] >> r->unk4E;
-                    r->u.vel[2] -= r->u.vel[2] >> r->unk4E;
-                }
-                r->pos.vx += r->u.vel[0];
-                r->pos.vy += r->u.vel[1];
-                r->pos.vz += r->u.vel[2];
-                if (r->unk49 == 0x3D) {
-                    r->u.vel[2] += 25;
-                    if (r->pos.vz > r->floor) {
-                        func_8011B93C(id);
-                        id = next;
-                        continue;
+            if (state & 2) {
+                if (flags & 4) {
+                    if (r->unk34 != 0) {
+                        r->unk38 = r->unk38 * r->unk34 >> 12;
                     }
-                } else if (flags & 8) {
-                    r->u.vel[2] -= 25;
-                    if (flags & 0x10) {
-                        if (r->pos.vz < r->floor) {
-                            if (r->u.vel[2] > 0) {
-                                func_8011B93C(id);
-                                id = next;
-                                continue;
-                            }
-                            r->pos.vz = r->floor * 2 - r->pos.vz;
-                            r->u.vel[2] = -r->u.vel[2] >> 1;
-                            if (r->u.vel[2] < 125) {
-                                func_8011B93C(id);
-                                id = next;
-                                continue;
-                            }
-                            r->unk4D ^= rand() & 0x38;
-                            r->u.vel[0] -= r->u.vel[0] >> 2;
-                            r->u.vel[1] -= r->u.vel[1] >> 2;
+                    r->unk14 += r->unk38;
+                    r->unk26 = r->unk14 >> 4;
+                    if (!(flags & 0x80)) {
+                        s8 v;
+
+                        r->unk55 = (r->unk14 >> 8) + 10;
+                        v = r->unk55;
+                        if (v > 63) {
+                            v = 63;
                         }
+                        r->unk55 = v;
+                    }
+                    if (flags & 0x20) {
+                        r->unk3A += -r->unk3A >> 5;
+                        r->unk18 += r->unk3A;
+                    } else if (r->unk49 == 0x18) {
+                        r->unk18 = r->unk14;
+                        r->unk28 = r->unk18 >> 4;
                     } else {
-                        if (flags & 0x40) {
-                            if (r->pos.vz + r->unk18 <= r->floor) {
-                                func_8011B93C(id);
-                                id = next;
-                                continue;
-                            }
+                        r->unk28 = r->unk26;
+                    }
+                }
+                if (flags & 0x100) {
+                    func_8011BA5C(&r->pos, r->u.on.car, r->u.on.at);
+                    r->unk1C = r->pos.vx;
+                    r->unk1E = r->pos.vy;
+                    r->unk20 = r->pos.vz;
+                } else if (flags & 1) {
+                    if (r->unk4E != 0) {
+                        r->u.vel[0] -= r->u.vel[0] >> r->unk4E;
+                        r->u.vel[1] -= r->u.vel[1] >> r->unk4E;
+                        r->u.vel[2] -= r->u.vel[2] >> r->unk4E;
+                    }
+                    r->pos.vx += r->u.vel[0];
+                    r->pos.vy += r->u.vel[1];
+                    r->pos.vz += r->u.vel[2];
+                    if (r->unk49 == 0x3D) {
+                        r->u.vel[2] += 25;
+                        if (r->pos.vz > r->floor) {
+                            func_8011B93C(id);
+                            id = next;
+                            continue;
                         }
-                        if (flags & 0x20) {
-                            if (func_8011BB04((Spark *)r, id) == 0) {
-                                id = next;
-                                continue;
+                    } else if (flags & 8) {
+                        r->u.vel[2] -= 25;
+                        if (flags & 0x10) {
+                            if (r->pos.vz < r->floor) {
+                                if (r->u.vel[2] > 0) {
+                                    func_8011B93C(id);
+                                    id = next;
+                                    continue;
+                                }
+                                r->pos.vz = r->floor * 2 - r->pos.vz;
+                                r->u.vel[2] = -r->u.vel[2] >> 1;
+                                if (r->u.vel[2] < 125) {
+                                    func_8011B93C(id);
+                                    id = next;
+                                    continue;
+                                }
+                                r->unk4D ^= rand() & 0x38;
+                                r->u.vel[0] -= r->u.vel[0] >> 2;
+                                r->u.vel[1] -= r->u.vel[1] >> 2;
+                            }
+                        } else {
+                            if (flags & 0x40) {
+                                if (r->pos.vz + r->unk18 <= r->floor) {
+                                    func_8011B93C(id);
+                                    id = next;
+                                    continue;
+                                }
+                            }
+                            if (flags & 0x20) {
+                                if (func_8011BB04((Spark *)r, id) == 0) {
+                                    id = next;
+                                    continue;
+                                }
                             }
                         }
                     }
-                }
-                if (flags & 2) {
-                    r->pos.vx += r->unk4A * 4;
-                    r->pos.vy += r->unk4B * 4;
-                    r->pos.vz += r->unk4C * 4;
-                }
-                r->unk1C = r->pos.vx >> 4;
-                r->unk1E = r->pos.vy >> 4;
-                if (!(flags & 0x20)) {
-                    r->unk20 = r->pos.vz >> 4;
-                }
-            }
-        }
-        if (state & 1) {
-            r->unk42 -= r->unk44;
-            r->unk40 -= r->unk48;
-            if (r->unk40 <= 0) {
-                do {
-                    r->unk40 += r->unk3C;
-                    r->unk47++;
-                } while (r->unk40 < 0);
-                r->unk42 = 0x1000;
-            }
-        }
-        if (flags & 0x4000) {
-            colour = (r->unk47 + 1 == r->unk46 + r->unk48
-                ? (flags & 0x400 ? &D_801834D8[r->unk46].r : D_801C32D0)
-                : &D_801834D8[r->unk47 + 1].r);
-            LoadAverageCol(&D_801834D8[r->unk47].r, colour, r->unk42, 0x1000 - r->unk42, (u8 *)&r->unk2C);
-        }
-        if (flags & 0x200) {
-            r->unk4D = D_801823B0[r->unk4D];
-        }
-        if (flags & 0x1000) {
-            for (r->unk51 = r->unk51 - r->unk53; r->unk51 <= 0; r->unk51 = r->unk51 + r->unk52) {
-                r->unk4F++;
-                if (r->unk4F == r->unk50) {
-                    r->unk4F = 0;
+                    if (flags & 2) {
+                        r->pos.vx += r->unk4A * 4;
+                        r->pos.vy += r->unk4B * 4;
+                        r->pos.vz += r->unk4C * 4;
+                    }
+                    r->unk1C = r->pos.vx >> 4;
+                    r->unk1E = r->pos.vy >> 4;
+                    if (!(flags & 0x20)) {
+                        r->unk20 = r->pos.vz >> 4;
+                    }
                 }
             }
-            if (flags & 0x2000) {
-                if (r->unk52 < 0x7F) {
-                    r->unk52++;
+            if (state & 1) {
+                r->unk42 -= r->unk44;
+                r->unk40 -= r->unk48;
+                if (r->unk40 <= 0) {
+                    do {
+                        r->unk40 += r->unk3C;
+                        r->unk47++;
+                    } while (r->unk40 < 0);
+                    r->unk42 = 0x1000;
                 }
             }
-        }
-        id = next;
+            if (flags & 0x4000) {
+                colour = (r->unk47 + 1 == r->unk46 + r->unk48
+                    ? (flags & 0x400 ? &D_801834D8[r->unk46].r : D_801C32D0)
+                    : &D_801834D8[r->unk47 + 1].r);
+                LoadAverageCol(&D_801834D8[r->unk47].r, colour, r->unk42, 0x1000 - r->unk42, (u8 *)&r->unk2C);
+            }
+            if (flags & 0x200) {
+                r->unk4D = D_801823B0[r->unk4D];
+            }
+            if (flags & 0x1000) {
+                for (r->unk51 = r->unk51 - r->unk53; r->unk51 <= 0; r->unk51 = r->unk51 + r->unk52) {
+                    r->unk4F++;
+                    if (r->unk4F == r->unk50) {
+                        r->unk4F = 0;
+                    }
+                }
+                if (flags & 0x2000) {
+                    if (r->unk52 < 0x7F) {
+                        r->unk52++;
+                    }
+                }
+            }
+            id = next;
 
         } while (id != -1);
     }

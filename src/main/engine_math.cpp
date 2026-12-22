@@ -1,4 +1,5 @@
 #include "main.h"
+#include "model_walk.h"
 
 extern "C" {
 
@@ -35,7 +36,15 @@ void hdpInitKindTable3(HdpKindFn *table) {
     table[15] = hdp3Kind15;
 }
 
+/* list one car's models to draw, on its own */
+#ifdef NON_MATCHING
+/* hand-written: it saves the registers in the scratchpad and calls into the third walker */
+void func_8016EB48(void *car, s32 b, s32 c, s32 d) {
+    hdpWalkCar((Car *)car);
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/engine_math", func_8016EB48);
+#endif
 
 void func_8016EC58(s32 env, s32 l, s32 az, s32 el, s16 r, s16 g, s16 b) {
     if (env < 5 && l < 3) {

@@ -1,0 +1,941 @@
+/* C versions of the three hand-written walkers over a model tree (hdp_walk.s, hdp_walk2.s, hdp_walk3.s).
+ * They behave like the assembly, but are not part of the build that matches: only NON_MATCHING
+ * compiles them. They need neither the GTE nor the tables of node handlers (hdpInitKindTable...), and
+ * keep their stack in a local array instead of the scratchpad and the buffer that follows it.
+ *
+ *   func_80169BB8  finds what the corners of a car are inside of
+ *   func_8016AE78  finds what a point is inside of
+ *   func_8016DC60  lists the models to draw, with their matrices
+ *   hdpWalkCar     the same for one car alone (func_8016EB48)
+ */
+#include "model_walk.h"
+
+#ifdef NON_MATCHING
+extern "C" {
+
+#define WALK_DEPTH 200 /* nodes waiting; the ones that do not fit are left out */
+#define FAR_RADIUS 0xB504 /* its square does not fit in 32 bits */
+
+typedef struct WalkEntry {
+    WalkNode *node;
+    Vec3 pos;
+    u32 tag;
+} WalkEntry;
+
+typedef struct WalkStack {
+    s32 n;
+    WalkEntry e[WALK_DEPTH];
+} WalkStack;
+
+static inline void push(WalkStack *st, WalkNode *node, Vec3 *pos, u32 tag) {
+    if (st->n < WALK_DEPTH) {
+        st->e[st->n].node = node;
+        st->e[st->n].pos = *pos;
+        st->e[st->n].tag = tag;
+        st->n++;
+    }
+}
+
+static inline void pushAll(WalkStack *st, WalkNode **child, s32 n, Vec3 *pos, u32 tag) {
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        push(st, child[i], pos, tag);
+    }
+}
+
+/* one row of a matrix times a vector split in two, like libgte's ApplyMatrixLV */
+static inline s32 turnRow(s16 *r, Vec3 *hi, Vec3 *lo) {
+    return ((u32)(r[0] * (s16)hi->vx + r[1] * (s16)hi->vy + r[2] * (s16)hi->vz) << 3) +
+           ((r[0] * lo->vx + r[1] * lo->vy + r[2] * lo->vz) >> 12);
+}
+
+static inline void split(s32 v, s32 *hi, s32 *lo) {
+    if (v < 0) {
+        *hi = -(-v >> 15);
+        *lo = -(-v & 0x7FFF);
+    } else {
+        *hi = v >> 15;
+        *lo = v & 0x7FFF;
+    }
+}
+
+/* out = m * in (they can be the same) */
+static void turn(s16 (*m)[3], Vec3 *in, Vec3 *out) {
+    Vec3 hi, lo;
+
+    split(in->vx, &hi.vx, &lo.vx);
+    split(in->vy, &hi.vy, &lo.vy);
+    split(in->vz, &hi.vz, &lo.vz);
+    out->vx = turnRow(m[0], &hi, &lo);
+    out->vy = turnRow(m[1], &hi, &lo);
+    out->vz = turnRow(m[2], &hi, &lo);
+}
+
+static inline void shiftUp(Vec3 *v, s32 n) {
+    v->vx <<= n;
+    v->vy <<= n;
+    v->vz <<= n;
+}
+
+static inline void shiftDown(Vec3 *v, s32 n) {
+    v->vx >>= n;
+    v->vy >>= n;
+    v->vz >>= n;
+}
+
+static inline void sub(Vec3 *a, Vec3 *b, Vec3 *out) {
+    out->vx = a->vx - b->vx;
+    out->vy = a->vy - b->vy;
+    out->vz = a->vz - b->vz;
+}
+
+static inline void add(Vec3 *a, Vec3 *b, Vec3 *out) {
+    out->vx = a->vx + b->vx;
+    out->vy = a->vy + b->vy;
+    out->vz = a->vz + b->vz;
+}
+
+/* squared length; only the low half of each component counts, as in the GTE's registers */
+static inline u32 squareLen(Vec3 *v) {
+    return (s16)v->vx * (s16)v->vx + (u32)((s16)v->vy * (s16)v->vy) + (u32)((s16)v->vz * (s16)v->vz);
+}
+
+/* is the point in front of the first n faces? dist: how far from each, when it is wanted */
+static s32 insideHull(HullBlock *b, s32 n, Vec3 *pos, s32 *dist) {
+    s32 i = 0;
+
+    for (;; b++) {
+        Vec3 d;
+        s32 k;
+
+        turn(b->m, pos, &d);
+        add(&d, &b->d, &d);
+        for (k = 0; k < 3; k++) {
+            s32 v = k == 0 ? d.vx : k == 1 ? d.vy : d.vz;
+
+            if (v <= 0) {
+                return 0;
+            }
+            if (dist != 0) {
+                dist[i] = v;
+            }
+            if (++i >= n) {
+                return 1;
+            }
+        }
+    }
+}
+
+/* the side of a split that the point is on: `in` when it is inside any of the hulls */
+static WalkNode *splitSide(NodeSplit *node, Vec3 *pos) {
+    s32 n = NODE_COUNT(node->head);
+    HullSet *h = node->hulls;
+
+    do {
+        if (insideHull(h->block, h->n, pos, 0)) {
+            return node->in;
+        }
+        h = (HullSet *)((u8 *)h->block + h->size);
+    } while (--n > 0);
+    return node->out;
+}
+
+/* push the detail that suits a distance */
+static inline void pushDetail(WalkStack *st, NodeDetail *node, u32 dist, Vec3 *pos, u32 tag) {
+    s32 n = NODE_COUNT(node->head);
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        if (dist >= node->band[i].min && dist < node->band[i].max) {
+            push(st, node->band[i].child, pos, tag);
+            break;
+        }
+    }
+}
+
+/* ---- first walker: a car's corners ---- */
+
+/* its tag: bits 0-3 the shift of the coordinates, 4-15 the object's number, 16-23 its surface,
+ * 24-31 how many matrices it is under */
+#define TAG_SHIFT(t)   ((t) & 0xF)
+#define TAG_ID(t)      ((t) >> 4 & 0xFFF)
+#define TAG_SURFACE(t) ((t) >> 16 & 0xFF)
+#define TAG_TOP(t)     ((t) >> 24)
+
+/* out = m transposed * v */
+static inline void turnBack(MATRIX *m, SVECTOR *v, Vec3 *out) {
+    out->vx = (m->m[0][0] * v->vx + m->m[1][0] * v->vy + m->m[2][0] * v->vz) >> 12;
+    out->vy = (m->m[0][1] * v->vx + m->m[1][1] * v->vy + m->m[2][1] * v->vz) >> 12;
+    out->vz = (m->m[0][2] * v->vx + m->m[1][2] * v->vy + m->m[2][2] * v->vz) >> 12;
+}
+
+/* take an offset into the space of the node with this tag */
+static void intoNode(Vec3 *v, u32 tag) {
+    s32 n = TAG_TOP(tag);
+    s32 i, s;
+
+    for (i = 0; i < n; i++) {
+        turn(WALK1->turns[i], v, v);
+    }
+    s = TAG_SHIFT(tag) - WALK1->shift;
+    if (s < 0) {
+        shiftDown(v, -s);
+    } else if (s > 0) {
+        shiftUp(v, s);
+    }
+}
+
+/* the corners against a solid hull: which face each came through, and how deep it is */
+static void hullTestCorners(NodeHull *node, Vec3 *pos, u32 tag) {
+    s32 i;
+
+    for (i = 0; i < WALK1->count; i++) {
+        HdpPoint *hit = &WALK1->hits[i];
+        s32 total = NODE_COUNT(node->head);
+        /* how far inside each face it is: before moving, then now. In this order: when no face is
+         * left to choose the original reads the word before `now` */
+        struct {
+            s32 before[12];
+            s32 now[12];
+        } d;
+        Vec3 corner, at, v;
+        s16 *row;
+        s32 face, n, k, s, depth;
+
+        if (hit->hit != 0) {
+            continue;
+        }
+        turnBack(&WALK1->car->mat, &WALK1->pts[i], &v);
+        add(&v, &WALK1->car->pos, &corner);
+        intoNode(&v, tag);
+        add(&v, pos, &at);
+        if (!insideHull(node->block, total, &at, d.now)) {
+            continue;
+        }
+
+        face = node->face;
+        if (face < 0) {
+            s32 min = 0x7FFF0000;
+            Vec3 old;
+
+            turnBack(WALK1->oldMat, &WALK1->pts[i], &old);
+            add(&old, WALK1->oldPos, &old);
+            sub(&old, &corner, &old);
+            intoNode(&old, tag);
+            add(&old, &at, &old);
+            n = 0;
+            do {
+                HullBlock *b = &node->block[n / 3];
+
+                turn(b->m, &old, &v);
+                add(&v, &b->d, (Vec3 *)&d.before[n]);
+                n += 3;
+            } while (n < total);
+            /* of the faces it was outside of, the nearest one now */
+            for (k = 0; k < total; k++) {
+                if (!(node->hidden & 1 << k) && d.before[k] <= 0 && d.now[k] < min) {
+                    min = d.now[k];
+                    face = k;
+                }
+            }
+            if (face < 0) {
+                /* it was inside already: the face it was nearest to */
+                for (k = 0; k < total; k++) {
+                    if (!(node->hidden & 1 << k) && d.before[k] < min) {
+                        min = d.before[k];
+                        face = k;
+                    }
+                }
+            }
+        }
+
+        depth = face < 0 ? d.before[11] : d.now[face];
+        s = TAG_SHIFT(tag) - WALK1->shift;
+        if (s < 0) {
+            depth <<= -s;
+        } else {
+            depth >>= s;
+        }
+        hit->hit = 1;
+        hit->unk14 = (s32)WALK1->hitCar;
+        hit->depth = depth;
+
+        /* the face's normal, out of the matrices */
+        row = node->block[0].m[0] + face / 3 * 16 + face % 3 * 3;
+        v.vx = row[0];
+        v.vy = row[1];
+        v.vz = row[2];
+        for (k = TAG_TOP(tag) - 1; k >= 0; k--) {
+            s16 (*m)[3] = WALK1->turns[k];
+            Vec3 t = v;
+
+            v.vx = (m[0][0] * t.vx + m[1][0] * t.vy + m[2][0] * t.vz) / 4096;
+            v.vy = (m[0][1] * t.vx + m[1][1] * t.vy + m[2][1] * t.vz) / 4096;
+            v.vz = (m[0][2] * t.vx + m[1][2] * t.vy + m[2][2] * t.vz) / 4096;
+        }
+        hit->nx = v.vx;
+        hit->ny = v.vy;
+        hit->nz = v.vz;
+        if (NODE_ID(node->head) != 0) {
+            hit->unk1C = NODE_SURFACE(node->head);
+            hit->unk1E = NODE_ID(node->head);
+        } else {
+            hit->unk1C = TAG_SURFACE(tag);
+            hit->unk1E = TAG_ID(tag);
+        }
+        hit->unk18 = node->kind;
+    }
+}
+
+/* the tag for the children of a node: it can have a number and a surface of its own */
+static inline u32 walk1Tag(u32 head, u32 tag) {
+    return NODE_ID(head) != 0 ? (tag & 0xFF00000F) | (head & 0xFFFFF0) : tag;
+}
+
+static void walkCorners(WalkNode *node, Vec3 *start, u32 tag) {
+    WalkStack st;
+    Vec3 pos = *start;
+    Vec3 d;
+
+    st.n = 0;
+    while (WALK1->left != 0) {
+        u32 head = node->head;
+        s32 n = NODE_COUNT(head);
+
+        switch (NODE_KIND(head)) {
+        case NODE_GROUP: {
+            NodeGroup *g = (NodeGroup *)node;
+
+            if (!(g->flags & GROUP_SOLID)) {
+                break;
+            }
+            if (!(g->flags & GROUP_ALWAYS) && g->radius < FAR_RADIUS) {
+                s32 dist;
+
+                sub(&g->center, &pos, &d);
+                dist = squareLen(&d);
+                if (dist >= 0 && WALK1->range + g->radius * g->radius < dist) {
+                    break;
+                }
+            }
+            pushAll(&st, g->child, n, &pos, walk1Tag(head, tag));
+            break;
+        }
+        case NODE_DETAIL:
+            sub(&((NodeDetail *)node)->center, &pos, &d);
+            shiftDown(&d, TAG_SHIFT(tag));
+            pushDetail(&st, (NodeDetail *)node, squareLen(&d), &pos, tag);
+            break;
+        case NODE_ANIM:
+            push(&st, ((NodeAnim *)node)->child[((NodeAnim *)node)->frame], &pos, walk1Tag(head, tag));
+            break;
+        case NODE_MOVE:
+            sub(&pos, &((NodeMove *)node)->pos, &pos);
+            pushAll(&st, ((NodeMove *)node)->child, n, &pos, walk1Tag(head, tag));
+            break;
+        case NODE_TURN: {
+            NodeTurn *t = (NodeTurn *)node;
+
+            sub(&pos, &t->pos, &pos);
+            turn(t->m, &pos, &pos);
+            WALK1->turns[TAG_TOP(tag)] = t->m;
+            pushAll(&st, t->child, n, &pos, walk1Tag(head, tag + (1 << 24)));
+            break;
+        }
+        case NODE_HULL:
+            if (((NodeHull *)node)->solid) {
+                hullTestCorners((NodeHull *)node, &pos, tag);
+            }
+            break;
+        case NODE_SWITCH:
+            push(&st, ((NodeSwitch *)node)->child[((NodeSwitch *)node)->which], &pos, walk1Tag(head, tag));
+            break;
+        case NODE_SPLIT: {
+            WalkNode *side = splitSide((NodeSplit *)node, &pos);
+
+            if (side != 0) {
+                push(&st, side, &pos, walk1Tag(head, tag));
+            }
+            break;
+        }
+        case NODE_SCALE: {
+            s32 shift = (u16)((NodeScale *)node)->shift;
+            s32 s = TAG_SHIFT(tag) - shift;
+
+            if (s < 0) {
+                shiftUp(&pos, -s);
+            } else {
+                shiftDown(&pos, s);
+            }
+            pushAll(&st, ((NodeScale *)node)->child, n, &pos, (tag & ~0xF) | shift);
+            break;
+        }
+        case NODE_GROUND:
+            WALK1->nodeShift = TAG_SHIFT(tag);
+            WALK1->top = TAG_TOP(tag);
+            WALK1->id = TAG_ID(tag);
+            WALK1->surface = TAG_SURFACE(tag);
+            func_801689D4((ObjRef *)node, pos.vx, pos.vy, pos.vz);
+            pushAll(&st, ((NodeGround *)node)->child, n, &pos, walk1Tag(head, tag));
+            break;
+        }
+        if (--st.n < 0) {
+            break;
+        }
+        node = st.e[st.n].node;
+        pos = st.e[st.n].pos;
+        tag = st.e[st.n].tag;
+    }
+}
+
+/* what each corner of the car is inside of: the world, and then the other cars.
+ * oldMat, oldPos: where the car was */
+void func_80169BB8(Car *car, HdpPoints *hp, s32 world, s32 oldMat, s32 oldPos) {
+    WalkNode *node;
+    Car *other;
+    s32 radius, i;
+
+    WALK1->car = car;
+    WALK1->left = WALK1->count = car->unk48;
+    WALK1->pts = &car->unk4C;
+    WALK1->hits = hp->pts;
+    WALK1->oldMat = (MATRIX *)oldMat;
+    WALK1->oldPos = (Vec3 *)oldPos;
+    WALK1->unkB0 = 0;
+    WALK1->all = 0;
+    WALK1->idMask = 0xFF00000F;
+    WALK1->headMask = 0xFFFFF0;
+    i = 0;
+    do {
+        hp->pts[i].unk14 = 0;
+        hp->pts[i].unk1E = -1;
+        hp->pts[i].unk1C = 0;
+    } while (++i < WALK1->count);
+    for (i = 0; i < 10; i++) {
+        WALK1->unkB4[i] = 0;
+    }
+
+    node = (WalkNode *)car->obj;
+    radius = 100;
+    if (node != 0 && NODE_KIND(node->head) == NODE_GROUP) {
+        radius = ((NodeGroup *)node)->radius;
+    }
+    WALK1->radius = radius;
+    node = WALK1->world->node;
+    if (world && node != 0) {
+        s32 off = WALK1->nodeShift; /* here: the car is off the grid, skip the world */
+
+        WALK1->hitCar = 0;
+        WALK1->range = radius * radius;
+        if (!off) {
+            walkCorners(node, &car->pos, WALK1->shift);
+        }
+    }
+
+    for (i = 0; i < WALK1->count; i++) {
+        if (WALK1->all || hp->pts[i].hit == 2) {
+            hp->pts[i].hit = 0;
+            WALK1->left++;
+        }
+    }
+
+    for (other = WALK1->cars; WALK1->left != 0 && other != 0; other = other->next) {
+        WALK1->hitCar = other;
+        if ((other->unkC & other->unkD) && other != car) {
+            Vec3 pos;
+
+            WALK1->turns[0] = other->mat.m;
+            sub(&car->pos, &other->pos, &pos);
+            turn(other->mat.m, &pos, &pos);
+            walkCorners((WalkNode *)other->obj, &pos, 1 << 24 | WALK1->shift);
+        }
+    }
+}
+
+/* ---- second walker: a point ---- */
+
+/* its tag: bits 4-15 the object's number, 16-23 its surface, 24-31 the shift of the coordinates */
+#define TAG2_SHIFT(t) ((t) >> 24)
+
+static inline u32 walk2Tag(u32 head, u32 tag) {
+    return NODE_ID(head) != 0 ? (head & 0xFFFFFF) | (tag & 0xFF000000) : tag;
+}
+
+/* is a sphere within reach? (unlike in the first walker, one too far away for 32 bits is not) */
+static inline s32 inReach(Vec3 *center, s32 radius, Vec3 *pos) {
+    Vec3 d;
+    s32 dist;
+
+    if (radius >= FAR_RADIUS) {
+        return 1;
+    }
+    sub(center, pos, &d);
+    dist = squareLen(&d);
+    return dist >= 0 && WALK2->range + radius * radius >= dist;
+}
+
+static void walkPoint(WalkNode *node, Vec3 *start, u32 tag) {
+    WalkStack st;
+    Vec3 pos = *start;
+    Vec3 d;
+
+    st.n = 0;
+    for (;;) {
+        u32 head = node->head;
+        s32 n = NODE_COUNT(head);
+
+        switch (NODE_KIND(head)) {
+        case NODE_GROUP: {
+            NodeGroup *g = (NodeGroup *)node;
+
+            if ((g->flags & GROUP_SOLID) &&
+                ((g->flags & GROUP_ALWAYS) || inReach(&g->center, g->radius, &pos))) {
+                pushAll(&st, g->child, n, &pos, walk2Tag(head, tag));
+            }
+            break;
+        }
+        case NODE_DETAIL:
+            sub(&((NodeDetail *)node)->center, &pos, &d);
+            shiftDown(&d, TAG2_SHIFT(tag));
+            pushDetail(&st, (NodeDetail *)node, squareLen(&d), &pos, tag);
+            break;
+        case NODE_ANIM:
+            push(&st, ((NodeAnim *)node)->child[((NodeAnim *)node)->frame], &pos, walk2Tag(head, tag));
+            break;
+        case NODE_MOVE:
+            sub(&pos, &((NodeMove *)node)->pos, &pos);
+            pushAll(&st, ((NodeMove *)node)->child, n, &pos, walk2Tag(head, tag));
+            break;
+        case NODE_TURN: {
+            NodeTurn *t = (NodeTurn *)node;
+
+            sub(&pos, &t->pos, &pos);
+            turn(t->m, &pos, &pos);
+            pushAll(&st, t->child, n, &pos, walk2Tag(head, tag));
+            break;
+        }
+        case NODE_HULL: {
+            NodeHull *h = (NodeHull *)node;
+
+            if (h->solid && insideHull(h->block, n, &pos, 0)) {
+                PointHit *hit = WALK2->hit;
+
+                if (NODE_ID(head) != 0) {
+                    tag = head;
+                }
+                if (h->kind != 8 && !(TAG_ID(tag) == WALK2->skipId && TAG_SURFACE(tag) == WALK2->skipSurface)) {
+                    hit->word = TAG_ID(tag) << 16 | TAG_SURFACE(tag) << 8 | 1;
+                    hit->kind = h->kind;
+                    return;
+                }
+            }
+            break;
+        }
+        case NODE_SWITCH:
+            push(&st, ((NodeSwitch *)node)->child[((NodeSwitch *)node)->which], &pos, walk2Tag(head, tag));
+            break;
+        case NODE_SPLIT: {
+            WalkNode *side = splitSide((NodeSplit *)node, &pos);
+
+            if (side != 0) {
+                push(&st, side, &pos, walk2Tag(head, tag));
+            }
+            break;
+        }
+        case NODE_SCALE: {
+            s32 shift = (u16)((NodeScale *)node)->shift;
+            s32 s = TAG2_SHIFT(tag) - shift;
+
+            if (s < 0) {
+                shiftUp(&pos, -s);
+            } else {
+                shiftDown(&pos, s);
+            }
+            pushAll(&st, ((NodeScale *)node)->child, n, &pos, (tag & 0xFFFFFF) | shift << 24);
+            break;
+        }
+        case NODE_GROUND:
+            WALK2->nodePos = pos;
+            func_8016A3C4((ObjRef *)node, TAG2_SHIFT(tag), TAG_ID(tag), TAG_SURFACE(tag));
+            pushAll(&st, ((NodeGround *)node)->child, n, &pos, walk2Tag(head, tag));
+            break;
+        }
+        if (--st.n < 0) {
+            return;
+        }
+        node = st.e[st.n].node;
+        pos = st.e[st.n].pos;
+        tag = st.e[st.n].tag;
+    }
+}
+
+/* what the point is inside of: the world, or one of the cars.
+ * An object with this number and surface does not count (it is the one that asks) */
+void func_8016AE78(s32 id, s32 surface, s32 *point) {
+    WalkNode *node = WALK2->world->node;
+    PointHit *hit = WALK2->hit;
+    Car *car;
+
+    WALK2->skipId = id;
+    WALK2->skipSurface = surface;
+    hit->word = 0xFFFFFF00;
+    hit->depth = 0;
+    hit->car = 0;
+    WALK2->range = 0;
+    WALK2->point = *(Vec3 *)point;
+    if (!WALK2->offGrid && node != 0) {
+        walkPoint(node, &WALK2->point, WALK2->shift << 24);
+    }
+
+    WALK2->range = WALK2->carRange;
+    for (car = WALK2->cars; car != 0 && hit->hit == 0; car = car->next) {
+        s32 carId, carSurface;
+
+        if (!(car->unkC & car->unkD)) {
+            continue;
+        }
+        node = (WalkNode *)car->obj;
+        carId = NODE_ID(node->head);
+        carSurface = NODE_SURFACE(node->head);
+        if (carId == id && carSurface == surface) {
+            continue;
+        }
+        if (car->unkD == 3) {
+            Vec3 pos;
+
+            sub(&WALK2->point, &car->pos, &pos);
+            turn(car->mat.m, &pos, &pos);
+            WALK2->cars = car;
+            walkPoint(node, &pos, WALK2->shift << 24);
+        } else if (inReach(&car->pos, ((NodeGroup *)node)->radius, &WALK2->point)) {
+            hit->car = car;
+            hit->word = carId << 16 | carSurface << 8 | 1;
+            break;
+        }
+    }
+}
+
+/* ---- third walker: what to draw ---- */
+
+/* its tag: bits 0-15 the number of the node that moved it, 16-23 the shift of the coordinates,
+ * 24-31 its matrix */
+#define TAG3_NODE(t)   ((t) & 0xFFFF)
+#define TAG3_SHIFT(t)  ((t) >> 16 & 0xFF)
+#define TAG3_MATRIX(t) ((t) >> 24)
+
+#define MAX_MATRICES 198
+
+/* where a walk is; it goes on from one object to the next */
+typedef struct DrawWalk {
+    WalkNode *node;
+    Vec3 pos;
+    s32 *lit;
+    s32 *glow;
+} DrawWalk;
+
+static inline s16 clamp16(s32 v) { return v < -0x8000 ? -0x8000 : v > 0x7FFF ? 0x7FFF : v; }
+
+/* out = a * b transposed; the last element fills the word, as the GTE stores it */
+static void mulTransposed(s16 (*a)[3], s16 (*b)[3], MATRIX *out) {
+    s32 i, j;
+
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            out->m[i][j] = clamp16((a[i][0] * b[j][0] + a[i][1] * b[j][1] + a[i][2] * b[j][2]) >> 12);
+        }
+    }
+    *(s32 *)&out->m[2][2] = out->m[2][2];
+}
+
+/* a new pair of matrices, under a parent's */
+static void addMatrices(s16 (*view)[3], s16 (*light)[3], s16 (*m)[3], s32 i) {
+    MatrixPair *p = &WALK3->matrix[i];
+
+    p->view = &WALK3->views[i];
+    mulTransposed(view, m, p->view);
+    p->light = &WALK3->lights[i];
+    mulTransposed(light, m, p->light);
+}
+
+/* is any of a sphere in the picture? (4 wide by 3 high; the margins are of the wider side) */
+static s32 inPicture(s16 (*view)[3], Vec3 *center, s32 radius) {
+    Vec3 v;
+    s32 z, wide;
+
+    turn(view, center, &v);
+    z = v.vz + radius;
+    if (z < 0) {
+        return 0;
+    }
+    wide = z + ((u32)radius >> 2);
+    return ABS(v.vx) < wide && ABS(v.vy) < (s32)(((u32)(wide * 3) >> 2) + ((u32)wide >> 4));
+}
+
+/* the same for an object: its margin at the top and bottom is smaller */
+static s32 objectInPicture(s16 (*view)[3], Vec3 *center, s32 radius) {
+    Vec3 v;
+    s32 z;
+
+    turn(view, center, &v);
+    z = v.vz + radius;
+    if (z < 0) {
+        return 0;
+    }
+    return ABS(v.vx) < (s32)(z + ((u32)radius >> 2)) && ABS(v.vy) < (s32)((u32)(z * 3) >> 2);
+}
+
+/* add a model to a list. What is the same as for the one before it is left out */
+static s32 *addModel(s32 *rec, WalkNode *node, Vec3 *pos, u32 tag, LastModel *last, u16 *count) {
+    s32 len = 2;
+
+    rec[0] = (s32)node;
+    if (last->node != TAG3_NODE(tag)) {
+        *(Vec3 *)&rec[2] = *pos;
+        last->node = TAG3_NODE(tag);
+        len = 5;
+        if (last->matrix != TAG3_MATRIX(tag)) {
+            last->matrix = TAG3_MATRIX(tag);
+            rec[5] = (s32)WALK3->root;
+            len = 6;
+        }
+    }
+    rec[1] = (tag & 0xFFFF0000) | len;
+    (*count)++;
+    return rec + len;
+}
+
+/* a new number for what is below a node that moves */
+static inline u32 movedTag(u32 shift, u32 matrix) {
+    return ++WALK3->moves | shift << 16 | (matrix & 0xFF) << 24;
+}
+
+static void walkDraw(DrawWalk *w) {
+    WalkStack st;
+    WalkNode *node = w->node;
+    u32 tag = WALK3->matrices << 24 | WALK3->shift << 16 | WALK3->moves;
+    Vec3 d;
+
+    st.n = 0;
+    for (;;) {
+        u32 head = node->head;
+        s32 n = NODE_COUNT(head);
+
+        switch (NODE_KIND(head)) {
+        case NODE_MODEL:
+        case NODE_GLOW: {
+            NodeModel *m = (NodeModel *)node;
+
+            if (!((m->flags & 1) | WALK3->noCull)) {
+                add(&w->pos, &m->center, &d);
+                if (!inPicture(WALK3->matrix[TAG3_MATRIX(tag)].view->m, &d, m->radius)) {
+                    break;
+                }
+            }
+            if (NODE_KIND(head) == NODE_MODEL) {
+                if (w->lit < WALK3->litEnd) {
+                    w->lit = addModel(w->lit, node, &w->pos, tag, &WALK3->lastLit, &WALK3->numLit);
+                }
+            } else {
+                if (w->glow < WALK3->glowEnd) {
+                    w->glow = addModel(w->glow, node, &w->pos, tag, &WALK3->lastGlow, &WALK3->numGlow);
+                }
+            }
+            break;
+        }
+        case NODE_GROUP: {
+            NodeGroup *g = (NodeGroup *)node;
+
+            if (!(g->flags & GROUP_SHOWN)) {
+                break;
+            }
+            if (!((g->flags & GROUP_ALWAYS) | WALK3->noCull)) {
+                add(&w->pos, &g->center, &d);
+                if (!inPicture(WALK3->matrix[TAG3_MATRIX(tag)].view->m, &d, g->radius)) {
+                    break;
+                }
+            }
+            pushAll(&st, g->child, n, &w->pos, tag);
+            break;
+        }
+        case NODE_DETAIL:
+            add(&((NodeDetail *)node)->center, &w->pos, &d);
+            shiftDown(&d, TAG3_SHIFT(tag));
+            pushDetail(&st, (NodeDetail *)node, WALK3->fullDetail ? 100 : squareLen(&d), &w->pos, tag);
+            break;
+        case NODE_FAR: {
+            NodeFar *f = (NodeFar *)node;
+
+            add(&f->center, &w->pos, &d);
+            shiftDown(&d, TAG3_SHIFT(tag));
+            if (f->dist < (s32)(WALK3->fullDetail ? 100 : squareLen(&d))) {
+                push(&st, f->child, &w->pos, tag);
+            }
+            break;
+        }
+        case NODE_ANIM:
+            if (!((NodeAnim *)node)->manual) {
+                animUpdateOne((Anim *)node);
+            }
+            push(&st, ((NodeAnim *)node)->child[((NodeAnim *)node)->frame], &w->pos, tag);
+            break;
+        case NODE_MOVE:
+            add(&w->pos, &((NodeMove *)node)->pos, &w->pos);
+            tag = movedTag(TAG3_SHIFT(tag), TAG3_MATRIX(tag));
+            pushAll(&st, ((NodeMove *)node)->child, n, &w->pos, tag);
+            break;
+        case NODE_TURN: {
+            NodeTurn *t = (NodeTurn *)node;
+
+            add(&w->pos, &t->pos, &w->pos);
+            turn(t->m, &w->pos, &w->pos);
+            if (WALK3->matrices < MAX_MATRICES) {
+                MatrixPair *up = &WALK3->matrix[TAG3_MATRIX(tag)];
+
+                addMatrices(up->view->m, up->light->m, t->m, ++WALK3->matrices);
+            }
+            tag = movedTag(TAG3_SHIFT(tag), WALK3->matrices);
+            pushAll(&st, t->child, n, &w->pos, tag);
+            break;
+        }
+        case NODE_SWITCH:
+            push(&st, ((NodeSwitch *)node)->child[((NodeSwitch *)node)->which], &w->pos, tag);
+            break;
+        case NODE_SPLIT: {
+            NodeSplit *s = (NodeSplit *)node;
+
+            if (s->hulls[0].both) {
+                push(&st, s->out, &w->pos, tag);
+                push(&st, s->in, &w->pos, tag);
+            } else {
+                WalkNode *side;
+
+                d.vx = -w->pos.vx;
+                d.vy = -w->pos.vy;
+                d.vz = -w->pos.vz;
+                side = splitSide(s, &d);
+                if (side != 0) {
+                    push(&st, side, &w->pos, tag);
+                }
+            }
+            break;
+        }
+        case NODE_SCALE: {
+            s32 shift = ((NodeScale *)node)->shift;
+            s32 s = TAG3_SHIFT(tag) - shift;
+
+            if (s < 0) {
+                shiftUp(&w->pos, -s);
+            } else {
+                shiftDown(&w->pos, s);
+            }
+            tag = movedTag((u8)shift, TAG3_MATRIX(tag));
+            pushAll(&st, ((NodeScale *)node)->child, n, &w->pos, tag);
+            break;
+        }
+        case NODE_GROUND:
+            pushAll(&st, ((NodeGround *)node)->child, n, &w->pos, tag);
+            break;
+        }
+        if (--st.n < 0) {
+            return;
+        }
+        node = st.e[st.n].node;
+        w->pos = st.e[st.n].pos;
+        tag = st.e[st.n].tag;
+    }
+}
+
+/* get ready to walk an object: its position from the camera, and its matrices. Returns whether it shows */
+static s32 startObject(DrawWalk *w, Car *car) {
+    DrawView *view = WALK3->view;
+    NodeGroup *g = (NodeGroup *)car->obj;
+    s32 shown = 1;
+    Vec3 pos;
+
+    w->node = (WalkNode *)g;
+    add(&WALK3->pos, &car->pos, &pos);
+    if (NODE_KIND(g->head) == NODE_GROUP && !(g->flags & GROUP_ALWAYS)) {
+        shown = objectInPicture(view->mat.m, &pos, g->radius);
+    }
+    shown |= WALK3->showAll;
+    car->padE[0] = shown;
+    if (shown) {
+        turn(car->mat.m, &pos, &w->pos);
+        if (WALK3->matrices < MAX_MATRICES) {
+            addMatrices(view->mat.m, ((LightEnv *)car->light)->light.m, car->mat.m, ++WALK3->matrices);
+        }
+    }
+    return shown;
+}
+
+static inline void startLists(DrawWalk *w) {
+    WALK3->lastLit.node = WALK3->lastLit.matrix = 0xFFFF;
+    WALK3->lastGlow.node = WALK3->lastGlow.matrix = 0xFFFF;
+    WALK3->numGlow = WALK3->numLit = 0;
+    w->lit = WALK3->lit;
+    w->glow = WALK3->glow;
+    WALK3->matrices = 0;
+}
+
+/* a matrix without its translation */
+static inline void copyTurn(void *from, MATRIX *to) {
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        ((s32 *)to)[i] = ((s32 *)from)[i];
+    }
+}
+
+/* the world, the object that comes with the view, and the list of cars */
+void func_8016DC60(void) {
+    DrawView *view = WALK3->view;
+    DrawWalk w;
+    Car *car;
+
+    startLists(&w);
+    WALK3->moves = 0;
+    WALK3->pos = w.pos = view->pos;
+    w.node = view->node;
+    if (w.node != 0) {
+        copyTurn(&((LightEnv *)WALK3->root->light)->light, WALK3->lights);
+        WALK3->matrix[0].light = WALK3->lights;
+        copyTurn(&view->mat, WALK3->views);
+        WALK3->matrix[0].view = WALK3->views;
+        walkDraw(&w);
+        if (view->car != 0) {
+            WALK3->moves++;
+            startObject(&w, view->car);
+            walkDraw(&w);
+        }
+    }
+    if (!WALK3->showAll) {
+        WALK3->noCull = 1;
+    }
+    for (car = WALK3->cars; car != 0; car = car->next) {
+        if (car->unkC != 0 && car->obj != 0) {
+            WALK3->root = car;
+            if (startObject(&w, car)) {
+                WALK3->moves++;
+                walkDraw(&w);
+            }
+        }
+    }
+}
+
+/* one car alone, where it is: the car that is being chosen */
+void hdpWalkCar(Car *car) {
+    DrawWalk w;
+
+    startLists(&w);
+    w.pos = car->pos;
+    w.node = (WalkNode *)car->obj;
+    if (w.node != 0) {
+        copyTurn(&car->mat, WALK3->views);
+        WALK3->matrix[0].view = WALK3->views;
+        walkDraw(&w);
+    }
+}
+
+} /* extern "C" */
+#endif

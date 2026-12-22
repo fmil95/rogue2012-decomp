@@ -61,60 +61,36 @@ s32 func_80169F08(void *a, Vec3 *v, s32 shift, SVECTOR *p, SVECTOR *q) {
         in = !(v->vy > g->y + g->h);
     }
     if (in) {
-    c = (Cell *)(g + 1);
-    ok = 1;
-    size = 12;
-    sx = g->cx;
-    sx += shift;
-    sy = g->cy + shift;
-    dx = v->vx - g->x;
-    dy = v->vy - g->y;
-    mx = (1 << (sx - g->sx)) - 1;
-    my = (1 << (sy - g->sy)) - 1;
-    col = dx >> sx;
-    row = dy >> sy;
-    stride = g->w >> sx;
-    if (g->flags & 1) {
-        size = 40;
-    }
-    s32 t1 = (Cell *)((u8 *)c + (row * stride + col) * size);
-    c = t1;
-    dx >>= g->sx;
-    dy >>= g->sy;
-    ax = dx;
-    if (c->n[0].f & 2) {
-        dx = ~ax;
-    }
-    if ((dx & mx) > (dy & my)) {
-        if (c->n[0].f & 1) {
-            p->vx = c->n[0].x << 4;
-            p->vy = c->n[0].y << 4;
-            p->vz = c->n[0].z << 4;
-            p->pad = c->d[0];
-        } else {
-            ok = 0;
+        c = (Cell *)(g + 1);
+        ok = 1;
+        size = 12;
+        sx = g->cx;
+        sx += shift;
+        sy = g->cy + shift;
+        dx = v->vx - g->x;
+        dy = v->vy - g->y;
+        mx = (1 << (sx - g->sx)) - 1;
+        my = (1 << (sy - g->sy)) - 1;
+        col = dx >> sx;
+        row = dy >> sy;
+        stride = g->w >> sx;
+        if (g->flags & 1) {
+            size = 40;
         }
-    } else {
-        if (!(c->n[1].f & 1)) {
-            ok = 0;
-        } else {
-            p->vx = c->n[1].x << 4;
-            p->vy = c->n[1].y << 4;
-            p->vz = c->n[1].z << 4;
-            p->pad = c->d[1];
+        s32 t1 = (Cell *)((u8 *)c + (row * stride + col) * size);
+        c = t1;
+        dx >>= g->sx;
+        dy >>= g->sy;
+        ax = dx;
+        if (c->n[0].f & 2) {
+            dx = ~ax;
         }
-    }
-    if (g->flags & 1) {
-        c++;
-        if (2 & c->n[0].f) {
-            ax = ~ax;
-        }
-        if ((ax & mx) > (dy & my)) {
+        if ((dx & mx) > (dy & my)) {
             if (c->n[0].f & 1) {
-                q->vx = c->n[0].x;
-                q->vy = c->n[0].y;
-                q->vz = c->n[0].z;
-                q->pad = c->d[0];
+                p->vx = c->n[0].x << 4;
+                p->vy = c->n[0].y << 4;
+                p->vz = c->n[0].z << 4;
+                p->pad = c->d[0];
             } else {
                 ok = 0;
             }
@@ -122,14 +98,38 @@ s32 func_80169F08(void *a, Vec3 *v, s32 shift, SVECTOR *p, SVECTOR *q) {
             if (!(c->n[1].f & 1)) {
                 ok = 0;
             } else {
-                q->vx = c->n[1].x;
-                q->vy = c->n[1].y;
-                q->vz = c->n[1].z;
-                q->pad = c->d[1];
+                p->vx = c->n[1].x << 4;
+                p->vy = c->n[1].y << 4;
+                p->vz = c->n[1].z << 4;
+                p->pad = c->d[1];
             }
         }
-    }
-    return ok;
+        if (g->flags & 1) {
+            c++;
+            if (2 & c->n[0].f) {
+                ax = ~ax;
+            }
+            if ((ax & mx) > (dy & my)) {
+                if (c->n[0].f & 1) {
+                    q->vx = c->n[0].x;
+                    q->vy = c->n[0].y;
+                    q->vz = c->n[0].z;
+                    q->pad = c->d[0];
+                } else {
+                    ok = 0;
+                }
+            } else {
+                if (!(c->n[1].f & 1)) {
+                    ok = 0;
+                } else {
+                    q->vx = c->n[1].x;
+                    q->vy = c->n[1].y;
+                    q->vz = c->n[1].z;
+                    q->pad = c->d[1];
+                }
+            }
+        }
+        return ok;
     }
     return 0;
 }

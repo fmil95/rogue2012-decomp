@@ -1838,11 +1838,11 @@ s32 func_80123A68(Game *g, Player *p, Vec3 *pos, SVECTOR *rot, s32 *range, s32 *
                     v.vx = ABS(v.vx);
                     v.vy = ABS(v.vy);
                     v.vz = ABS(v.vz);
-m = v.vy;
- if (v.vx >= m) {
- m = v.vx;
- }
- m = smaxA(m, v.vz);
+                    m = v.vy;
+                    if (v.vx >= m) {
+                        m = v.vx;
+                    }
+                    m = smaxA(m, v.vz);
                     act = 0;
                     lim = range[0];
                     if (g->focus.unk24[i] == 1) {
@@ -2115,9 +2115,9 @@ s32 func_80124AF8(void *gp, s32 slot) {
         if (g->ais[i].pad948[4]) {
             s32 *q = (s32 *)((u8 *)g + i * 0x958 + 0xC8FC);
             if (q[21] == 1) { if (q[12] == *(s32 *)((u8 *)g + 0x15CC) + slot * 32) {
-                found = 1;
-                break;
-            }
+                    found = 1;
+                    break;
+                }
             }
         }
     }
@@ -3440,7 +3440,7 @@ void func_80127FD0(Player *p) {
             if (p->unk8C == 0) {
                 p->unk10C = -1;
                 p->unk8C = 1;
-carWrecked(p, 180);
+                carWrecked(p, 180);
             }
         }
         if ((u16)pt->unk1E >= 400 && (u16)pt->unk1E <= 418) {

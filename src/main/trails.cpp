@@ -1005,7 +1005,14 @@ void func_8011305C(void) {
                     if (flags & 0x4000) {
                         s->unkC = ((Rec12 *)D_801834D8)[p->unk267 + at].unk8;
                     } else {
-s32 *a = &spr[0].unk8; s32 *b = &spr[1].unk8; if (frac != 0) { LoadAverageCol((u8 *)a, (u8 *)b, frac, 4096 - frac, (u8 *)&s->unkC); } else { s->unkC = *a; }
+                        s32 *a = &spr[0].unk8;
+                        s32 *b = &spr[1].unk8;
+
+                        if (frac != 0) {
+                            LoadAverageCol((u8 *)a, (u8 *)b, frac, 4096 - frac, (u8 *)&s->unkC);
+                        } else {
+                            s->unkC = *a;
+                        }
                     }
                     spr++;
                 }

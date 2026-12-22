@@ -279,20 +279,20 @@ void func_8010C098(Player *p) {
                     HdpPoint *h = &p->unk2C8[i];
 
                     if (h->hit != 0) {
-                    if (h->unk1E < 399 || (h->unk1E >= 500 && h->unk1E < 700)) {
-                        func_80125420(&at, &(&p->unk738->unk4C)[i]);
-                        mathMulTransVec(&p->unk738->mat, &at, &near);
-                        near.vx += p->unk738->pos.vx;
-                        near.vy += p->unk738->pos.vy;
-                        near.vz += p->unk738->pos.vz;
-                        for (j = 0; j < 7; j++) {
-                            func_80124CF4((Vec3 *)&at, (Vec3 *)&near, 63, 63, 15);
-                            func_801254DC(&vel, 0, 0, 15);
-                            func_8011BC6C((Vec3 *)&at, &vel, 12, 20, 0, 0);
+                        if (h->unk1E < 399 || (h->unk1E >= 500 && h->unk1E < 700)) {
+                            func_80125420(&at, &(&p->unk738->unk4C)[i]);
+                            mathMulTransVec(&p->unk738->mat, &at, &near);
+                            near.vx += p->unk738->pos.vx;
+                            near.vy += p->unk738->pos.vy;
+                            near.vz += p->unk738->pos.vz;
+                            for (j = 0; j < 7; j++) {
+                                func_80124CF4((Vec3 *)&at, (Vec3 *)&near, 63, 63, 15);
+                                func_801254DC(&vel, 0, 0, 15);
+                                func_8011BC6C((Vec3 *)&at, &vel, 12, 20, 0, 0);
+                            }
                         }
                     }
                 }
-                    }
                 p->unk2C8[i].hit = 0;
             }
         }
@@ -394,7 +394,7 @@ void func_8010C098(Player *p) {
                         func_80147764(p, 180);
                         if (p->unk820 != 0) {
                             h = gameHud(D_801C34EC);
- hudFollow(h, p->unk7CC);
+                            hudFollow(h, p->unk7CC);
                         }
                     }
                     p->unk1E4.vx = func_80176CBC(p->unk1E4.vx, 0, 5);
@@ -453,7 +453,7 @@ void func_8010C098(Player *p) {
                         func_80147764(p, 180);
                         if (p->unk820 != 0) {
                             h = gameHud(D_801C34EC);
- hudFollow(h, p->unk7CC);
+                            hudFollow(h, p->unk7CC);
                         }
                     }
                     p->unk1E4.vx = func_80176CBC(p->unk1E4.vx, -72, 5);

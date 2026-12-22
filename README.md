@@ -105,6 +105,17 @@ They are splat `hasm` segments, which splat writes once and never overwrites. Su
 carry no `nonmatching` markers and are not counted as decompiled: completion counts C functions against the asm left
 in `asm/*/nonmatchings/`.
 
+**`NON_MATCHING`: C for everything else.** Every function that does not match has C that does the same, under
+`#ifdef NON_MATCHING` next to its `INCLUDE_ASM`, with a comment on what differs. The hand-written assembly has it too:
+`src/main/model_walk.cpp` (the three walkers) and `src/main/near_split.cpp` (the near-polygon pass). A port can compile
+all of it with `-DNON_MATCHING` and leave out the `.s` files. This C was checked by running it and the original side by
+side on random inputs in an emulator, not in the game. Things to know:
+- the polygon renderers (`main_a`, `main_b`) use the SDK's `gte_*` macros, which need DMPSX to run on a PlayStation and
+  replacements anywhere else; the walkers and the near-polygon pass are plain C;
+- the walkers do not use the tables of node handlers, so `hdpInitKindTable`, `hdpInitKindTable2` and
+  `hdpInitKindTable3` (which store addresses of labels in the `.s` files) can go;
+- pointers are kept in 32-bit fields in many places, and the scratchpad is used by its address (`0x1F800000`).
+
 **PsyQ library code in `SLUS_006.43` is not decompiled.** `tools/psyq_libmatch.py` reads the PsyQ 4.3/4.4/4.5 `.LIB`
 archives and finds their objects in the executable (immediates and jump targets masked, whole objects first, then
 single exported functions, then opcode similarity for older builds). The result is `config/SLUS_006.43.sdk.tsv`:
@@ -114,9 +125,8 @@ in several places, or another build of an SDK function). The 20 rows with `layou
 hand: an older build of an object whose functions follow each other in the same order as in the SDK (`PADPORTD` and
 `PADSEQD` of libpad, `EVENT` of libcd, `CRES`, `DECRES`), or a short object next to one that is confirmed. Regenerating
 the table drops them, so put them back. Nearly all are identical to the 4.3 build. Confirmed functions
-with a unique SDK name carry it (`SetRCnt`, `CdGetToc2`, `SsSeqCalledTbyT`, ...). Library objects also sit inside
-`engine_a`, `engine_b` and `tail` (the engine was linked with the libraries it uses next to it), so check the table,
-not the file name. `make` runs `tools/check_sdk.py`, which fails if a confirmed library function is written as C.
+with a unique SDK name carry it (`SetRCnt`, `CdGetToc2`, `SsSeqCalledTbyT`, ...). Library objects also sit between
+the engine's own files (it was linked with the libraries it uses next to it): each run of them is an `sdk_*` segment. `make` runs `tools/check_sdk.py`, which fails if a confirmed library function is written as C.
 To regenerate the table:
 `tools/psyq_libmatch.py --game docs/tm2_carryover.tsv disk/us/SLUS_006.43 config/SLUS_006.43.funcs.tsv config/SLUS_006.43.sdk.tsv <psyq_4.3>/lib <psyq_4.4>/lib <psyq_4.5>/lib`
 (`--game` keeps functions that TM2's C compiles to exactly out of the similarity tier).

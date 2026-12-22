@@ -2265,91 +2265,91 @@ void func_80108D60(Hud *p, s32 a, Vec3 *pos, s32 i, s32 e) {
     if (dz <= 8000) {
         if ((s8)p->unk1460[i] + 2 <= 24) {
             if (D_801C34EC->unk1106D == 0 || (a != 380 && a != 1120)) {
-            d.vx = pos->vx - p->unk390[i]->pos.vx;
-            d.vy = pos->vy - p->unk390[i]->pos.vy;
-            d.vz = pos->vz - p->unk390[i]->pos.vz;
-            x = (d.vx * rcos(p->unk390[i]->rot.vz) - d.vy * rsin(p->unk390[i]->rot.vz)) / p->unk145C;
-            y = -(d.vx * rsin(p->unk390[i]->rot.vz) + d.vy * rcos(p->unk390[i]->rot.vz)) / p->unk145C;
-            if (x > 34) {
-                x = 34;
-            }
-            if (x < -34) {
-                x = -34;
-            }
-            if (y > 21) {
-                y = 21;
-            }
-            if (y < -21) {
-                y = -21;
-            }
-            x += 49;
-            y += 44;
-            y += up;
-            l = (LINE_F2 *)&p->unk458[(s8)p->unk1460[i]][buf][i];
-            m = (LINE_F2 *)&p->unk458[(s8)p->unk1460[i] + 1][buf][i];
-            if (e) {
-                setXY2(l, x - 2, y, x + 2, y);
-                setXY2(m, x, y - 2, x, y + 2);
-            } else {
-                setXY2(l, x, y, x + 1, y);
-                setXY2(m, x, y + 1, x + 1, y + 1);
-            }
-            switch (a) {
-            case 0x10:
-                setRGB0(l, 255, 144, 98);
-                setRGB0(m, 255, 144, 98);
-                break;
-            case 0x20:
-                setRGB0(l, 222, 140, 24);
-                setRGB0(m, 222, 140, 24);
-                break;
-            case 0x30:
-                setRGB0(l, 160, 160, 200);
-                setRGB0(m, 160, 160, 200);
-                break;
-            case 0x40:
-                setRGB0(l, 111, 250, 84);
-                setRGB0(m, 111, 250, 84);
-                break;
-            case 0x50:
-                setRGB0(l, 160, 32, 240);
-                setRGB0(m, 160, 32, 240);
-                break;
-            case 0x60:
-                setRGB0(l, 255, 255, 255);
-                setRGB0(m, 227, 10, 10);
-                break;
-            case 0x70:
-                setRGB0(l, 218, 112, 214);
-                setRGB0(m, 218, 112, 214);
-                break;
-            case 0x80:
-                setRGB0(l, 227, 10, 10);
-                setRGB0(m, 227, 10, 10);
-                break;
-            case 0x90:
-                setRGB0(l, 200, 180, 50);
-                setRGB0(m, 200, 180, 50);
-                break;
-            case 0xA0:
-                setRGB0(l, 210, 172, 84);
-                setRGB0(m, 210, 172, 84);
-                break;
-            case 0xB0:
-                setRGB0(l, 100, 50, 255);
-                setRGB0(m, 100, 50, 255);
-                break;
-            case 380:
-            case 1120:
-                setRGB0(l, 255, 255, 255);
-                setRGB0(m, 255, 255, 255);
-                break;
-            default:
-                setRGB0(l, 255, 255, 255);
-                setRGB0(m, 255, 255, 255);
-                break;
-            }
-            p->unk1460[i] += 2;
+                d.vx = pos->vx - p->unk390[i]->pos.vx;
+                d.vy = pos->vy - p->unk390[i]->pos.vy;
+                d.vz = pos->vz - p->unk390[i]->pos.vz;
+                x = (d.vx * rcos(p->unk390[i]->rot.vz) - d.vy * rsin(p->unk390[i]->rot.vz)) / p->unk145C;
+                y = -(d.vx * rsin(p->unk390[i]->rot.vz) + d.vy * rcos(p->unk390[i]->rot.vz)) / p->unk145C;
+                if (x > 34) {
+                    x = 34;
+                }
+                if (x < -34) {
+                    x = -34;
+                }
+                if (y > 21) {
+                    y = 21;
+                }
+                if (y < -21) {
+                    y = -21;
+                }
+                x += 49;
+                y += 44;
+                y += up;
+                l = (LINE_F2 *)&p->unk458[(s8)p->unk1460[i]][buf][i];
+                m = (LINE_F2 *)&p->unk458[(s8)p->unk1460[i] + 1][buf][i];
+                if (e) {
+                    setXY2(l, x - 2, y, x + 2, y);
+                    setXY2(m, x, y - 2, x, y + 2);
+                } else {
+                    setXY2(l, x, y, x + 1, y);
+                    setXY2(m, x, y + 1, x + 1, y + 1);
+                }
+                switch (a) {
+                case 0x10:
+                    setRGB0(l, 255, 144, 98);
+                    setRGB0(m, 255, 144, 98);
+                    break;
+                case 0x20:
+                    setRGB0(l, 222, 140, 24);
+                    setRGB0(m, 222, 140, 24);
+                    break;
+                case 0x30:
+                    setRGB0(l, 160, 160, 200);
+                    setRGB0(m, 160, 160, 200);
+                    break;
+                case 0x40:
+                    setRGB0(l, 111, 250, 84);
+                    setRGB0(m, 111, 250, 84);
+                    break;
+                case 0x50:
+                    setRGB0(l, 160, 32, 240);
+                    setRGB0(m, 160, 32, 240);
+                    break;
+                case 0x60:
+                    setRGB0(l, 255, 255, 255);
+                    setRGB0(m, 227, 10, 10);
+                    break;
+                case 0x70:
+                    setRGB0(l, 218, 112, 214);
+                    setRGB0(m, 218, 112, 214);
+                    break;
+                case 0x80:
+                    setRGB0(l, 227, 10, 10);
+                    setRGB0(m, 227, 10, 10);
+                    break;
+                case 0x90:
+                    setRGB0(l, 200, 180, 50);
+                    setRGB0(m, 200, 180, 50);
+                    break;
+                case 0xA0:
+                    setRGB0(l, 210, 172, 84);
+                    setRGB0(m, 210, 172, 84);
+                    break;
+                case 0xB0:
+                    setRGB0(l, 100, 50, 255);
+                    setRGB0(m, 100, 50, 255);
+                    break;
+                case 380:
+                case 1120:
+                    setRGB0(l, 255, 255, 255);
+                    setRGB0(m, 255, 255, 255);
+                    break;
+                default:
+                    setRGB0(l, 255, 255, 255);
+                    setRGB0(m, 255, 255, 255);
+                    break;
+                }
+                p->unk1460[i] += 2;
             }
         }
     }

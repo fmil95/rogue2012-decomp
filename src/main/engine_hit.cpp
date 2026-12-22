@@ -301,8 +301,8 @@ void func_80165438(RenderFrame *f, Slot218 *s, s32 b) {
                 data++;
                 *(s32 *)xy = *data;
                 if (kind != 0) {
-                xy += stride * 4;
-                *(s32 *)xy = ((s16 *)data)[1];
+                    xy += stride * 4;
+                    *(s32 *)xy = ((s16 *)data)[1];
                 }
                 data++;
             }
@@ -319,9 +319,9 @@ void func_80165438(RenderFrame *f, Slot218 *s, s32 b) {
                 xy += stride * 4;
                 *(s32 *)xy = *data;
                 if (kind != 0) {
-                data++;
-                xy += stride * 4;
-                *(s32 *)xy = *data;
+                    data++;
+                    xy += stride * 4;
+                    *(s32 *)xy = *data;
                 }
             } else if (shade == 1) {
                 s32 n = 1;

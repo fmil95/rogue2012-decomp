@@ -485,7 +485,7 @@ static inline void setAlert5(UDEC *p, u8 on) {
 void func_800F6974(UDEC *p) {
     Player *lead = (Player *)D_801C34EC->unk124D8;
     s32 on;
- Player *boss = lead;
+    Player *boss = lead;
     s32 link;
     Player *rival;
 
@@ -508,9 +508,9 @@ void func_800F6974(UDEC *p) {
                 if (on) {
                     if (p->unk58 != 8) {
                         p->unk8 = 3;
- p->unk58 = 18;
- p->unk34 = &((Car *)p->unk40)->pos;
- setAlert5(p, 1);
+                        p->unk58 = 18;
+                        p->unk34 = &((Car *)p->unk40)->pos;
+                        setAlert5(p, 1);
                     }
                 }
             }
@@ -538,8 +538,8 @@ void func_800F6974(UDEC *p) {
                     }
                     if (on) {
                         p->unk8 = 1;
- p->unk58 = 2;
- p->unk34 = &((Car *)p->unk40)->pos;
+                        p->unk58 = 2;
+                        p->unk34 = &((Car *)p->unk40)->pos;
                         p->unk64 = func_800FF828(p->unk44, &p->unk1E4);
                         p->unk780 = p->unk784 - 420;
                     }
@@ -577,8 +577,8 @@ void func_800F6974(UDEC *p) {
         }
         if (on) {
             p->unk8 = 3;
- p->unk58 = 18;
- p->unk34 = &((Car *)p->unk40)->pos;
+            p->unk58 = 18;
+            p->unk34 = &((Car *)p->unk40)->pos;
             p->unk780 = 0;
             p->unk918 = 0;
         }
@@ -1627,10 +1627,10 @@ void func_800F8BF4(UDEC *a) {
                 break;
             case 0:
                 {
-                s32 held = a->unkBA != 0 && a->unk955 == 0;
-                if (held) {
-                    a->unkB8 = 0;
-                }
+                    s32 held = a->unkBA != 0 && a->unk955 == 0;
+                    if (held) {
+                        a->unkB8 = 0;
+                    }
                 }
                 break;
             }
@@ -3081,38 +3081,38 @@ void func_800FC8A4(UDEC *a) {
     a->unk821 = 0;
     if (func_8012BD30(&a->weapons) < 12) {
         if (a->unk58 != 10) {
-        if (a->unk506 > 900) {
-        if (a->unk7AC < 2800) {
-        if (a->unk58 == 8) {
-            Vec3 *q = func_801297D4(D_801C34EC, &a->unk1E4, 3000, &a->unk8E0);
+            if (a->unk506 > 900) {
+                if (a->unk7AC < 2800) {
+                    if (a->unk58 == 8) {
+                        Vec3 *q = func_801297D4(D_801C34EC, &a->unk1E4, 3000, &a->unk8E0);
 
-            if (q != 0) {
-                ok = 1;
-                a->unk34 = q;
-                func_801253C8(&a->unk72C, a->unk34);
-            } else {
-                a->unk58 = 0;
-                ok = 0;
-            }
-        } else {
-            ok = func_8012E544(&a->unk1E4, &a->unk72C, 0, 0);
-        }
-        if (ok) {
-            func_80125050(&a->unk1E4, &a->unk72C, &v);
-            if (func_801250C8(&v, 0) < a->step.dist) {
-                ang = a->unk1F8 - ratan2(v.vx, v.vy);
-                mathBoundAngle(&ang);
-                if (ABS(ang) < 341) {
-                    node = func_800FF594(a->unk44, &a->unk1E4);
-                    if (func_800FF594(a->unk44, &a->unk72C) == node) {
-                        a->unk821 = 1;
+                        if (q != 0) {
+                            ok = 1;
+                            a->unk34 = q;
+                            func_801253C8(&a->unk72C, a->unk34);
+                        } else {
+                            a->unk58 = 0;
+                            ok = 0;
+                        }
+                    } else {
+                        ok = func_8012E544(&a->unk1E4, &a->unk72C, 0, 0);
+                    }
+                    if (ok) {
+                        func_80125050(&a->unk1E4, &a->unk72C, &v);
+                        if (func_801250C8(&v, 0) < a->step.dist) {
+                            ang = a->unk1F8 - ratan2(v.vx, v.vy);
+                            mathBoundAngle(&ang);
+                            if (ABS(ang) < 341) {
+                                node = func_800FF594(a->unk44, &a->unk1E4);
+                                if (func_800FF594(a->unk44, &a->unk72C) == node) {
+                                    a->unk821 = 1;
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
-    }
-    }
-    }
     }
     a->unk69 = 1;
 }
