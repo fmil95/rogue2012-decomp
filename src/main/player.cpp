@@ -2,6 +2,8 @@
 
 extern "C" {
 
+extern const const Vec3 D_800F4308 = {0, 400, 80};
+
 void func_80142918(UDEC *a) {
     Player *p = (Player *)a;
     s32 a0 = p->unk19E & 0xFF;
@@ -65,8 +67,6 @@ void func_80142918(UDEC *a) {
         func_80149BA4((U17DC *)D_801C34EC->unk496C);
     }
 }
-
-INCLUDE_RODATA("asm/main/nonmatchings/player", D_800F4308);
 
 #ifdef NON_MATCHING
 /* the figures of each vehicle: speed, weight, size, wheels, guns */
@@ -1973,7 +1973,6 @@ void func_801479F0(Player *p, u8 on) {
     }
     func_801446AC(p, p->unk15E);
 }
-
 
 /* aim at a point dist ahead of the car */
 void func_80147A6C(UDEC *a, s32 dist) {

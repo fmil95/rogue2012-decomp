@@ -2,23 +2,37 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
-s32 D_801C3370;
-s32 D_801C3374;
-s32 D_801C3378;
-s32 D_801C337C;
-s32 D_801C3388;
-s32 D_801C338C;
-s32 D_801C3390;
-RenderFrame *D_801C380C;
-RenderFrame *D_801C3810;
+s32 D_801C3370 = 0;
+s32 D_801C3374 = 0;
+s32 D_801C3378 = 0;
+s32 D_801C337C = 20;
+
+s32 D_80184D7C[20500];
+s32 D_80198DCC[20500];
+s32 D_801ACE1C[1536];
+s32 D_801AE61C[1536];
+s32 D_801AFE1C[1536];
+s32 D_801B161C[1536];
+char D_801B2E1C[32];
+DRAWENV D_801B2E3C[2];
+Rec14 D_801B2EF4[2];
+
+static RenderFrame *D_801C380C;
+static RenderFrame *D_801C3810;
 static s32 D_801C3814;
 static s32 D_801C3818;
 static s32 D_801C381C;
-s16 D_801C3820; /* the RECT that is copied between buffers */
-s16 D_801C3822;
-s16 D_801C3824;
-s16 D_801C3826;
+static s16 D_801C3820;    /* the RECT that is copied between buffers */
+static s16 D_801C3822;
+static s16 D_801C3824;
+static s16 D_801C3826;
+static RtEvent D_801CBB58[4];
+static RenderFrame D_801CBB78[2];
+static RenderFrame D_801CBC78[2];
+static char D_801CBD78[24];
+static LightFile D_801CBD90;
+static Car *D_801CC590[18][2];
+static s32 D_801CC620[18][2];
 
 void func_80132060(void) {
     func_8016D08C();
@@ -175,7 +189,7 @@ s32 func_80132090(void) {
             } else {
                 fontSetColor(0, 100, 50, 50);
             }
-            func_80167620(0, 160, 40, D_801C3380, (TextPrims *)db);
+            func_80167620(0, 160, 40, "DEMO", (TextPrims *)db);
         }
         if (link != 0) {
             if (frame < 4) {
@@ -231,6 +245,10 @@ s32 func_80132090(void) {
     func_80132060();
     return D_801C3374;
 }
+
+s32 D_801C3388 = 0;
+s32 D_801C338C = 0;
+s32 D_801C3390 = 0;
 
 static inline void set_music_volume(s32 v) {
     D_801C36C0 = v < D_801C36D8 ? v : D_801C36D8;
@@ -502,7 +520,7 @@ void renderSyncView1Frame(void) {
 }
 
 void func_80133098(void) {
-    sprintf(D_801B2E1C, D_801C3394, D_801C339C, func_8013A9CC(), D_801C33A4);
+    sprintf(D_801B2E1C, "%s%s.%s", "PTS\\", func_8013A9CC(), "RST");
 }
 
 void func_801330E4(void) {

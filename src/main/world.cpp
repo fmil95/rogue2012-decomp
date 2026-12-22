@@ -2,26 +2,34 @@
 
 extern "C" {
 
+s16 D_80184018[18] = {0, 40, 20, 50, -20, -10, 10, -10, -10, 0, 0, 0, 0, 0, 0, 200, 50, 200};
+
+Tex8 D_8018403C[2];
+Rec4H D_8018404C[256];
+Pair32 D_8018444C[9];
+u8 D_8018456C[2][18];
+Near D_80184590[3];
+s32 D_801C32D4;
+u16 D_801C32D8;
+s32 D_801C32DC;
+
+static RenderFrame *D_801C37A0;
+static s32 D_801C37A4;
+static s32 D_801C37A8;
+static s32 D_801C37AC;
+static s32 D_801C37B0;
+static s32 D_801C37B4;
+static s32 D_801C37B8;
+static s32 D_801C37BC;
+static s32 D_801C37C0;
+static s32 D_801C37C4;
+static Vec3 D_801CB950;
+
 /* a player of the game */
 #define PLAYER(g, i) ((Player *)(((i) * sizeof(Player) + (u32)(g)) + 0xB788))
 #define AI(g, i) ((Player *)(((i) * sizeof(AiPlayer) + (u32)(g)) + 0xC8F8))
 /* the path follower half of a computer car */
 #define FOLLOWER(g, i) ((UDEC2 *)((u8 *)(g) + (i) * sizeof(AiPlayer) + 0xC8FC))
-
-/* this file's own variables: defined here, so reached through $gp */
-s32 D_801C32D4;
-u16 D_801C32D8;
-s32 D_801C32DC;
-RenderFrame *D_801C37A0;
-s32 D_801C37A4;
-static s32 D_801C37A8;
-s32 D_801C37AC;
-s32 D_801C37B0;
-s32 D_801C37B4;
-s32 D_801C37B8;
-static s32 D_801C37BC;
-s32 D_801C37C0;
-s32 D_801C37C4;
 
 void func_8011EDA0(Game *g) {
     s32 i;
@@ -1578,7 +1586,6 @@ s32 func_80122F24(Game *g, Vec3 *pos, s32 range, s32 *dist) {
     return found;
 }
 
-
 void func_80123058(Game *g, s32 i, s32 who) {
     Player *p;
     Hud *h;
@@ -2654,7 +2661,6 @@ void func_801260E4(Game *g) {
         }
     }
 }
-
 
 void func_80126250(Game *game) {
     s32 i;

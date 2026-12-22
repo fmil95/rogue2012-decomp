@@ -2,6 +2,14 @@
 
 extern "C" {
 
+char D_801806C8[12][20] = {
+    "PTS\\AIR.PTS", "PTS\\HOLLY.PTS", "PTS\\DC.PTS", "PTS\\A51.PTS", "PTS\\FUN.PTS", "PTS\\VEGAS.PTS",
+    "PTS\\GREEK.PTS", "PTS\\SOCAL.PTS", "PTS\\PARK.PTS", "PTS\\SAN.PTS", "PTS\\GHOST.PTS",
+    "PTS\\NUKE.PTS",
+};
+
+SVECTOR D_801C3240[1] = {{0, 0, -4096, 0}};
+
 void func_800FF4C8(GamePath *path, s32 i, Vec3 *out, s32 v) {
     GamePathPt *pt;
 

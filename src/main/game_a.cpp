@@ -2,17 +2,31 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
-s32 D_801C3720;
-s32 D_801C3724;
-s32 D_801C3728; /* skill of the computer players, 0-100 */
+static s32 D_801C3720;
+static s32 D_801C3724;
+static s32 D_801C3728;    /* skill of the computer players, 0-100 */
 static s32 D_801C372C;
+static Car *D_801C3730[2];
+static Car *D_801C3738[2];
+static s32 D_801C3740[2];
+static s32 D_801C3748[2];
+static s32 D_801C3750[2];
 static Obj *D_801C3758[2];
 static U2 *D_801C3760[2];
 static U2 *D_801C3768[2];
 static Car *D_801C3770[2];
-U2 *D_801C3778;
-U2 *D_801C377C;
+static U2 *D_801C3778;
+static U2 *D_801C377C;
+static U2 *D_801C3918[18][2];
+static StripSet D_801C39A8[18];
+static Obj *D_801C3BE8[18][2];
+static U2 *D_801C3C78[18][2];
+static Obj *D_801C3D08[18][2];
+static s32 D_801C3D98[18][2];
+static s32 D_801C3E28[18][2];
+static s16 D_801C3EB8[20][2];
+static u32 D_801C3F08[18][2];
+static s32 D_801C3F98[2][2];
 
 void func_800F56B0(UDEC *a, Car *car, s32 id, s32 kind, void *path, s32 n) {
     a->unk7B8 = 2;

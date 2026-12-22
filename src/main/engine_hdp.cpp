@@ -2,9 +2,11 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
-s32 D_801C364C;
-void *D_801C3884;
+s32 D_801C364C = 3;
+
+static void *D_801C3884;
+static HdpKindFn D_801F3188[16];
+static u8 D_801F31C8[64];
 
 /* the first walker's handler for each of the 16 node kinds. They are labels in
  * hdp_walk.s; the kinds it does not handle share an address */
@@ -151,7 +153,7 @@ void func_8016A274(s32 a, s32 b, s32 *pos, s32 range, U14B *out) {
         HDP_SPAD->unk10.word = 0;
     }
     func_8016AE78(a, b, pos);
-    if (*(u8 *)out == 0 && D_801BC204[0] == 1) {
+    if (*(u8 *)out == 0 && D_801BC1F8.unkC == 1) {
         func_8016A5A0(pos, out);
     }
 }

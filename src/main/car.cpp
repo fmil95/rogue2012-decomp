@@ -6,7 +6,6 @@ static inline void soundSetIds(s32 id) {
     D_801C31CC.id = id;
     D_801C31CC.idx = id;
 }
-/* this file's own variables: defined here, so reached through $gp */
 
 void func_8010B7C8(Player *p) {
     SVECTOR *c0;

@@ -222,9 +222,6 @@ bool func_801FA38C(Cards *cards, s32 card, s32 i);
 void func_801FA3C4(Cards *cards, s32 card, s32 i, s32 mark);
 
 /* 5864's literals, which the compiler shares with this function */
-extern const char D_801F54F0[]; /* "2P" */
-extern const char D_801F54F4[]; /* "1P" */
-extern const char D_801F54F8[]; /* "RT %s %s %s" */
 
 #ifdef __cplusplus
 }

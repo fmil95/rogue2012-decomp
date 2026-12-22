@@ -2,6 +2,10 @@
 
 extern "C" {
 
+Vec3 D_801C3100;
+SfxSlot D_801C310C[24];
+SoundReq D_801C31CC;
+
 void func_8017D4E8(void *unused) {
     s32 i;
 

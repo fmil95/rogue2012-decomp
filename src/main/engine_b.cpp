@@ -2,11 +2,11 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
-HdpEntry *D_801C368C;
-s32 D_801C3690;
-HdpEntry *D_801C3694;
-s32 D_801C38F4;
+HdpEntry *D_801C368C = (HdpEntry *)D_801BC2B8;
+s32 D_801C3690 = 0;
+HdpEntry *D_801C3694 = (HdpEntry *)0x1F800000;
+
+static s32 D_801C38F4;
 
 void hdpPush(void *hit, Vec3 *pos, u32 type, s32 unk2, s32 shift) {
     if (D_801C38F4 < 41) {

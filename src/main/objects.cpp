@@ -2,11 +2,15 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
+u_long D_801C32B0 = 0x80008000;
+
+Rec32 D_80180D30[180];
+u_long D_801C32B4;
 s32 D_801C32B8;
 s32 D_801C32BC;
-s32 D_801C3780;
-s32 D_801C3784;
+
+static s32 D_801C3780;
+static s32 D_801C3784;
 
 void func_8011425C(s32 a, s32 b) {
     s32 *p;
@@ -2190,69 +2194,6 @@ void *func_8011ABF8(u8 *p) {
 
 u8 func_8011AC00(Obj *o) {
     return o->unk10->hdr.f.unk2;
-}
-
-void func_8011AC14(ObjRef *a, Vec3 *pos) {
-    s32 done = 0;
-    s32 n = 0;
-    s32 i = 0;
-    Rec110 *r = D_801C7030;
-
-    while (i < 5 && !done) {
-        if (r->unk103 == 0) {
-            if ((a->unk10->unk3 & 0x7F) >= 4) {
-            s32 j;
-            s32 *src;
-            s32 *dst;
-            s32 size;
-
-            r->pos.vx = pos->vx;
-            r->pos.vy = pos->vy;
-            r->pos.vz = pos->vz;
-            memCopyWords((s32 *)&r->head, (s32 *)a->unk14, 9);
-            a->unk10->unk18 = (s32 *)&r->head;
-            a->unk10->unk4 = 3;
-            r->unk101 = 0;
-            r->unk102 = 0;
-            r->unk103 = 2;
-            r->unkF4 = a->unk10;
-            src = a->unk14->prims;
-            r->head.prims = r->words;
-            j = 0;
-            do {
-                if (j >= a->unk14->unk12) {
-                    break;
-                }
-                dst = &r->words[n];
-                size = ((ModelPrim *)src)->len;
-                memCopyWords(dst, src, size);
-                if (j == a->unk14->unk2) {
-                    u16 *t = (u16 *)(dst + 3);
-
-                    r->unkFA = t[1];
-                    t[1] = r->unkF8;
-                }
-                n += size;
-                src += ((ModelPrim *)src)->len;
-                j++;
-            } while (j < 4);
-            done = 1;
-        }
-        }
-        r++;
-        i++;
-    }
-}
-
-void func_8011ADE4(void) {
-    s32 i;
-
-    for (i = 0; i < 5; i++) {
-        D_801C7030[i].unkF8 = 0x3E80 + i * 0x40;
-        D_801C7030[i].unkFC = 0;
-        D_801C7030[i].unkFE = i + 250;
-        D_801C7030[i].unk103 = 0;
-    }
 }
 
 } /* extern "C" */

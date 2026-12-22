@@ -2,7 +2,6 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
 s32 D_801C36A0;
 s32 D_801C36A4;
 s32 D_801C36A8;
@@ -22,13 +21,11 @@ s32 D_801C36DC;
 s32 D_801C36E0;
 s32 D_801C36E4;
 s32 D_801C36E8;
+s32 D_801C36EC;
 s32 D_801C36F0;
+s32 D_801C36F4;
 s32 D_801C36F8;
 SndVolume D_801C36FC;
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SetGeomOffset);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SetGeomScreen);
 
 void func_801798E0(s32 *p, s32 v) {
     *p = v;
@@ -324,75 +321,5 @@ void func_8017A54C(void) {
     SsEnd();
     SsQuit();
 }
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsEnd);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsInit);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsQuit);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_8017A674);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsStart);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsStart2);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_8017A8E4);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_8017A930);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsSeqCalledTbyT);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_8017ABF4);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_8017AF04);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsSndPause);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsSndPlay);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsSeqPlay);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsSeqGetEof);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsGetSeqData);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsReadDeltaValue);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsSndNextSep);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsSndReplay);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsSndStop);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsSeqStop);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsSepStop);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsSetTickMode);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsSndTempo);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_8017C1C4);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsVmSetSeqVol);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsVmGetSeqVol);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsVmGetSeqLVol);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsVmGetSeqRVol);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", _SsVmSeqKeyOff);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsSetMono);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsSetStereo);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SsSetReservedVoice);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_8017C954);
-
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", SpuQuit);
 
 } /* extern "C" */

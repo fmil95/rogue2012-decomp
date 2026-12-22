@@ -2,17 +2,28 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
+extern const const CdVEntry D_800F5484[6] = {
+    {0, 0, 0},
+    {0, 0, (CdFn)func_8017D234},
+    {0, 0, (CdFn)func_8017CA60},
+    {0, 0, (CdFn)func_8017CC14},
+    {0, 0, (CdFn)func_8017CC78},
+    {0, 0, (CdFn)func_8017CAA4},
+};
+
 s32 D_801C3700;
 s32 D_801C3704;
 s32 D_801C3708;
 s32 D_801C370C;
 s32 D_801C3710;
+CdlLOC D_801C3714;
 s32 D_801C3718;
+
+static CdlLOC D_801F5120[100];
 
 CdPlayer *cdAudioCtor(CdPlayer *p) {
     cdPlayerBaseCtor(p);
-    p->vtbl = D_800F5484;
+    p->vtbl = (void **)D_800F5484;
     D_801C3718 = 0;
     return p;
 }
@@ -231,27 +242,5 @@ s32 func_8017D254(void) {
 s32 func_8017D260(void) {
     return D_801C3708;
 }
-
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", CdGetToc);
-
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", CdGetToc2);
-
-void func_8017D4BC(void) {
-}
-
-/* TM2's cdPlayerBaseCtor has this shape, with the table pointer first */
-CdPlayer *cdPlayerBaseCtor(CdPlayer *p) {
-    p->vtbl = D_800F54F4;
-    p->track = -1;
-    return p;
-}
-
-#ifdef NON_MATCHING
-/* stops in the debugger: a lone break instruction */
-void func_8017D4E4(void) {
-}
-#else
-INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017D4E4);
-#endif
 
 } /* extern "C" */

@@ -2,6 +2,32 @@
 
 extern "C" {
 
+static Obj *D_801E41F8[18][4][2];
+static s32 D_801E4438[18][4][2];
+static s16 D_801E4678[20][2];
+static s16 D_801E46C8[18][2];
+
+void func_8013EEFC(void) {
+    s32 i;
+
+    for (i = 0; i < 18; i++) {
+        s32 j;
+
+        for (j = 0; j < 4; j++) {
+            s32 k;
+
+            for (k = 0; k < 2; k++) {
+                D_801E41F8[i][j][k] = 0;
+                D_801E4438[i][j][k] = 0;
+            }
+        }
+        D_801E4678[i][0] = 0;
+        D_801E4678[i][1] = 0;
+        D_801E46C8[i][0] = 0;
+        D_801E46C8[i][1] = 0;
+    }
+}
+
 void func_8013EF98(s32 a, Obj *o, s32 b) {
     s32 n = o->hdr.f.unk2;
 

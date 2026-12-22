@@ -2,14 +2,15 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
 s32 D_801C333C;
 s32 D_801C3340;
 s32 D_801C3344;
-u8 D_801C37CC;
+
+static u8 D_801C37CC;
 static CdlLOC D_801C37D0;
-s32 D_801C37D4;
-u_long *D_801C37D8;
+static s32 D_801C37D4;
+static u_long *D_801C37D8;
+static DECENV D_801CB960;
 
 void movieBuffersInit(DECENV *dec, s32 id, s32 x, s32 y, s32 x2, s32 y2, s32 w, s32 h) {
     dec->vlcbuf[0] = (u_long *)0x800501D0;
@@ -194,7 +195,7 @@ s32 moviePlay(char *name, s32 (*func)(s32, u32, s32), u8 loop, u8 rgb24, u32 end
 }
 
 void func_8012E380(void) {
-    func_80166D2C(0x800201D0, D_800F3830);
+    func_80166D2C(0x800201D0, "MOVIE.BIN");
 }
 
 } /* extern "C" */

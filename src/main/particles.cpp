@@ -2,13 +2,97 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
-s32 D_801C32C0;
-s16 D_801C32CC;
-s32 D_801C3788;
-s32 D_801C378C;
-s32 D_801C3790;
-s32 D_801C3794;
+u8 D_801823B0[64] = {
+    1, 4, 7, 2, 5, 3, 0, 6, 14, 8, 11, 13, 9, 12, 15, 10, 20, 21, 22, 23, 19, 18, 17, 16, 31, 30, 29, 28,
+    24, 25, 26, 27, 41, 44, 47, 42, 45, 43, 40, 46, 32, 33, 34, 35, 36, 37, 38, 39, 62, 56, 59, 61, 57,
+    60, 63, 58, 48, 49, 50, 51, 52, 53, 54, 55,
+};
+
+s32 D_801C32C0 = 0;
+s32 D_801C32C4 = 1;
+s32 D_801C32C8 = 9;
+s16 D_801C32CC = 0;
+u8 D_801C32D0[4] = {4, 4, 4, 0};
+
+Rec12 D_801823F0[150];
+Rec12 D_80182AF8[150];
+Rec12 D_80183200[20];
+Rec12 D_801832F0[20];
+IdPair D_801833E0[62];
+SpriteRect D_801834D8[240];
+
+static s32 D_801C3788;
+static s32 D_801C378C;
+static s32 D_801C3790;
+static s32 D_801C3794;
+static Unk3798 *D_801C3798[2];
+static Rec110 D_801C7030[5];
+static Rec58 D_801C7580[150];
+static Particle D_801CA910[20];
+static SpinUv D_801CAE10[80];
+
+void func_8011AC14(ObjRef *a, Vec3 *pos) {
+    s32 done = 0;
+    s32 n = 0;
+    s32 i = 0;
+    Rec110 *r = D_801C7030;
+
+    while (i < 5 && !done) {
+        if (r->unk103 == 0) {
+            if ((a->unk10->unk3 & 0x7F) >= 4) {
+            s32 j;
+            s32 *src;
+            s32 *dst;
+            s32 size;
+
+            r->pos.vx = pos->vx;
+            r->pos.vy = pos->vy;
+            r->pos.vz = pos->vz;
+            memCopyWords((s32 *)&r->head, (s32 *)a->unk14, 9);
+            a->unk10->unk18 = (s32 *)&r->head;
+            a->unk10->unk4 = 3;
+            r->unk101 = 0;
+            r->unk102 = 0;
+            r->unk103 = 2;
+            r->unkF4 = a->unk10;
+            src = a->unk14->prims;
+            r->head.prims = r->words;
+            j = 0;
+            do {
+                if (j >= a->unk14->unk12) {
+                    break;
+                }
+                dst = &r->words[n];
+                size = ((ModelPrim *)src)->len;
+                memCopyWords(dst, src, size);
+                if (j == a->unk14->unk2) {
+                    u16 *t = (u16 *)(dst + 3);
+
+                    r->unkFA = t[1];
+                    t[1] = r->unkF8;
+                }
+                n += size;
+                src += ((ModelPrim *)src)->len;
+                j++;
+            } while (j < 4);
+            done = 1;
+        }
+        }
+        r++;
+        i++;
+    }
+}
+
+void func_8011ADE4(void) {
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        D_801C7030[i].unkF8 = 0x3E80 + i * 0x40;
+        D_801C7030[i].unkFC = 0;
+        D_801C7030[i].unkFE = i + 250;
+        D_801C7030[i].unk103 = 0;
+    }
+}
 
 static inline void clutPosition(s16 *x, s16 *y, Rec110 *r) {
     *x = (r->unkFA & 0x3F) << 4;
@@ -1220,7 +1304,7 @@ void func_8011DDD0(s32 a) {
         }
         if (flags & 0x4000) {
             colour = (r->unk47 + 1 == r->unk46 + r->unk48
-                ? (flags & 0x400 ? &D_801834D8[r->unk46].r : &D_801C32D0)
+                ? (flags & 0x400 ? &D_801834D8[r->unk46].r : D_801C32D0)
                 : &D_801834D8[r->unk47 + 1].r);
             LoadAverageCol(&D_801834D8[r->unk47].r, colour, r->unk42, 0x1000 - r->unk42, (u8 *)&r->unk2C);
         }
@@ -1282,7 +1366,7 @@ void func_8011DDD0(s32 a) {
                 s->unk18 = -s->unk18;
             }
             colour = (u8 *)s->unk14;
-            LoadAverageCol((u8 *)&s->unk1C, &D_801C32D0, s->unk8, 0x1000 - s->unk8, colour);
+            LoadAverageCol((u8 *)&s->unk1C, D_801C32D0, s->unk8, 0x1000 - s->unk8, colour);
         }
     } while (++id < D_801C32CC);
     func_8011DA64();

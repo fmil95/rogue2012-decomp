@@ -2,7 +2,9 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
+LinkPacket D_8018459C[2];
+LinkPacket D_801845DC[2];
+s32 D_8018461C[4];
 s32 D_801C3314;
 s32 D_801C3318;
 s32 D_801C331C;

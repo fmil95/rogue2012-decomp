@@ -175,6 +175,8 @@ void func_801F57C8(s32 arg0, Obj *obj) {
     }
 }
 #else
+extern const s32 D_801F5424[18] = {1000, 1500, 2000, 0, 0, 0, 0, 0, 0, 125, 50, 100, 150, 200, 50, 200, 400, 600};
+extern const s32 D_801F546C[5] = {12, 24, 12, 12, 10};
 INCLUDE_ASM("asm/fun/nonmatchings/fun", func_801F57C8);
 #endif
 

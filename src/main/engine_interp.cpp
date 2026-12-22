@@ -2,8 +2,8 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
-s16 D_801C38F0;
+static s16 D_801C38F0;
+static InterpState D_801F4D08[32];
 
 /* between two angles, the short way round */
 s32 func_80176C1C(s32 a, s32 b, s32 t) {

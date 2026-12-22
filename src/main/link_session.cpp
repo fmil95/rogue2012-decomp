@@ -2,18 +2,20 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
-s32 D_801C32E0;
-s32 D_801C32E4;
-s32 D_801C32E8;
-s32 D_801C32EC;
-u32 D_801C32F0;
-s32 D_801C32F4;
-s32 D_801C32F8;
-s32 D_801C3300;
-s32 D_801C3304;
+s32 D_801C32E0 = 0;
+s32 D_801C32E4 = 0;
+s32 D_801C32E8 = 0;
+s32 D_801C32EC = 0;
+u32 D_801C32F0 = 0;
+s32 D_801C32F4 = 0;
+s32 D_801C32F8 = 0;
+s32 D_801C32FC = 0;
+s32 D_801C3300 = 0;
+s32 D_801C3304 = 0;
+
 s32 D_801C3310;
-s32 D_801C37C8;
+
+static s32 D_801C37C8;
 
 /* 0 once the time has run out */
 s32 func_8012CF24(void) {
@@ -39,8 +41,8 @@ s32 func_8012CF84(void) {
     _comb_control(3, 0, 0);
     _comb_control(1, 3, 1036800);
     _comb_control(1, 4, 4);
-    D_801C32E4 = open(D_801C3308, 2);
-    D_801C32E0 = open(D_801C3308, 1);
+    D_801C32E4 = open("sio:", 2);
+    D_801C32E0 = open("sio:", 1);
     D_801C3310 = 0;
     D_801C37C8 = 0;
     D_801C3304 = 0;

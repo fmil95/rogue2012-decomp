@@ -66,6 +66,7 @@ typedef struct Car {
     SVECTOR unk84;
     SVECTOR unk8C;
     SVECTOR unk94;
+    u8 pad9C[0xAC - 0x9C];
 } Car;
 
 /* a player's weapon slots */
@@ -1061,10 +1062,17 @@ typedef struct Sfx {
 extern "C" {
 #endif
 
+typedef struct SfxSlot {
+    s32 id;
+    s32 unk4;
+} SfxSlot;
+
+extern struct U47C *D_801C34E8;
 extern Game *D_801C34EC;
 extern s32 D_801C34F0;
 extern s32 D_801C34F4;
 extern Vec3 D_801C3100;
+extern SfxSlot D_801C310C[24];
 extern SoundReq D_801C31CC;
 
 int rand(void); /* func_80154ACC */

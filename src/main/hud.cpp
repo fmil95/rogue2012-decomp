@@ -2,9 +2,141 @@
 
 extern "C" {
 
-/* the texts D_8018098C points to */
-INCLUDE_RODATA("asm/main/nonmatchings/hud", D_800F2888);
+s32 D_801807B8[18] = {
+    -336, -336, -352, -256, -264, -304, -272, -280, -280, -264, -264, -264, -384, -400, -560, -320, -320,
+    0,
+};
 
+s32 D_80180800[18] = {104, 80, 112, 88, 80, 96, 80, 80, 88, 80, 80, 80, 112, 152, 240, 96, 96, 0};
+
+s32 D_80180848[18] = {
+    -312, -320, -312, -256, -248, -256, -264, -256, -264, -256, -272, -384, -304, -360, -400, -400, -400,
+    0,
+};
+
+s32 D_80180890[18] = {56, 56, 72, 56, 48, 48, 48, 48, 56, 48, 48, 96, 56, 104, 240, 104, 104, 0};
+s32 D_801808D8[18] = {480, 480, 560, 440, 400, 480, 400, 400, 320, 440, 400, 440, 480, 480, 8, 480, 480, 0};
+
+s32 D_80180920[27] = {
+    1120, 1360, 1440, 600, 560, 800, 560, 560, 480, 680, 560, 560, 560, 560, 8, 560, 560, 0,
+    (s32)"SPECIAL", (s32)"STINGERS", (s32)"BLASTER", (s32)"STALKER", (s32)"SCORCHER", (s32)"METEOR",
+    (s32)"EJECTOR", (s32)"REMOTE", (s32)"PROWLER",
+};
+
+char *D_8018098C[108] = {
+    " ",
+    "1 Auto Merc Left",
+    "2 Auto Mercs Left",
+    "3 Auto Mercs Left",
+    "4 Auto Mercs Left",
+    "5 Auto Mercs Left",
+    "6 Auto Mercs Left",
+    "7 Auto Mercs Left",
+    "8 Auto Mercs Left",
+    "9 Auto Mercs Left",
+    "10 Auto Mercs Left",
+    "11 Auto Mercs Left",
+    "12 Auto Mercs Left",
+    "Picked up $250!",
+    "Picked up $500!",
+    "Picked up $1250!",
+    "Picked up $2500!",
+    "Stingers Loaded!",
+    "Blasters Loaded!",
+    "Stalkers Loaded!",
+    "Scorchers Loaded!",
+    "Meteors Loaded!",
+    "Ejectors Loaded!",
+    "RLBs Loaded!",
+    "Prowlers Loaded!",
+    "Machine Gun Upgrade!",
+    "Weapon Bay Full!",
+    "Stingers Upgraded!",
+    "Blasters Upgraded!",
+    "Stalkers Upgraded!",
+    "Scorchers Upgraded!",
+    "Meteors Upgraded!",
+    "Ejectors Upgraded!",
+    "RLBs Upgraded!",
+    "Prowlers Upgraded!",
+    "Health Recharged!",
+    "Pickup Tourist!",
+    "Tourist on the Loose!",
+    "Head for a Photo Op!",
+    "Meat Wagon has Tourist!",
+    "Angel has Tourist!",
+    "Pyro has Tourist!",
+    "BioHazard has Tourist!",
+    "Intruder has Tourist!",
+    "Ozone has Tourist!",
+    "Bunny has Tourist!",
+    "Rock'n Rule has Tourist!",
+    "Gator Bait has Tourist!",
+    "Sidewinder has Tourist!",
+    "Vermin has Tourist!",
+    "Shield Combo!",
+    "Stun Combo!",
+    "Cash Suck Combo!",
+    "Rear Fire Combo!",
+    "Mine Combo!",
+    "God Mode!",
+    "Invulnerable Mode!",
+    "Infinite Weapons Mode!",
+    "Upgrade Weapons Mode!",
+    "Quick Cash!",
+    "God Mode Off!",
+    "Invulnerable Mode Off!",
+    "Infinite Weapons Off!",
+    "Upgrades Off!",
+    "Embarassing!",
+    "Man You Suck!",
+    "That the best you got?",
+    "Get that crap outta here!",
+    "Sad, really sad!",
+    "Stings doesn't it?",
+    "That's it, you're fired!",
+    "Up Yours!",
+    "Dead Meat!",
+    "Last rites anyone?",
+    "Nice little fire isn't it?",
+    "Exterminated!",
+    "Holy Explosion RatMan!",
+    "Ozoned!",
+    "Take yer humpin' dogs with ya!",
+    "Elvis has Left the Building!",
+    "Fried Chicken!",
+    "Never did like snakes!",
+    "He just didn't measure up!",
+    "12th car dead",
+    "Little flat?",
+    "Spin on that for awhile!",
+    "Hey Big Daddy!",
+    "Secret char 1 dead",
+    "Secret char 2 dead",
+    "Machine Gun Upgrade Lost!",
+    "End of Tour!",
+    "Cash Kill $2500",
+    "It was an accident right?",
+    "Quit is your only option!",
+    "Cheats Enabled",
+    "Cheats Disabled",
+    "No Money, No Play!",
+    "Gambling is a Sin!",
+    "No Photo Ops left.",
+    "1 Photo Op Left.",
+    "2 Photo Ops Left.",
+    "3 Photo Ops Left.",
+    "4 Photo Ops Left.",
+    "5 Photo Ops Left.",
+    "Goliath on the Loose!",
+    "Mega Guns Mode!",
+    "Hornet's Nest Mode!",
+    "Fire and Brimstone Mode!",
+};
+
+static U14 D_801C3FA8;
+
+/* the texts D_8018098C points to */
 void func_80100EF0(s32 a0, s32 i, s32 a, s32 b, s32 c) {
     Stats *st;
 
@@ -74,7 +206,6 @@ void func_80101150(Hud *p, u32 i, Player *pl) {
         p->unk3F4[i] = 1;
     }
 }
-
 
 void func_801011E4(Hud *h, s32 i, s32 mode, Car *obj) {
     s32 dx = 0;
@@ -1066,7 +1197,7 @@ void func_80103CE4(Hud *h, s32 view) {
     if (h->unk3EE[view]) {
         s32 m = func_8013A9F0(h->players[view]->unk7D0) - 1;
         if (m >= 10) {
-            sprintf(buf, D_801C328C, m);
+            sprintf(buf, "%d", m);
         } else {
             buf[0] = m + '0';
             buf[1] = 0;
@@ -1143,7 +1274,7 @@ void func_80103CE4(Hud *h, s32 view) {
         if (m < 0) {
             m = -m;
         }
-        sprintf(buf, D_801C328C, m);
+        sprintf(buf, "%d", m);
         fontSetColor(0, 30, 200, 30);
         func_801675F4(0, 204, 211, buf, db);
         func_80167154(0);
@@ -1203,7 +1334,7 @@ void func_80103CE4(Hud *h, s32 view) {
                 }
                 if (D_801C34EC->unk12688 == 0) {
                     if (func_80178A70() < 3000 && scr.vz > 800) {
-                        func_80167620(1, scr.vx, scr.vy - 21, D_801C3290, db);
+                        func_80167620(1, scr.vx, scr.vy - 21, "Tourist", db);
                     }
                 }
             }
@@ -1214,7 +1345,7 @@ void func_80103CE4(Hud *h, s32 view) {
         if (m > 99999) {
             m = 99999;
         }
-        sprintf(buf, D_801C3298, m > 0 ? '$' : ' ', m);
+        sprintf(buf, "%c%5d", m > 0 ? '$' : ' ', m);
         func_801675F4(1, 16, 207, buf, db);
     }
     if (h->unk3EE[view]) {
@@ -1439,7 +1570,7 @@ void func_801057B8(Hud *h, s32 view) {
     if (h->unk3EE[view] != 0) {
         s32 k2 = func_8013A9F0(h->players[view]->unk7D0) & 0xFF;
         if (k2 - 1 >= 10) {
-            sprintf(text, D_801C328C, k2 - 1);
+            sprintf(text, "%d", k2 - 1);
         } else {
             text[0] = k2 + 47;
             text[1] = 0;
@@ -1549,7 +1680,7 @@ void func_801057B8(Hud *h, s32 view) {
         if (v < 0) {
             v = -v;
         }
-        sprintf(text, D_801C328C, v);
+        sprintf(text, "%d", v);
         fontSetColor(0, 30, 200, 30);
         func_801675F4(0, 204, yoff + 105, text, (TextPrims *)prim);
         func_80167154(0);
@@ -1597,7 +1728,7 @@ void func_801057B8(Hud *h, s32 view) {
         if (m2 > 99999) {
             m2 = 99999;
         }
-        sprintf(text, D_801C3298, m2 > 0 ? '$' : ' ', m2);
+        sprintf(text, "%c%5d", m2 > 0 ? '$' : ' ', m2);
         func_801675F4(1, 16, yoff + 106, text, (TextPrims *)prim);
     }
     if (h->unk3EE[view] != 0) {
@@ -1610,7 +1741,7 @@ void func_801057B8(Hud *h, s32 view) {
         AddPrim(ot, &h->unk5274[1].sprt[buf][view]);
         AddPrim(ot, &h->unk5274[1].mode[buf][view]);
         if (D_801C34EC->unk7D8 == 3 && D_801C34EC->unk12688 == 4) {
-            sprintf(text, D_801C328C, D_801C34EC->unk12680 / 60);
+            sprintf(text, "%d", D_801C34EC->unk12680 / 60);
             fontSetColor(0, 200, 200, 50);
             func_80167620(0, 160, yoff + 25, text, (TextPrims *)prim);
         }
@@ -1876,7 +2007,7 @@ void func_801072E0(Hud *h, s32 view) {
         s32 k = func_8013A9F0(h->players[view]->unk7D0) & 0xFF;
         s32 m = k - 1;
         if (m >= 10) {
-            sprintf(buf, D_801C328C, m);
+            sprintf(buf, "%d", m);
         } else {
             buf[0] = k + 47;
             buf[1] = 0;
@@ -1995,14 +2126,14 @@ void func_801072E0(Hud *h, s32 view) {
         if (m > 99999) {
             m = 99999;
         }
-        sprintf(buf, D_801C32A0, '$', m);
+        sprintf(buf, "%c%d", '$', m);
         func_801675F4(1, 10, 213, buf, (TextPrims *)otp);
     }
     if (h->unk3EE[view] != 0) {
         if (D_801C34EC->unk7D8 == 3 && D_801C34EC->unk12688 == 4) {
             s32 t = D_801C34EC->unk12680 / 60;
             if (t > 0) {
-                sprintf(buf, D_801C328C, t);
+                sprintf(buf, "%d", t);
                 fontSetColor(0, 200, 200, 50);
                 func_80167620(0, 120, 30, buf, (TextPrims *)otp);
             }
@@ -2680,7 +2811,6 @@ void func_8010B344(Hud *const p, SpriteSource *src) {
         }
     }
 }
-
 
 Player *func_8010B4EC(Hud *v, s32 i) {
     s32 range[2] = { 0 };

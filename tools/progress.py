@@ -18,8 +18,8 @@ original (sha1 in config/<file>.yaml) is counted.
 * A function is decompiled when it is compiled from C++. One that is still asm (INCLUDE_ASM) carries a
   `<name>.NON_MATCHING` symbol; a C draft under `#ifdef NON_MATCHING` does not count.
 * Data = the rodata, data and sdata subsegments, in bytes. It counts as decompiled when it comes from the
-  C++ file (`.rodata`, `.data`), except for what INCLUDE_RODATA still takes from asm. The data of
-  SLUS_006.43 is not split by origin yet, so its total includes the data of the PsyQ libraries.
+  C++ file (`.rodata`, `.data`), except for what INCLUDE_RODATA still takes from asm. The data
+  of the PsyQ libraries (the `sdk_*` subsegments of SLUS_006.43) is not counted, like their code.
 """
 import argparse
 import hashlib
@@ -43,7 +43,7 @@ def subsegments(config):
         if not isinstance(seg, dict) or seg.get("type") != "code":
             continue
         base = seg["vram"] - seg["start"]
-        subs = seg["subsegments"]
+        subs = [s for s in seg["subsegments"] if isinstance(s, list)]  # .sbss and .bss have no bytes in the file
         ends = [s[0] for s in subs[1:]] + [starts[i + 1]]
         for (start, kind, name), end in zip(subs, ends):
             yield kind, name, start + base, end + base
@@ -91,7 +91,7 @@ def measure(target):
                 row[1] += 1
                 row[2] += (end - addr) * done
                 row[3] += end - addr
-        elif section in data:
+        elif section in data and not name.startswith("sdk_"):
             still_asm = sum(sizes.get(a, 0) for a in asm if lo <= a < hi) if kind.startswith(".") else hi - lo
             data[section][0] += hi - lo - still_asm
             data[section][1] += hi - lo

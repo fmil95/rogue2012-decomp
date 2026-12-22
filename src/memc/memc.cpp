@@ -68,11 +68,23 @@ void func_801F582C(void *self) {
     func_8017F07C(0, 0, 0);
 }
 
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F54BC);
+/* the first texts of func_801F5864 (which has them as literals) */
+extern const char D_801F54BC[] = "SHELL\\MEMCARD.TMS";
+extern const char D_801F54D0[] = "Empty";
+extern const char D_801F54D8[] = "BASLUS-00643";
+extern const char D_801F54E8[] = "    ";
 
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F54D0);
+/* the title of a saved game: how many play, the level and the name of the save */
+static inline void saveTitle(char *buf, void *self, Game *game, const char *name) {
+    const char *players;
 
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F54D8);
+    if (game->unk7D8 == 3) {
+        players = "2P";
+    } else {
+        players = "1P";
+    }
+    sprintf(buf, "RT %s %s %s", players, func_801F9894(self), name);
+}
 
 /* how many cards have their directory read */
 /* NON_MATCHING: same instruction count; the cards argument of func_801F9518 is loaded too early
@@ -304,14 +316,7 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                         label = -2;
                         k = func_801F8874(cards, (u8 *)name, pad);
                         if (k == 0) {
-                            const char *players;
-
-                            if (game->unk7D8 == 3) {
-                                players = "2P";
-                            } else {
-                                players = "1P";
-                            }
-                            sprintf(msg, "RT %s %s %s", players, func_801F9894(cards), name);
+                            saveTitle(msg, cards, game, name);
                             break;
                         }
                         if (k == 2) {
@@ -375,12 +380,7 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
 
                     func_801F8BF8(cards, game, LOAD_BUF, msg, name);
                     func_8017EC34(port, file, LOAD_BUF, 0, 0x380);
-                    if (game->unk7D8 == 3) {
-                        players = "2P";
-                    } else {
-                        players = "1P";
-                    }
-                    sprintf(msg, "RT %s %s %s", players, func_801F9894(cards), name);
+                    saveTitle(msg, cards, game, name);
                     timer = 60;
                     break;
                 }
@@ -728,44 +728,23 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
     return result;
 }
 #else
+extern const char D_801F5504[] = "%s%s";
+extern const char D_801F550C[] = "Saving. Do not remove memory card.";
+extern const char D_801F5530[] = "Save completed successfully.";
+extern const char D_801F5550[] = "%s";
+extern const char D_801F5554[] = "Deleting... Do not remove card";
+extern const char D_801F5574[] = "Delete failed.";
+extern const char D_801F5584[] = "Card %d is unformatted";
+extern const char D_801F559C[] = "Formatting card %d...";
+extern const char D_801F55B4[] = "Error formatting card %d";
+extern const char D_801F55D0[] = "*";
+extern const char D_801F55D4[] = "Save failed.  Card removed.";
+extern const char D_801F55F0[] = "Save failed.  New card.";
+extern const char D_801F5608[] = "Save failed.  Invalid file.";
+extern const char D_801F5624[] = "Read failed.";
+INCLUDE_RODATA("asm/memc/nonmatchings/memc", jtbl_801F5634);
 INCLUDE_ASM("asm/memc/nonmatchings/memc", func_801F5864);
 #endif
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F54F0);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F54F4);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F54F8);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F5504);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F550C);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F5530);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F5550);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F5554);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F5574);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F5584);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F559C);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F55B4);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F55D0);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F55D4);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F55F0);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F5608);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", D_801F5624);
-
-INCLUDE_RODATA("asm/memc/nonmatchings/memc", jtbl_801F5634);
 
 /* NON_MATCHING: one load (cards, for func_801F9518 after formatting) is scheduled two slots
  * earlier than in the original; everything else matches */
@@ -1271,6 +1250,11 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
     return result;
 }
 #else
+extern const char D_801F569C[] = "Loading... Do not remove card.";
+extern const char D_801F56BC[] = "Load failed.  Not a RT file.";
+extern const char D_801F56DC[] = "Load failed.  Card %d removed.";
+extern const char D_801F56FC[] = "Load failed.  Card %d invalid.";
+extern const char D_801F571C[] = "Load failed.";
 INCLUDE_ASM("asm/memc/nonmatchings/memc", func_801F725C);
 #endif
 
@@ -1401,14 +1385,7 @@ void func_801F8BF8(void *self, Game *game, SaveFile *save, char *buf, const char
     save->hdr.blocks = 1;
     func_801F9958(self, &save->hdr);
     if (name != 0) {
-        const char *players;
-
-        if (game->unk7D8 == 3) {
-            players = D_801F54F0;
-        } else {
-            players = D_801F54F4;
-        }
-        sprintf(buf, D_801F54F8, players, func_801F9894(self), name);
+        saveTitle(buf, self, game, name);
     }
     func_8013B7F8(save->hdr.title, buf);
     D_801B3960.unk14 = D_801B38E4[0];

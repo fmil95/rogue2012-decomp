@@ -49,8 +49,8 @@ Targets: every `config/<file>.yaml` is built and compared with `disk/us/<file>`:
 The game overlays (all but `MOVIE.BIN`) share one load address: their calls to their own functions land on function
 starts only there. Each is one object: an overlay id word (read by the main executable at `0x801F5410`) and `.rodata`,
 then `.text`, then `.data` to the end of the file (no `.bss`). The text is split as C (`src/<name>/<name>.c`, one
-`INCLUDE_ASM` per function); `.rodata` and `.data` stay in their own asm files, so a function that uses a jump table or
-other `.rodata` (string literals, constant tables) needs that rodata moved into the C file when it is matched.
+`INCLUDE_ASM` per function); a new config leaves `.rodata` and `.data` in their own asm files, so a function that uses a
+jump table or other `.rodata` (string literals, constant tables) needs that rodata moved into the C file when it is matched.
 `tools/gen_overlay_config.py` writes these configs. None of these overlays contains PsyQ library code.
 Function names `func_801F....` repeat across overlays; pick the binary with `diff.py -t NAME.BIN`.
 
@@ -81,16 +81,22 @@ file (splat subsegments `.rodata`/`cpp`/`.data`); calls to main-executable C lib
 | `DC.BIN` | 53/54 | `func_801F7104` (C draft under `NON_MATCHING`) |
 | `NUKE.BIN` | 39/42 | `func_801F6C0C`, `func_801F99A0`, `func_801FADFC` (C drafts under `NON_MATCHING`) |
 
-**`SLUS_006.43`** is split per function (`src/main/*.cpp`, one `INCLUDE_ASM` each) along the layout found by the
+**`SLUS_006.43`** is split per function (`src/main/*.cpp`; `INCLUDE_ASM` for the ones that do not match) along the layout found by the
 Tokatta007 Rogue Trip decomp: two words at `800EFA20`, code to `800F27B0`, a rodata island (jump tables, then strings)
-to `800F56B0`, code to `801806C0`, then `.data` and `.sdata` (from `$gp` `801C3240`). Each run is its own splat segment
-so the link keeps file order. Function starts and sizes (1,755) are in `config/SLUS_006.43.symbol_addrs.txt`.
+to `800F56B0`, code to `801806C0`, then `.data`, `.sdata` (from `$gp` `801C3240`), `.sbss` and `.bss`. Each run is its own
+splat segment so the link keeps file order. Function starts and sizes (1,755) are in `config/SLUS_006.43.symbol_addrs.txt`.
 Like the overlays, its game and engine code is **C++** (`cc1plpsx`). The files group it by what it does (`game_*`,
 `link_*`, `engine_*`, `view`, `vram`, `movie`, `cd_audio`...); the list with a note on each is in
-`config/SLUS_006.43.yaml`. The edges are estimates: move `INCLUDE_ASM` lines between files as original file boundaries
-come out. Sony's library code (`sdk_a`, `sdk_b`, `sdk_c`) is plain asm segments, not source.
-A variable reached through `$gp` belongs to the file that uses it: define it there (no `extern`), or make it `static`
-when it is a struct or array. One reached by its full address is `extern`, in `src/main/main.h`.
+`config/SLUS_006.43.yaml`. Sony's library code and data (`sdk_*`) are plain asm segments, not source.
+
+**All the data of the game code is in the C++ files**, `.bss` included; only the jump tables of functions that do not
+match yet come from asm. The order of a file's data shows where its original began and ended, which is what the file
+edges now follow. When you add or move a variable:
+- initialised variables and string literals are laid out in the order the compiler reads them; variables of 8 bytes or
+  less go to `.sdata` (reached through `$gp`), the rest to `.data`;
+- variables without an initial value come after those, in the order they are first *declared*, so the order of the
+  `extern` lines in `src/main/main.h` and `include/game.h` matters (they are sorted by address);
+- `static` variables without an initial value go to `.sbss` (8 bytes or less) or `.bss`.
 
 **Hand-written assembly is kept as asm in `src/`.** The near-polygon pass (`renderNearPolys`, `renderNearSplitTri`,
 `renderNearLinkPrims`, `renderNearSplitQuad`) was written in assembly by SingleTrac; TM2-Decomp keeps the same four as
@@ -155,7 +161,7 @@ functions. Being library code, it stays as asm (`asm/movie/`) and has nothing to
    `include/psyq44/bin/cc1plpsx.exe` exists), or run `make PSYQ44=/path/to/psyq_4.4`.
    `make` checks its md5 against `tools/psyq44_cc1plpsx.md5`.
    Everything is built with `cc1plpsx.exe -O2 -fvolatile`: the level overlays with ASPSX 2.67, `SLUS_006.43` with
-   `-G8 -fno-builtin` and ASPSX 2.56 (`funcs_a` without `-fvolatile`, `timer` with `-G0`).
+   `-G8 -fno-builtin` and ASPSX 2.56 (`funcs_a` without `-fvolatile`; `timer`, `ctors` and `overlay` with `-G0`).
    PRINTVER on `SLUS_006.43` reports libmcrd 4.2.1.0, libapi 4.1.2.0, libpad 4.1.1.0 and the rest 4.1.0.0 for the
    linked Sony libraries (unchanged libs keep their old stamp); `MOVIE.BIN`: libpress 3.6.1.0.
 

@@ -232,11 +232,6 @@ typedef struct ViewEnv {
     RenderFrame b[2];
 } ViewEnv;
 
-typedef struct SfxSlot {
-    s32 id;
-    s32 unk4;
-} SfxSlot;
-
 typedef struct RtEvent {
     s32 time, value;
 } RtEvent;
@@ -297,21 +292,6 @@ typedef struct Unk3798 {
     u8 pad3;
     u8 unk4;
 } Unk3798;
-
-typedef struct FontSprite {
-    u8 pad0[4];
-    u8 r, g, b;
-    u8 pad7[0x8 - 0x7];
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    s16 unk16;
-    u8 pad18[0x28 - 0x18];
-} FontSprite;
 
 typedef struct U428E4 {
     s32 unk0;
@@ -715,12 +695,6 @@ typedef struct VoiceSet {
     u8 pad0[8];
     s32 unk8[24];
 } VoiceSet;
-
-typedef struct CdVEntry {
-    s16 delta;
-    s16 index;
-    void (*fn)(void *p, s32 a, s32 b, s32 c);
-} CdVEntry;
 
 /* the way to a point of a path */
 typedef struct PathStep {
@@ -1517,7 +1491,6 @@ typedef struct U25A {
     (v)->vy -= (v)->vy >> (p)->unk269; \
     (v)->vz -= (v)->vz >> (p)->unk269
 
-
 typedef struct Rec4H {
     u16 unk0;
     u16 unk2;
@@ -1673,7 +1646,6 @@ typedef struct Manager {
     virtual void stop(s32 how);
     virtual void resume(s32 how);
 } Manager;
-extern Manager *D_801C34F8;
 #endif
 
 typedef struct Heli {
@@ -1840,7 +1812,6 @@ typedef struct Flyer {
     u8 pad316[0x320 - 0x316];
 } Flyer;
 
-
 typedef struct SpriteObj {
     u16 unk0;
     u8 unk2;
@@ -1936,6 +1907,7 @@ typedef struct LightFile {
     Vec3 pos2;
     Vec3 rot2;
     LightCfg c;
+    u8 pad238[0x800 - 0x238]; /* the file is read as a whole CD sector */
 } LightFile;
 
 typedef struct Decoy {
@@ -1959,7 +1931,6 @@ typedef struct WeaponStat {
     s16 unk6;
     u8 unk8;
 } WeaponStat;
-
 
 typedef struct TexModel {
     u8 unk0;
@@ -2183,13 +2154,8 @@ void func_80164274(Car *cs, Obj *model); /* TM2 csSetModel */
 
 /* ---- palette (CLUT) animation ---- */
 
-extern ClutAnim D_801ECB48[7]; /* running palette animations */
-extern Slot218 D_801F25E0[4];
-
 /* ---- CD file I/O ---- */
 
-extern CdlFILE D_801F2E60;   /* the open file */
-extern char D_801C3630[];    /* file name format */
 void fileioWaitCdSync(void);
 s32 func_8015828C(s32 sectors, void *buf, s32 mode); /* CdRead (an older build than the SDK's) */
 
@@ -2199,8 +2165,6 @@ u16 func_8015B5E8(s32 x, s32 y); /* GetClut in TM2 */
 void gpuLoadImageLine(void *p, s32 x, s32 y, s32 w);
 
 /* ---- hit detection ---- */
-
-extern HdpPlane D_801BC1F8;
 
 /* ---- vector maths (4.12 fixed point) ---- */
 
@@ -2220,35 +2184,29 @@ void func_801723EC(void); /* libsnd SsUtReverbOff (one of two copies) */
 
 /* ---- timers ---- */
 
-extern u32 D_801C2DF0; /* ticks counted by the root counter interrupt */
-
 /* ---- CD player ---- */
 
-extern void *D_800F54F4[]; /* its function table */
+/* an entry of a C++ virtual function table, as the compiler lays it out */
+typedef void (*CdFn)(void *p, s32 a, s32 b, s32 c);
+typedef struct CdVEntry {
+    s16 delta;
+    s16 index;
+    CdFn fn;
+} CdVEntry;
+
+extern const CdVEntry D_800F54F4[5]; /* its function table */
 
 /* ---- game settings ---- */
 
-extern u8 D_801B2F1C[]; /* session settings */
 s32 func_801F5794(void *settings); /* in the loaded overlay (MEMC.BIN has a function there) */
 
 /* ---- game_mode.c ---- */
-extern s32 D_80198DCC[], D_801AE61C[], D_801AFE1C[], D_801B161C[];
-extern Rec4C D_801CB990[];
-extern Car *D_801CC590[18][2];
-extern char D_801B2E1C[], D_801C3394[], D_801C339C[], D_801C33A4[];
-extern s32 D_80184D7C[];
-extern s32 D_801ACE1C[];
-extern Rec14 D_801B2EF4[];
-extern s32 D_801CC620[][2];
 void func_80132060(void);
 void rtClearScheduledEvents(void);
 void renderSelectFrame(s32 second);
 void renderSelectFrame1(s32 second);
 void func_80133058(void);
 void renderSyncView1Frame(void);
-extern RenderFrame D_801CBB78[2], D_801CBC78[2];
-extern RtEvent D_801CBB58[4];
-extern DRAWENV D_801B2E3C[];
 void func_8016D08C(void);
 void func_8017942C(void);
 void func_8016BE08(s32);
@@ -2261,21 +2219,13 @@ s32 rtUpdateScheduledEvents(void);
 s32 func_8013B6F8(u8 c);
 s32 func_8013B770(u16 raw);
 s32 func_8013C568(s32 unused, Vec3 *pos);
-extern Rec12 D_801E24E0[200], D_801E2E40[200];
-extern s16 D_801E37A0[200];
 void func_8014F1BC(void *unused, FocusTarget *p);
-extern u16 D_801B3A44[][2];
 void func_80140444(UnkB4 *p);
 void func_8014002C(UnkB4 *p);
 void func_80144EC0(Player *p);
 void func_800FE458(Player *p, s32 on);
 u8 func_80124A30(Game *g, s32 id, s32 *out);
-extern ObjRec18 D_8018462C[];
 s32 func_8013A06C(void);
-extern s32 D_801B432C[15];
-extern s32 D_801B4364[15];
-extern Rec28 D_801E3F78[16];
-extern char D_801CBA80[], D_801CBAF0[], D_801C3360[], D_801C3368[];
 void func_80144150(Player *p);
 void func_8014EAA8(U17DC *u, FocusTarget *t);
 void func_8017DB4C(void);
@@ -2298,66 +2248,41 @@ typedef struct MatchState {
     u8 unk10[4];
     u8 pad14[8];
     struct { u16 unk0, unk2, unk4, unk6; } vs[4];
-    u8 unk3C[3];
-    u8 unk3F;          /* the locked cars */
-    u8 unk40[8];
-    u8 unk48[4];
 } MatchState;
-extern MatchState D_801B3960;
-extern u8 D_801B3966;
-extern s32 D_801B48D0[];
 void func_8013B6AC(void);
 s32 func_8013B6D4(void);
 s32 func_801426A0(Camera *p);
 s32 func_801426D0(Camera *p);
 s32 func_80142700(Camera *p);
 void func_801428E4(U428E4 *p, Vec3 *v);
-extern UnkB4 D_801B454C[5];
 s32 func_801F57BC(void *settings, s32);
 s32 func_8013B690(void);
 
 /* ---- engine_a.c ---- */
-extern Car D_801F2480, D_801F2530;
 void *memcpy(void *to, void *from, int size);
 void exit(...) __attribute__((noreturn));
-extern u8 D_801BC150[]; /* the identity matrix */
-extern s32 D_801F2E50[4];
-extern char D_800F51B4[];
 void func_80166F14(u_char, u_char *);
 void func_80166F3C(u_char, u_char *);
 void func_80166F64(void);
 void func_80158454(void (*fn)(void));
 void func_80158468(s32 v);
-extern s32 D_801F3758[4], D_801F3768[4][3], D_801F3798[4][3];
 s16 func_80171500(Rec18 *p, SoundReq req, s16 pri);
 void func_80171790(U47C *p);
 s32 func_801716DC(U47C *p, s32 i);
 void func_8017173C(U47C *p, s16 i);
 s32 func_80166D24(...);
-extern s32 D_801C38BC[2], D_801C38C4[2], D_801C38CC[2];
-extern HdpKindFn D_801C2438[];
-extern Vec3 D_801F3748;
 s32 func_801718D8(void *p, s16 v);
 void func_80171658(U47C *p);
 void func_801685F8(s32 v);
-extern PadRec D_801BC218[2];
-extern HdpKindFn D_801F3108[16];
-extern U47C *D_801C34E8;
 s32 func_8016FDC4(Vec3 *a, Vec3 *b);
 s32 func_8016FEA4(Vec3 *a, Vec3 *b);
 void func_801718EC(U47C *p, s16 i);
 void func_8017240C(void);
 void func_80177D5C(s32 list, s32 a, s32 *b);
-extern s32 D_801BC170[];
-extern FontState D_801BC180[];
-extern u8 D_801BC204[];
-extern u8 D_801C38B4[4];
-extern s32 D_801F3298[];
 extern u8 D_801F3338[2][0xF0];
 extern void (*D_801EC9CC)(void);
 extern s32 (*D_801EC9E4)(U46 *p);
 extern u32 D_801BC2B8[];
-extern MATRIX D_801BF968[];
 void func_8016C7A4(void);
 s32 func_8016CBA8(U46 *p);
 void func_80167434(s32 font, u8 c);
@@ -2404,13 +2329,11 @@ void mathNormalizeVec(VECTOR *in, VECTOR *out);
 void memCopyWords(s32 *dst, s32 *src, s32 n);
 void func_801719F8(void);
 s16 timerGetFrameTicks(void);
-extern ClutDef D_801ECA18[15];
 ClutAnim *clutAnimFreeSlot(void);
 void gpuStoreImageLine(void *p, s32 x, s32 y, s32 w);
 s32 fontStringWidth(s32 font, char *text);
 s32 fontPrint(s32 font, char *text);
 s32 func_80167698(s32 font, char *text, TextPrims *t);
-extern DebrisChunk D_801F2360[8];
 void csSetDrawEnable(Car *cs, s32 on);
 /* a polygon of a model: 4 bytes, the numbers of its corners, then texture and colours */
 typedef struct ModelPoly {
@@ -2437,22 +2360,12 @@ typedef struct ModelPoly {
     (v).vy = verts[(n)].vy + y;                   \
     (v).vz = verts[(n)].vz + z
 void func_80165438(RenderFrame *f, Slot218 *s, s32 b);
-extern Cs D_801ECD60[128];
 void csReset(Car *cs);
-extern char D_800F5370[];
-extern Anim *D_801F35B8[100];
-extern s32 D_801F3208[4][9];
-extern u8 *D_801F2E40[4];
-extern HdpKindFn D_801F3188[16];
-extern GsIMAGE D_801CC6F0;
-extern FontSprite D_801BC188[];
 void func_8016F088(s32 i);
 s32 func_80166E90(void);
-extern char D_801C3628[8];
 void timIntoVRAM2(u_long *tim);
 void animPickPeriod(Anim *a, s32 on);
 void animControl(void *p, s32 mode);
-extern LightEnv D_801F37C8[5];
 void grutilsUvBounds(u8 *uv, u16 *x0, u16 *y0, u16 *x1, u16 *y1);
 s32 fileioReadFile(s32 fd, void *buf, s32 size);
 u32 bitmapParseContainer2(u32 *data);
@@ -2466,7 +2379,6 @@ void lightSetEnvDirection(s32 env, s32 l, s16 az, s16 el);
 s32 grutilsParseSpriteRects(SpriteSource *source, SpriteRect *rec, s32 requested);
 
 /* ---- view.c ---- */
-extern s32 D_801C3910[2];
 void func_8017935C(Vec3 *pos, s32 i);
 void func_801794E4(Vec3 *pos, s32 i);
 void viewSetBgColor(s32 r, s32 g, s32 b);
@@ -2474,23 +2386,17 @@ void viewGetCentre(s32 i, s32 *x, s32 *y);
 s32 viewGetProjH(s32 i);
 void viewGetDisplaySize(s32 *w, s32 *h);
 void memCopyWords2(s32 *dst, s32 *src, s32 n);
-extern ViewMode D_801C2E34[];
-extern View D_801F5090[];
-extern ViewEnv *D_801C3900[2];
-extern s32 D_801C30D4[3];
-extern char D_800F5438[];
 void viewLoadMode(s32 mode);
 void viewCreate(ViewEnv *env, s32 mode, s32 i);
 
 /* ---- cd_audio.c ---- */
-extern s32 D_801C36A4;
-extern s32 D_801C36B4;
-extern s32 D_801C36C0;
-extern CdlLOC D_801C3714;
 void cdAudioReadyCallback(u8 intr, u8 *result);
 void func_8017D234(void);
 void func_8017D4BC(void);
-extern void *D_800F5484[];
+void func_8017CA60(CdPlayer *p, s32 track);
+void *func_8017CC14(s32 a, void *b);
+void func_8017D4E4(void);
+extern const CdVEntry D_800F5484[6];
 CdPlayer *cdPlayerBaseCtor(CdPlayer *p);
 void cdAudioRestart(s32);
 s32 func_8017CD30(s32 mode, u_char *result);
@@ -2528,7 +2434,6 @@ s32 func_80153E34(U17DC *p, Player *pl, Car *on, s32 v);
 u8 func_8016B6DC(s32 button, s32 v);
 s32 func_8012DB48(s32 v);
 void func_8012DA78(s32 i);
-extern s32 D_801C3304;
 Focus *func_80124CBC(Game *g);
 u8 func_8012EAEC(UCar8 *p);
 void func_8011B994(Particle *p);
@@ -2537,19 +2442,8 @@ RenderFrame *func_80133034(void);
 RenderFrame *func_80132ED4(void);
 s32 func_80124A94(Game *g, s32 id, s32 *out);
 void func_8016B4CC(Rec12 *p, s32 n, s32 *last);
-extern U2 *D_801C3C78[][2];
-extern Obj *D_801C3BE8[][2];
-extern Rec12 D_80180B3C[20], D_80180C2C[20], D_80183200[20], D_801832F0[20];
-extern s32 D_801C32A8, D_801C32AC, D_801C3790, D_801C3794;
 void func_80112388(void);
 void func_800F90BC(UDEC *p, U20 *q);
-extern Obj *D_801C3D08[][2];
-extern s32 D_801C3F98[][2];
-extern U14 D_801C3FA8;
-extern U12 D_80180D1C;
-extern Rec32 D_80180D30[];
-extern Rec12 D_801823F0[], D_80182AF8[];
-extern u8 D_8018456C[][18];
 void func_801339B8(s32 a, Obj *o, s32 c);
 void func_801072E0(Hud *h, s32 view);
 void func_801057B8(Hud *h, s32 view);
@@ -2566,10 +2460,6 @@ void func_8014936C(Player *p);
 void func_80140BBC(Camera *cam, GamePath *path);
 void func_8012BD20(Weapons *w, s32 i, s32 n);
 u32 func_80178A70(void);
-extern Rec110 D_801C7030[5];
-extern IdPair D_801833E0[];
-extern SpriteRect D_801834D8[];
-extern U2 *D_801C3918[][2];
 s32 func_800FF594(GamePath *path, Vec3 *pos);
 void func_801122A0(U1122D0 *p);
 void func_80112308(U1122D0 *p);
@@ -2578,7 +2468,6 @@ void func_80125050(Vec3 *from, Vec3 *to, Vec3 *out);
 void func_801253C8(Vec3 *dst, Vec3 *src);
 void func_801254DC(Vec3 *v, s32 x, s32 y, s32 z);
 void func_80129AAC(Marker *m);
-extern Rec58 D_801C7580[];
 s32 func_800FED80(GamePath *p, s32 random);
 void func_800F7E84(UDEC *p);
 void func_800FF868(UDEC *p);
@@ -2594,7 +2483,6 @@ void func_80125420(VECTOR *out, void *a);
 void func_80125214(VECTOR *in, void *out);
 void func_80125130(VECTOR *in, VECTOR *out);
 void func_801253F4(void *b, VECTOR *in);
-extern Unk3798 *D_801C3798[2];
 void func_800F7EA8(UDEC *p);
 void func_8011ADE4(void);
 s32 func_80100CBC(UDEC *p);
@@ -2605,7 +2493,6 @@ void func_8017DD9C(s32 i);
 void func_8017DE94(s32 unused);
 void func_80171998(U47C *p, s32 v);
 s32 func_8017D580(s32 id);
-extern SfxSlot D_801C310C[24];
 
 /* ---- vram.c ---- */
 void bitmapSetupStorage(void);
@@ -2618,17 +2505,10 @@ void *func_80132F98(void);
 s32 vramUploadClut(s32 w, s32 h, u_long *img, s32 col, s32 row);
 
 /* ---- timer.c ---- */
-extern s32 D_801F5088;
-extern s16 D_801C2DD8;
-extern s16 D_801C2DDA;
-extern u32 D_801C2DDC;
-extern u32 D_801C2DE0;
 u32 timerGetFrameUsec(void);
 void func_80178A8C(void);
 s32 timerTicsToFrameRate(s32 tics);
 void func_80178CB0(void);
-extern u32 D_801F508C;
-extern u32 D_801C2DE4, D_801C2DE8;
 u32 GetCurTics(void);
 
 /* ---- engine_c.c ---- */
@@ -2646,9 +2526,7 @@ void func_80179904(AnimPlayer *a);
 /* ---- movie.c ---- */
 
 void movieStrKickCd(CdlLOC *loc);
-extern char D_800F3830[];
 s32 func_80166D2C(void *buf, char *name);
-extern DECENV D_801CB960;
 void func_8012E380(void);
 void movieBuffersInit(DECENV *dec, s32 id, s32 x, s32 y, s32 x2, s32 y2, s32 x3, s32 y3);
 void movieStrInit(CdlLOC *loc, void (*callback)());
@@ -2663,13 +2541,8 @@ void func_801F57E4(void *settings); /* in the loaded overlay */
 void func_8016B614(void);
 void func_80132FA4(void);
 void func_801F59F8(void); /* in the loaded overlay */
-extern struct CarOptions D_801B399C;
-extern u_long *D_801B3A14[12];
 void func_801670B4(s32 font);
 void func_80178AB0(void);
-extern s32 D_801C3908[2];
-extern s32 D_801B38E4[4], D_801B393C[4], D_801B38F4[18];
-extern char D_800F3D30[], D_800F3D40[];
 void func_8012D130(void);
 void func_8013B5A4(s32 v);
 void func_8013B478(s32 a, s32 y);
@@ -2677,24 +2550,14 @@ s32 func_801F725C(void *settings, Game *g, s32 v); /* in the loaded overlay */
 void func_801369BC(u32 buf, char *name);
 void func_80167104(s32 font);
 void func_80124B80(Game *g, s32 event);
-extern char D_801CC6B0[], D_801CC6D0[], D_801C3484[], D_801C348C[], D_801C3494[], D_801C3498[];
 void func_8013BDCC(s32 *bank, s32 vary, s32 c);
-extern s32 D_801C3848[2];
-extern u8 D_801B3967;
-extern u8 D_801B399D;
-extern u8 D_801B399E;
 void func_80138368(void);
 s32 func_8013A9CC(void);
-extern s32 D_801B379C[];
-extern u8 D_801B3964;
 char *func_80136C10(void);
-extern char D_800F3BF4[], D_800F3C18[], D_800F3C40[];
 void timIntoVRAM(u_long *tim);
 u32 shellTextureInit(u32 *data);
 
 /* ---- link_packet.c ---- */
-extern s32 D_801C32E8;
-extern s32 D_8018461C[4];
 void func_8012D78C(void);
 /* a one word message of the link menus */
 typedef union LinkMsg {
@@ -2703,7 +2566,6 @@ typedef union LinkMsg {
     u8 b[4];
 } LinkMsg;
 typedef struct LinkPacket { union { s32 word; struct { u32 unk0 : 8; u32 player : 2; u32 weapon : 4; u32 armed : 1; u32 active : 1; u32 flag16 : 1; u32 flag17 : 1; u32 flag18 : 1; u32 flag19 : 1; u32 unk20 : 2; u32 eventB : 1; u32 eventA : 1; u32 arg : 8; } f; } hdr; s32 pads[2]; Vec3 pos; s16 rz; s16 rx; s16 ry; s16 health; } LinkPacket;
-extern LinkPacket D_8018459C[];
 s32 func_8012D1AC(void *buf, s32 len);
 
 /* ---- engine_interp.c ---- */
@@ -2744,13 +2606,6 @@ s16 func_800F6E14(UDEC *a, s32 i, Vec3 *pos);
 void func_8017D4E8(void *unused);
 void func_80124FC8(Vec3 *a, Vec3 *b, Vec3 *out);
 s32 func_800FF380(GamePath *path, Vec3 *pos, s32 node);
-extern u32 D_801C3F08[][2];
-extern s32 D_801807B8[];
-extern s32 D_80180800[];
-extern s32 D_80180848[];
-extern s32 D_80180890[];
-extern s32 D_801808D8[];
-extern s32 D_80180920[];
 s32 func_80123A68(Game *g, Player *p, Vec3 *pos, SVECTOR *rot, s32 *range, s32 *dist);
 void func_800F6D3C(UDEC *a, s32 i);
 void func_800F7EE0(UDEC *a);
@@ -2764,6 +2619,20 @@ s32 func_800FE76C(UDEC *a);
 void func_80100EF0(s32 a0, s32 i, s32 a, s32 b, s32 c);
 void func_80102E88(Hud *v, s32 i, Vec3 *pos, u8 on);
 void func_80103528(Hud *v, s32 i, s32 up);
+typedef struct FontSprite {
+    u8 pad0[4];
+    u8 r, g, b;
+    u8 pad7[0x8 - 0x7];
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+    s16 unk16;
+    u8 pad18[0x28 - 0x18];
+} FontSprite;
 void func_80108A94(s32 a0, s32 n, FontSprite *f);
 Player *func_8010B4EC(Hud *v, s32 i);
 void func_8010FCFC(UDEC *a, Vec3 *v);
@@ -2771,8 +2640,6 @@ s32 func_80120170(Game *g, s32 i);
 void func_80121938(Game *g);
 void func_801234AC(Game *g, s32 a, s32 b);
 U25A *func_801129F4(Vec3 *pos, MATRIX *mat, s32 c, s32 kind);
-extern Tex8 D_8018403C[];
-extern Pair32 D_8018444C[];
 u8 func_80149D84(U17DC *u, s32 kind, Player *p, Vec3 *pos, s32 target, s32 alt);
 void func_801FA318(void *p);
 void func_800F82AC(UDEC *a);
@@ -2790,18 +2657,10 @@ void func_80127284(s32 a, s32 id, s32 v);
 void func_8012AF9C(Weapons *w, s32 i, s16 n);
 void func_8012C1BC(Weapons *w);
 void func_8012C55C(Weapons *w);
-extern char D_801C3308[];
-extern s8 D_801CB9E0[];
-extern s8 D_801CBA30[];
 void func_8012EEE8(Player *p, u8 a, u8 b, s32 t);
 s32 func_80144EE8(Player *p, s32 a, s32 b, s32 max);
-extern s32 D_801B38B4[];
-extern u32 D_800F4580;
-extern SfxDef D_801B3A94[];
-extern s32 D_801E4438[][4][2];
-extern Obj *D_801E41F8[][4][2];
+extern const u32 D_800F4580;
 void func_80164FEC(Car *cs, SVECTOR *rot, s32 a, s32 b);
-extern char D_801C349C[], D_801C34CC[], D_801C34D4[], D_801C34DC[], D_801C34E0[];
 s32 func_8012CF84(void);
 s32 func_8012D058(void);
 void func_8012E3AC(void);
@@ -2827,8 +2686,6 @@ void func_8016C86C(u8 *p);
 void func_8016CAD0(u8 *p, s32 v);
 void func_8016EC58(s32 env, s32 l, s32 az, s32 el, s16 r, s16 g, s16 b);
 void func_8016F490(s32 unused);
-extern InterpState D_801F4D08[];
-extern MATRIX D_801C2E14, D_801F5100;
 void func_80140AE0(U320 *p, Obj *o);
 void func_801425C8(Camera *c);
 void func_80150710(U17DC *g, Player *p, s32 i);
@@ -2856,6 +2713,117 @@ static inline s32 cycleNext(Cycle *c) {
 
 static inline AiPlayer *GameAi(Game *g, s32 i) { return &g->ais[i]; }
 static inline Player *GamePlayer(Game *g, s32 i) { return g->players + i; }
+
+/* variables of the game that more than one file uses, or uses before it defines them. Keep them in this
+   order, by address: a file lays its variables out in the order of their first declaration */
+extern char D_801806C8[][20];
+extern s32 D_801807B8[];
+extern s32 D_80180800[];
+extern s32 D_80180848[];
+extern s32 D_80180890[];
+extern s32 D_801808D8[];
+extern s32 D_80180920[];
+extern char *D_8018098C[];
+extern Rec12 D_80180B3C[20];
+extern Rec12 D_80180C2C[20];
+extern U12 D_80180D1C;
+extern u8 D_801823B0[];
+extern Rec12 D_801823F0[];
+extern Rec12 D_80182AF8[];
+extern Rec12 D_80183200[20];
+extern Rec12 D_801832F0[20];
+extern IdPair D_801833E0[];
+extern SpriteRect D_801834D8[];
+extern s16 D_80184018[];
+extern s32 D_80184D7C[];
+extern s32 D_80198DCC[];
+extern s32 D_801ACE1C[];
+extern s32 D_801AE61C[];
+extern s32 D_801AFE1C[];
+extern s32 D_801B161C[];
+extern char D_801B2E1C[];
+extern u8 D_801B2F1C[];
+extern char *D_801B378C[];
+extern char *D_801B379C[];
+extern char *D_801B37D0[];
+extern char *D_801B3818[];
+extern char *D_801B3828[];
+extern s32 D_801B386C[];
+extern char *D_801B389C[];
+extern char *D_801B38A8[];
+extern s32 D_801B38B4[];
+extern s32 D_801B38E4[4];
+extern s32 D_801B38F4[18];
+extern s32 D_801B393C[4];
+extern s32 D_801B394C[];
+extern MatchState D_801B3960;
+extern struct CarOptions D_801B399C;
+extern u16 D_801B3A44[][2];
+extern char *D_801B3A50[];
+extern SfxDef D_801B3A94[];
+extern s32 D_801B432C[14];
+extern s32 D_801B4364[14];
+extern s32 D_801B447C[2][26];
+extern s32 D_801B48D0[];
+extern Vec3 D_801B493C;
+extern u8 D_801BC150[];
+extern FontState D_801BC180[];
+extern HdpPlane D_801BC1F8;
+extern LightRec D_801BD3E8[240];
+extern LightRec D_801BE6A8[240];
+extern MATRIX D_801BF968[];
+extern s16 D_801C2DD8;
+extern s16 D_801C2DDA;
+extern u32 D_801C2DDC;
+extern MATRIX D_801C2E14;
+extern ViewMode D_801C2E34[];
+extern SVECTOR D_801C3240[];
+extern u_long D_801C32B0;
+extern u_long D_801C32B4;
+extern u8 D_801C32D0[4];
+extern s32 D_801C32E0;
+extern s32 D_801C32E4;
+extern s32 D_801C32E8;
+extern s32 D_801C32EC;
+extern u32 D_801C32F0;
+extern s32 D_801C32F4;
+extern s32 D_801C32F8;
+extern s32 D_801C32FC;
+extern s32 D_801C3300;
+extern s32 D_801C3304;
+extern u8 D_801C3354[6];
+extern s32 D_801C3470;
+extern s32 D_801C3474;
+extern char D_801C34AC[];
+extern Manager *D_801C34F8;
+extern SVECTOR D_801C35DC;
+extern SVECTOR D_801C35E4[];
+extern s16 D_801C35EC[2];
+extern SVECTOR D_801C35F0[];
+extern s32 D_801C36A0;
+extern s32 D_801C36A4;
+extern s32 D_801C36A8;
+extern s32 D_801C36AC;
+extern s32 D_801C36B0;
+extern s32 D_801C36B4;
+extern s32 D_801C36B8;
+extern s32 D_801C36BC;
+extern s32 D_801C36C0;
+extern s32 D_801C36C4;
+extern s32 D_801C36C8;
+extern s32 D_801C36CC;
+extern s32 D_801C36D0;
+extern s32 D_801C36D4;
+extern s32 D_801C36D8;
+extern s32 D_801C36DC;
+extern s32 D_801C36E0;
+extern s32 D_801C36E4;
+extern s32 D_801C36E8;
+extern s32 D_801C36EC;
+extern s32 D_801C36F0;
+extern s32 D_801C36F4;
+extern s32 D_801C36F8;
+extern SndVolume D_801C36FC;
 
 static inline void copyVec3(Vec3 *to, Vec3 *from) {
     to->vx = from->vx;
@@ -2903,20 +2871,13 @@ Player *func_80124584(Game *g, s32 id, s32 v);
 s32 func_80125990(Game *g, Player *p);
 Vec3 *func_801297D4(Game *g, Vec3 *pos, s32 unused, s32 *which);
 void func_8012B878(Weapons *w);
-extern Rec4H D_8018404C[256];
-extern u8 D_801C3354[6];
 void func_80131518(Obj *o, s32 delta);
 void func_801643F8(Obj *o, s32 a, void (*fn)(...));
 void func_801143B8(s32 kind, Obj *rec, s32 unused, s32 arg);
 void func_8013BED8(s32 bank, s32 a);
-extern char D_800F3BC8[];
-extern char D_800F3BE0[];
 s32 func_8013B28C(char *name, u32 end, s32 hires, s32 (*func)(s32, u32, s32));
-extern POLY_F4 D_801CC800;
-extern char D_800F3FFC[];
 void func_800FF9C8(UDEC2 *p);
 void func_800FFB58(UDEC2 *p, s32 a);
-extern char D_800F5074[];
 s32 func_8016BF3C(s32 i);
 void func_80171058(U47C *p, SoundReq req);
 void func_80109544(Hud *p, SpriteSource *src);
@@ -3000,12 +2961,8 @@ void func_80103608(Hud *v);
 void func_800F5E1C(UDEC *a, Car *cs);
 void func_80108D60(Hud *p, s32 a, Vec3 *pos, s32 i, s32 e);
 void func_8012C290(Weapons *w);
-extern char D_800F3D08[];
-extern char D_800F3D1C[];
 void func_8013AFF8(void);
-extern s32 D_801B394C[];
 void func_801481F0(UDEC *p, VECTOR *out, u8 which);
-extern CdlLOC D_801F5120[];
 void func_8017D090(CdlLOC *l, CdlLOC *n);
 void func_80109AEC(Hud *p, SpriteSource *src);
 void func_8010AED0(Hud *p, SpriteSource *src);
@@ -3048,29 +3005,16 @@ void func_8010AA84(Hud *p, SpriteSource *src);
 void func_8010ACF8(Hud *const p, SpriteSource *src);
 void func_8010B344(Hud *p, SpriteSource *src);
 s32 func_800FAD9C(UDEC *a);
-extern char D_801806C8[][20];
 s32 func_8010ED2C(Player *a, Player *b);
 void func_8012A154(s32 a, Vec3 *v, s32 c, s32 d, s32 e, s32 f);
-extern Particle D_801CA910[];
 Particle *func_8011D40C(void *at, s32 life, s32 moves, s32 kind);
 void func_8012EB68(Player *p, Car *cs, s32 who, s32 kind, GamePath *path, s32 e);
 void func_80121A00(Game *g);
 void func_80121C44(Game *g);
 void func_801223FC(Game *g);
 Player *func_8012468C(Game *g, Vec3 *pos, Car *cs);
-extern char D_800F3C78[];
-extern s32 D_801C36D8;
-extern s32 D_801C36DC;
-extern SndVolume D_801C36FC;
-extern s32 D_801C36CC;
 void func_80167844(void *buf, char *name);
-extern char D_800F3D80[];
-extern char D_800F3D90[];
-extern char D_800F3DB0[];
 s32 func_801F56DC(s32 i);
-extern Vec3 D_801DFF60[][4];
-extern s16 D_801E3930[];
-extern u8 D_801E3EB0[];
 void func_8015B7B4(SPRT *p, s32 tge);
 void func_800FC8A4(UDEC *a);
 void func_80100A28(void);
@@ -3089,8 +3033,6 @@ void func_80168840(Car *car, s32 *pos, HdpPoints *hp);
 s32 func_8016B9B8(s32 button, s16 pad);
 void func_801F54C8(void *p);
 void func_80170C50(UVoice *v, SoundReq req, s16 voice);
-extern Scroll D_801F3988[];
-extern StripSet D_801C39A8[];
 void func_800F56B0(UDEC *a, Car *car, s32 id, s32 kind, void *path, s32 n);
 void func_80142918(UDEC *a);
 void func_800F587C(UDEC *a);
@@ -3109,10 +3051,6 @@ void func_801701E4(s16 frames);
 s32 func_8016A3C4(ObjRef *a, s32 shift, s32 id, s32 kind);
 s32 func_80169F08(void *a, Vec3 *v, s32 shift, SVECTOR *p, SVECTOR *q);
 s32 func_80124DAC(s16 x, s16 y);
-extern char D_800F3DC4[];
-extern char D_800F3DD0[];
-extern DISPENV D_801CC7D0[2];
-extern DRAWENV D_801CC710[2];
 void func_8010D7D0(Player *p);
 void func_8010D9B0(Player *p);
 void func_80117F80(Flyer *f);
@@ -3139,17 +3077,6 @@ void func_8012FF6C(Player *p);
 s32 func_801302A4(Player *p);
 void func_80142AF8(Player *p);
 void func_8010B7C8(Player *p);
-extern u32 D_801C2DEC;
-extern SpinUv D_801CAE10[];
-extern u8 D_801F2E78[];
-extern u8 D_801F3148[];
-extern u8 D_801F30D8[];
-extern u8 D_801F31C8[];
-extern s32 D_801C3D98[][2];
-extern s32 D_801C3E28[][2];
-extern s16 D_801C3EB8[][2];
-extern Vec3 D_801E4720;
-extern SVECTOR D_801C3860;
 void func_801125C4(U25A *p, Spray *out, s16 i);
 void func_801127C0(U25A *p, Spray *out);
 void func_801683EC(Car *cs, HdpPoints *hp, s32 a, s32 b, s32 c);
@@ -3186,7 +3113,6 @@ void func_80127344(void);
 void func_8015464C(s32 a, Vec3 *pos);
 u8 func_8014A344(U17DC *u, s32 kind, Vec3 *pos, SVECTOR *rot, Car *on, s32 id, s32 who, s32 alt);
 void func_800F96EC(UDEC *a);
-extern LightFile D_801CBD90;
 void func_80106E38(Hud *p, u_long *ot, s32 i, s32 buf, s32 y);
 void func_80129E1C(Zap *z, s32 b, void *ot);
 void func_800F0318(void *spad, s32 b);
@@ -3212,7 +3138,6 @@ void func_8013D134(Player *p);
 void func_801333BC(char *name);
 void func_800FE4CC(UDEC *a);
 void func_8013C824(s32 *bank, s32 id, Vec3 *pos, s32 d);
-extern SVECTOR D_801C35F0[]; /* the initial value of a local */
 void func_800F9178(UDEC *a, s32 v);
 void func_800F8BF4(UDEC *a);
 void func_8011AE24(void);
@@ -3227,13 +3152,6 @@ void func_800F65F4(UDEC *a);
 void func_800F6974(UDEC *a);
 void func_80152BE4(U17DC *w, Player *car, Car *obj, SVECTOR *a3, s32 idx);
 void func_8016CD60(Car *cs);
-extern u_long D_801C32B0;
-extern u_long D_801C32B4;
-extern Car *D_801C3738[2];
-extern Car *D_801C3730[2];
-extern s32 D_801C3750[2];
-extern s32 D_801C3740[2];
-extern s32 D_801C3748[2];
 void func_800FE8EC(Player *p);
 void func_80148420(Player *p, s32 v);
 void func_80133B08(Player *p);
@@ -3242,11 +3160,6 @@ void func_80148704(Player *p);
 void func_8014C81C(U17DC *u, FocusTarget *t);
 void func_801330E4(void);
 u8 func_8012B9AC(Weapons *w);
-extern SVECTOR D_801C35DC;
-extern SVECTOR D_801C35E4[]; /* the initial value of a local */
-extern u8 D_801E3DE0[];
-extern s16 D_801E3C50[];
-extern s16 D_801E3AC0[];
 void func_801537C0(U17DC *u);
 void func_801520B4(U17DC *u, s32 kind, s32 side, MATRIX *m, Vec3 *old);
 void func_801F71E8(void *a, Player *p);
@@ -3259,7 +3172,6 @@ void func_801196F8(Camera *c);
 void func_8013D7BC(Player *p, s32 i);
 s32 func_8013DD50(Player *p, Wheel *w);
 void func_8013F4DC(Player *p);
-extern SVECTOR D_801C3240[]; /* the initial value of a local */
 void func_801F5450(void);
 void func_801F7B44(void);
 void func_801F7F28(void);
@@ -3291,8 +3203,6 @@ void func_80140564(void);
 void func_8012BD80(Weapons *w, s32 kind, WeaponStat *o);
 void func_80176E9C(s32 n);
 void func_8013E2D0(void *ot);
-extern u_long *D_801B39B0[];
-extern char D_800F3C94[];
 void func_80130CCC(TexModel *m);
 void func_80138494(RenderFrame *base, RenderFrame **cur, s32 *l, s32 *r, s32 n, s32 *state);
 void func_8016DA7C(RenderFrame *f, s32 v);
@@ -3499,7 +3409,7 @@ void func_801110B0(U1122D0 *a);
 void func_80111528(U1122D0 *a);
 void func_80111AC4(U1122D0 *a);
 void func_80111EC4(U1122D0 *a);
-extern Vec3 D_800F4308;
+extern const Vec3 D_800F4308;
 void func_8012F320(Player *c);
 /* let the speed run down by step, and stop at 0 */
 #define COAST(p, step)                                   \
@@ -3545,72 +3455,13 @@ void func_8010B71C(Player *p);
 s32 func_8016BDC0(s32 i);
 void func_8012DAC4(s32 id, s32 on);
 void func_8012EB08(s32 i);
-extern char *D_8018098C[];
-extern char D_801C328C[];
-extern char D_801C3290[];
-extern char D_801C3298[];
 void func_80108650(Hud *h, u_long *ot, s32 view, s32 buf, TextPrims *t, s32 y);
 void func_80167F30(s32 n, SPRT *first, SpriteRect *font, u_long *ot);
 void func_80107094(Hud *h, u_long *ot, s32 buf, s32 view, s32 y);
-extern char D_801C32A0[], D_801C3380[];
-extern LinkPacket D_801845DC[];
 s32 func_8012D45C(void);
 
 /* texts of game_mode, game_main and screen */
-extern char D_800F3888[]; /* "Reset in %ld second(s)" */
-extern char D_800F3980[]; /* "\\\\MOVIES\\GTLOGO.STR;1" */
-extern char D_800F3998[]; /* "\\\\MOVIES\\STLOGO.STR;1" */
-extern char D_800F39B0[]; /* "\\\\MOVIES\\OPENMOV.STR;1" */
-extern char D_800F39C8[]; /* "SHELL\\MAIN.TMS" */
-extern char D_800F39D8[]; /* "SHELL\\LITS.TMS" */
-extern char D_800F39E8[]; /* "SHELL\\CARS.TMS" */
-extern char D_800F3A18[]; /* "LINK CABLE NOT CONNECTED" */
-extern char D_800F3A34[]; /* "WAITING FOR LINK CONNECTION" */
-extern char D_800F3A50[]; /* "SHELL\\MP.TMS" */
-extern char D_800F3A60[]; /* "WAITING FOR OTHER PS SELECTIONS" */
-extern char D_800F3A80[]; /* "OTHER PS HAS ABORTED, EXITING" */
-extern char D_800F3AA0[]; /* "PLAYERS: %d" */
-extern char D_800F3AAC[]; /* "LEVEL #: %d" */
-extern char D_800F3AB8[]; /* "PLAYER %d" */
-extern char D_800F3AC4[]; /* "BAD PACKET OPCODE FROM MASTER %d \n" */
-extern char D_800F3AE8[]; /* "OTHER PS TERMINATED LINK, EXITING" */
-extern char D_800F3B0C[]; /* "BAD PACKET OPCODE FROM SLAVE %d \n" */
-extern char D_800F3B3C[]; /* "SHELL\\LVLTR.TMS" */
-extern char D_800F3B4C[]; /* "SHELL\\LVLTR1.TMS" */
-extern char D_800F3BA4[]; /* "SHELL\\CARS.DMD" */
-extern char D_800F3BB4[]; /* "SHELL\\CARSEL.TMS" */
-extern char D_800F3C88[]; /* "TOURIST%d" */
-extern char D_800F3CAC[]; /* "DEMO COMPLETE" */
-extern char D_800F3CBC[]; /* "LINK CONNECTION LOST" */
-extern char D_800F3CD4[]; /* "GAME OVER" */
-extern char D_800F3CE0[]; /* "WINS %d   LOSSES %d" */
-extern char D_800F3CF4[]; /* "WINS %d  LOSSES %d" */
-extern char D_800F3D50[]; /* "EXTRA LIFE AWARDED" */
-extern char D_800F3D64[]; /* "$30000 DEDUCTED" */
-extern char D_800F3D74[]; /* "EXTRA LIFE" */
-extern char D_800F3DF0[]; /* "LEVEL COMPLETE" */
-extern char D_800F3E00[]; /* "TIME: %ld HOUR%c %ld MINUTE%c %ld SECOND%c" */
-extern char D_800F3E2C[]; /* "TIME: %ld MINUTE%c %ld SECOND%c" */
-extern char D_800F3E4C[]; /* "TIME: %ld SECOND%c" */
-extern char D_800F3E60[]; /* "HIT RATIO: %ld%%" */
-extern char D_800F3E74[]; /* "DAMAGE PER HIT: %ld" */
-extern char D_800F3E88[]; /* "%d OUT OF %d PHOTOS TAKEN" */
-extern char D_800F3EBC[]; /* "OTHER PS PAUSE" */
-extern char D_800F3ECC[]; /* "CONTROLLER %d REMOVED" */
-extern char D_800F3EE4[]; /* "PLAYER %d PAUSE" */
-extern char D_800F3EF4[]; /* "HIT X TO SELECT" */
-extern char D_800F3F04[]; /* "QUIT GAME?" */
-extern char D_800F3F10[]; /* " CONGRATULATIONS" */
-extern char D_800F3F24[]; /* "PLAY AGAIN?" */
-extern char D_800F3F30[]; /* "50 POINTS DEDUCTED" */
-extern char D_800F3F44[]; /* "TO CONTINUE" */
-extern char D_800F3F50[]; /* "SCORE:%ld" */
-extern char D_800F3FA0[]; /* "\\\\MOVIES\\BOSSEND.STR;1" */
-extern char D_800F3FB8[]; /* "\\\\MOVIES\\END%d.STR;1" */
-extern char D_800F3FD0[]; /* "SHELL\\CR\\CREND1.TIM" */
-extern char D_800F3FE4[]; /* "SHELL\\CR\\CREND%d.TIM" */
 
-extern s32 D_801C32F8, D_801C32EC;
 void func_80120F68(Game *g);
 void func_80132EA4(s32 v);
 void func_8010B5BC(Hud *p, s32 b);
@@ -3653,7 +3504,6 @@ void func_8012D7B8(s32 a, s32 b, s32 c, s32 d);
 void func_80131AC4(void);
 void func_80131B34(void);
 void func_8016BD94(s32 i, u8 v);
-extern char D_801CBD78[];
 typedef struct AirportEngine { /* AIRPORT's: the plane's engine */
     u8 pad0[0x10];
     s32 unk10;
@@ -3680,31 +3530,17 @@ void func_80140720(void *a);
 void func_80113D0C(void *a);
 s32 func_8013A07C(s32 player, s32 allowed);
 s32 func_8013C98C(s32 a, s32 b);
-extern s32 D_801C32FC;
-extern char *D_801B389C[];
 s32 func_8013A440(s32 a, s32 b);
-extern s32 D_801DFF40[];
-extern s32 D_801DFF50[];
-extern char D_801C34C4[];
 void func_8013841C(u32 *buf, char *name, u_long **out);
-extern char D_801B399F[];
-extern s32 D_801C3470;
-extern MenuList D_800F39F8;
-extern MenuList D_800F3A08;
-extern char D_801B378C[];
+extern const MenuList D_800F39F8;
+extern const MenuList D_800F3A08;
 s32 func_801F8420(s32 a, void *b, void *c, void *d);
-extern CarModels D_800F3B60;
-extern char *D_801B37D0[];
-extern s32 D_801B3A50[];
+extern const CarModels D_800F3B60;
 void func_8013C120(SoundBank *b, s32 i, char *name);
 s32 func_80135260(void);
 u32 func_801F7D80(s32 a);
-extern char D_801C34AC[];
 void func_80138F8C(void);
 s32 func_8013A654(s32 a, s32 b);
-extern char *D_801B3828[];
-extern s32 D_801B386C[];
-extern char D_801C34A4[];
 void func_80126E7C(Game *g);
 s32 func_80132090(void);
 void func_801327B8(s32 *result, s32 *start);
@@ -3715,38 +3551,13 @@ s32 func_80135A84(s32 a0);
 s32 func_801345EC(s32 a0);
 s32 func_801387F0(s32 ev);
 void func_80136EA4(void);
-extern Game D_801CC820;
-extern U47C D_801DFAB0;
-extern Vec3 D_801CB950;
-extern Vec3 D_801DFF78[4];
-extern Vec3 D_801E4710;
-extern char *D_801B3818[];
-extern char *D_801B38A8[];
 extern char D_800F5124;
 extern char D_800F5158;
-extern char D_801C3480[];
-extern char D_801C34B0[];
-extern char D_801C34BC[];
-extern char D_801C358C[];
-extern char D_801C35A4[];
-extern s16 D_801C3822;
-extern s16 D_801C3824;
-extern s16 D_801C3826;
 extern s32 D_12208;
 typedef struct ThreeWords {
     s32 v[3];
 } ThreeWords;
-extern ThreeWords D_800F3B30; /* where the pointer goes for each answer */
-extern s32 D_800F3F5C;
-extern s32 D_800F43E0;
-extern s32 D_800F43EC;
-extern s32 D_800F43F8;
-extern s32 D_800F5104;
-extern u8 D_801823B0[];
-extern s32 D_80183408;
-extern s32 D_801834E0;
-extern s32 D_801834EC;
-extern s16 D_80184018[];
+extern const ThreeWords D_800F3B30; /* where the pointer goes for each answer */
 /* how each piece of a wreck starts out */
 typedef struct DebrisDef {
     SVECTOR pos;
@@ -3755,41 +3566,13 @@ typedef struct DebrisDef {
     u8 spin;
     u8 padD;
 } DebrisDef;
-extern DebrisDef D_801B439C[];
-extern s32 D_801B447C;
-extern s32 D_801C0C28[];
-extern s32 D_801C31D4;
-extern char D_801C3478[];
-extern s32 D_801C3504;
-extern char D_801C3594[];
-extern char D_801C359C[];
-extern char D_801C35A8[];
-extern char D_801C35B0[];
-extern char D_801C35B8[];
-extern s16 D_801C35EC[2]; /* the last car hit by each trap */
-extern s32 D_801C35F8[2];
 
-
-
-extern s32 D_801C360C[2];
-extern s32 D_801C3728;
-extern U25A D_801C3FC0[];
-extern s32 D_801CBDE4;
-extern s32 D_801DF010;
-extern s32 D_801DF7F0;
-extern s16 D_801E4678[][2];
-extern s16 D_801E46C8[][2];
 /* the three nearest things that get a shadow */
 typedef struct Near {
     s16 dist;
     u8 i;
     u8 v;
 } Near;
-extern Near D_80184590[3];
-extern u16 D_801C38E6;
-extern u16 D_801C38E8;
-extern u16 D_801C38EA;
-extern u32 *D_801B39B4;
 /* the scratchpad while the node tree is drawn */
 typedef struct RenderSpad {
     /* 0x00 */ u32 *polys;     /* the frame's triangles */
@@ -3827,12 +3610,6 @@ typedef struct RenderSpad {
     /* 0x8C */ u8 pad8C[0xA4 - 0x8C];
     /* 0xA4 */ DR_TPAGE glowMode;
 } RenderSpad;
-extern LightRec D_801BD3E8[240]; /* triangles with a light of their own */
-extern LightRec D_801BE6A8[240]; /* glowing triangles */
-extern s32 D_801C1EE8[];
-extern s32 D_801F3518[];
-extern LightRec D_801F3568[];
-extern u8 D_801C32D0;
 s32 __main(void);
 s32 func_800F992C(UDEC *arg0, s32 *arg1);
 /* one of the two cars of a crash: what goes in and how it comes out */
@@ -3925,7 +3702,6 @@ void func_8014CB30(U17DC *arg0, FocusTarget *arg1);
 void func_8014E9F4(U17DC *arg0, s32 arg1);
 void func_8014F2CC(U17DC *p, s32 i);
 void func_8014F35C(U17DC *u, s32 side);
-extern Vec3 D_801B493C;
 void func_801507E0(U17DC *arg0, s32 arg1);
 void func_8015112C(U17DC *u, s32 side);
 void func_80151B60(U17DC *arg0, s32 arg1);
@@ -3938,6 +3714,8 @@ void func_8016EB48(void *a, s32 b, s32 c, s32 d);
 
 void func_80121664(Game *g, s32 n, u8 v);
 void func_8010BCB0(Player *p);
+extern DebrisDef D_801B439C[];
+
 #ifdef __cplusplus
 }
 #endif

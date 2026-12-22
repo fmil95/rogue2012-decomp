@@ -2,11 +2,17 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
 s32 D_801C3688;
+
 static RECT D_801C38E4;
-s16 D_801C38EC;
-s16 D_801C38EE;
+static s16 D_801C38EC;
+static s16 D_801C38EE;
+static Vec3 D_801F3748;
+static s32 D_801F3758[4];
+static s32 D_801F3768[4][3];
+static s32 D_801F3798[4][3];
+static LightEnv D_801F37C8[4];
+static Scroll D_801F3988[8];
 
 /* the third walker's handler for each of the 16 node kinds. They are labels in
  * hdp_walk3.s; the kinds it does not handle share an address */

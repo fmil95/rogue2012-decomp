@@ -25,6 +25,19 @@ WINEDEBUG=-all wine "$cc1" -quiet -mcpu=3000 -mgas -msoft-float -fgnu-linker -G"
 # overlays' 11 jump tables sit at 4 mod 8), so cap the alignment at a word. In the EXE the tables
 # are 8 byte aligned from the start of each original file: KEEP_TABLE_ALIGN=1 for a source that is one
 [[ ${KEEP_TABLE_ALIGN-} == 1 ]] || sed -i 's/^\t\.align\t3\r\?$/\t.align\t2/' "$tmp/out.s"
-# statics become commons as well, so that the linker puts them at their retail address (the data segment is still asm)
+# maspsx makes the statics commons. The linker then puts them where config/ says they are in retail; with
+# BSS_ALIGN set (the EXE) they become the real .sbss and .bss of the file instead, laid out like ASPSX did:
+# in order, .sbss aligned to the size up to a word, .bss to BSS_ALIGN. Every section ends on a word
+layout=(cat)
+[[ -n ${BSS_ALIGN-} ]] && layout=(awk -v align="$BSS_ALIGN" '
+    /^\.section \.s?bss/ { sect = $2 }
+    /^\t\.comm / {
+        split($2, a, ","); n = a[2]
+        al = n == 1 ? 1 : n == 2 ? 2 : n <= 4 || sect == ".sbss" ? 4 : align
+        printf "\t.balign %d\n%s:\n\t.space %d\n", al, a[1], n; used[sect] = 1; next
+    }
+    /^\t?\.(data|sdata|rdata|rodata)$|^\t?\.section \.(data|sdata|rodata|rdata)/ { seen[$0] = 1 }
+    { print }
+    END { for (s in seen) print s "\n\t.balign 4"; if (used[".sbss"]) print ".section .sbss\n\t.balign 4"; if (used[".bss"]) print ".section .bss\n\t.balign 8" }')
 "$python" "$here/maspsx/maspsx.py" --aspsx-version="$aspsx" --expand-div --use-comm-section --use-comm-for-lcomm -G"$g" < "$tmp/out.s" \
-  | mipsel-linux-gnu-as -EL -Iinclude -march=r3000 -mtune=r3000 -no-pad-sections -G0 -o "$out"
+  | "${layout[@]}" | mipsel-linux-gnu-as -EL -Iinclude -march=r3000 -mtune=r3000 -no-pad-sections -G0 -o "$out"

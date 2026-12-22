@@ -2,16 +2,24 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
-s32 D_801C335C;
-TexSlot *D_801C37EC;
-u32 *D_801C37F0;
-void **D_801C37F4;
-BitmapRecord *D_801C37F8;
-u32 *D_801C37FC;
-s32 D_801C3800;
-s32 D_801C3804;
-s32 D_801C3808;
+s32 D_801C335C = 0;
+
+static TexSlot *D_801C37EC;
+static u32 *D_801C37F0;
+static void **D_801C37F4;
+static BitmapRecord *D_801C37F8;
+static u32 *D_801C37FC;
+static s32 D_801C3800;
+static s32 D_801C3804;
+static s32 D_801C3808;
+static char D_801CBA80[112];
+static char D_801CBAF0[104];
+
+/* the model and texture files of a car or a level */
+void func_80130C7C(char *name) {
+    sprintf(D_801CBA80, "%s.dmd", name);
+    sprintf(D_801CBAF0, "%s.tms", name);
+}
 
 static inline s32 texSlotOf(u8 *uv) { return D_801C3808 * 26 + (*(u16 *)(uv + 6) & 0x1F); }
 

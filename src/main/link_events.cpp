@@ -2,15 +2,20 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
-s32 D_801C3348;
-s32 D_801C334C;
-s32 D_801C3350;
-s32 D_801C37DC;
-s32 D_801C37E0;
-s32 D_801C37E4;
-s8 D_801C37E8;
-s8 D_801C37E9;
+s32 D_801C3348 = 500;
+s32 D_801C334C = 2000;
+s32 D_801C3350 = 1;
+
+ObjRec18 D_8018462C[78];
+
+static s32 D_801C37DC;
+static s32 D_801C37E0;
+static s32 D_801C37E4;
+static s8 D_801C37E8;
+static s8 D_801C37E9;
+static Rec4C D_801CB990[20];
+static s8 D_801CB9E0[80];
+static s8 D_801CBA30[80];
 
 void func_8012E3AC(void) {
     s32 i;

@@ -1,1 +1,3 @@
 // FUN.BIN: the word at 0x801F5410 is the overlay id, read by the main executable
+D_801F5424 = 0x801F5424; // force_not_migration:True
+D_801F546C = 0x801F546C; // force_not_migration:True

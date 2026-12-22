@@ -24,8 +24,9 @@ options:
   o_as_suffix: True
   use_legacy_include_asm: False
 
-  section_order: [".rodata", ".text", ".data", ".bss"]
-  # auto_link_sections: [".data", ".rodata", ".bss"]
+  section_order: [".rodata", ".text", ".data", ".sdata", ".sbss", ".bss"]
+  auto_link_sections: []
+  ld_bss_is_noload: True
 
   symbol_addrs_path:
     - config/SLUS_006.43.symbol_addrs.txt
@@ -56,31 +57,25 @@ segments:
     type: header
     start: 0x0
 
-  - name: ptrs
+  - name: text1
     type: code
     align: 4
     start: 0x800
     vram: 0x800EFA20
     subsegments:
-      - [0x800, data, ptrs_800EFA20]        # two words ahead of the first function
-
-  - name: text1
-    type: code
-    align: 4
-    start: 0x808
-    vram: 0x800EFA28
-    subsegments:
+      - [0x800, .rodata, ctors]             # constructor and destructor of the memory card object
       - [0x808, cpp, main_a]
       - [0xF0C, cpp, funcs_a]
       - [0x107C, cpp, main_b]
 
-  # .rodata of every file, then their .text. A file marked `.rodata` owns its strings and jump tables;
-  # strings whose function is not the next one in the file are placed with INCLUDE_RODATA.
+  # .rodata, .text, .data, .sdata, .sbss and .bss of every file, in the order of the original link.
+  # `sdk_*` is PsyQ library code and data: it stays asm and is not counted as progress.
   - name: text2
     type: code
     align: 4
     start: 0x3590
     vram: 0x800F27B0
+    bss_size: 0x31CF0
     subsegments:
       - [0x3590, .rodata, game_a]
       - [0x3638, .rodata, path]
@@ -90,73 +85,192 @@ segments:
       - [0x409C, .rodata, objects]
       - [0x42C0, .rodata, particles]
       - [0x4404, .rodata, world]
-      - [0x4610, rodata, rodata_800F3830]     # movie
+      - [0x4610, .rodata, movie]
       - [0x461C, .rodata, vram]
       - [0x4658, .rodata, game_mode]
-      - [0x4680, rodata, rodata_800F38A0]     # texts of game_main and screen (one original file)
-      - [0x4D3C, .rodata, screen]             # its constants
-      - [0x4D80, rodata, rodata_800F3FA0]     # rest of the texts of screen
-      - [0x4DF0, .rodata, game_main]
+      - [0x4680, .rodata, game_main]
       - [0x4EFC, .rodata, game_c]
       - [0x5038, .rodata, debris]
       - [0x506C, .rodata, wheels]
       - [0x5080, .rodata, camera]
       - [0x50E8, .rodata, player]
       - [0x51B4, .rodata, traps]
-      - [0x5360, rodata, rodata_800F4580]     # screen, sdk_a
+      - [0x5360, .rodata, overlay]
+      - [0x5364, rodata, sdk_rodata_1]
       - [0x5E54, .rodata, engine_a]
-      - [0x6150, rodata, rodata_800F5370]     # engine_anim, sdk_b
+      - [0x5F94, rodata, sdk_rodata_2]
+      - [0x5FB4, .rodata, engine_font]
+      - [0x6150, .rodata, engine_render]
+      - [0x6188, rodata, sdk_rodata_3]
       - [0x61C8, .rodata, engine_interp]
       - [0x61E0, .rodata, engine_b]
-      - [0x6218, rodata, rodata_800F5438]     # view, SsSetTickMode, cd_audio, sdk_c
-      - [0x6490, cpp, game_a]                 # game code
-      - [0x102A8, cpp, path]                  # computer cars following the paths
-      - [0x11CD0, cpp, hud]                   # head-up display of both views
-      - [0x1C5A8, cpp, car]                   # cars: driving, collisions, damage
-      - [0x21E48, cpp, trails]                # controller menus, skid marks and trails
-      - [0x2503C, cpp, objects]               # objects of the level: loading, cameras, damage
-      - [0x2BC04, cpp, particles]             # particles and sparks
-      - [0x2FB80, cpp, world]                 # weapons, players, the mission
-      - [0x3DD04, cpp, link_session]          # link cable: open, handshake, checksummed packets
-      - [0x3E23C, cpp, link_packet]           # link cable: the packet of each frame
-      - [0x3E9F0, cpp, movie]                 # movie streaming (libpress)
-      - [0x3F18C, cpp, link_events]           # link cable: pickup and object events
-      - [0x3FC80, cpp, game_b]                # game code
-      - [0x41AAC, cpp, vram]                  # VRAM bitmaps: textures, CLUTs, the space map, TIM containers
-      - [0x42E40, cpp, game_mode]             # game mode: race frame buffers, scheduled events, lives, car select helpers
-      - [0x44CA0, cpp, game_main]             # from main (80133EC0)
-      - [0x477FC, cpp, screen]                # textures, hit pass and screens (with -fvolatile, unlike main)
-      - [0x4C47C, cpp, game_c]                # text codes, sounds
-      - [0x4DE70, cpp, debris]                # skid marks and the pieces that fly off
-      - [0x4FD78, cpp, wheels]                # steering and wobble of the wheels
-      - [0x50D54, cpp, camera]                # cameras
-      - [0x536F8, cpp, player]                # the player: driving input, engine, damage, mission state
-      - [0x5A74C, cpp, traps]                 # the moving things of the levels that attack or carry cars
+      - [0x6218, .rodata, view]
+      - [0x6244, rodata, sdk_rodata_4]
+      - [0x6264, .rodata, cd_audio]
+      - [0x6294, rodata, sdk_rodata_5]
+      - [0x62D4, .rodata, cd_player]
+      - [0x62FC, rodata, sdk_rodata_6]
+      - [0x6490, cpp, game_a]               # game code
+      - [0x102A8, cpp, path]                # computer cars following the paths
+      - [0x11CD0, cpp, hud]                 # head-up display of both views
+      - [0x1C5A8, cpp, car]                 # cars: driving, collisions, damage
+      - [0x21E48, cpp, trails]              # controller menus, skid marks and trails
+      - [0x2503C, cpp, objects]             # objects of the level: loading, cameras, damage
+      - [0x2B9F4, cpp, particles]           # particles and sparks
+      - [0x2FB80, cpp, world]               # weapons, players, the mission
+      - [0x3DD04, cpp, link_session]        # link cable: open, handshake, checksummed packets
+      - [0x3E23C, cpp, link_packet]         # link cable: the packet of each frame
+      - [0x3E9F0, cpp, movie]               # movie streaming (libpress)
+      - [0x3F18C, cpp, link_events]         # link cable: pickup and object events
+      - [0x3FC80, cpp, game_b]              # game code
+      - [0x41A5C, cpp, vram]                # VRAM bitmaps: textures, CLUTs, the space map, TIM containers
+      - [0x42E40, cpp, game_mode]           # game mode: race frame buffers, scheduled events, lives, car select helpers
+      - [0x44CA0, cpp, game_main]           # from main (80133EC0): menus, screens, textures, the hit pass
+      - [0x4C4D8, cpp, game_c]              # text codes, sounds
+      - [0x4DE70, cpp, debris]              # skid marks, the pieces that fly off
+      - [0x4FCDC, cpp, wheels]              # steering and wobble of the wheels
+      - [0x50D54, cpp, camera]              # cameras
+      - [0x536F8, cpp, player]              # the player: driving input, engine, damage, mission state
+      - [0x5A74C, cpp, traps]               # the moving things of the levels that attack or carry cars
       - [0x65788, asm, sdk_a]               # Sony: __main, __start, BIOS stubs, PsyQ libraries, libcomb
-      - [0x74770, cpp, engine_a]            # SingleTrac engine (clut anim, fileio, hit detection)
+      - [0x74770, cpp, engine_a]            # SingleTrac engine (clut animation, csystem)
+      - [0x75A88, asm, sdk_gte_a]           # Sony: libgte
+      - [0x75B78, cpp, engine_hit]          # SingleTrac engine (hit detection)
+      - [0x771AC, asm, sdk_gte_b]           # Sony: libgte
+      - [0x7757C, cpp, engine_draw]         # SingleTrac engine (models, lights, CD files)
+      - [0x77C70, asm, sdk_cd]              # Sony: libcd CdInit
+      - [0x77D70, cpp, engine_font]         # SingleTrac engine (fonts, hit detection)
       - [0x79BD4, hasm, hdp_walk]           # SingleTrac hand-written asm: first model-tree (hdp) walker
       - [0x7AC20, cpp, engine_hdp]          # SingleTrac engine (hit detection, continued)
       - [0x7B418, hasm, hdp_walk2]          # SingleTrac hand-written asm: second hdp walker
-      - [0x7BF08, cpp, engine_anim]         # SingleTrac engine (pads, animation)
+      - [0x7BF08, cpp, engine_anim]         # SingleTrac engine (free lists, pads)
+      - [0x7CF30, asm, sdk_pad]             # Sony: controller driver
+      - [0x7D9C0, cpp, engine_render]       # SingleTrac engine (render lists, animation)
       - [0x7E9E8, hasm, hdp_walk3]          # SingleTrac hand-written asm: third hdp walker
       - [0x7F860, cpp, engine_math]         # SingleTrac engine (lights, math, sound)
       - [0x8282C, asm, sdk_b]               # Sony: libsnd, libspu
-      - [0x879FC, cpp, engine_interp]         # SingleTrac engine (angle and value interpolation)
+      - [0x879FC, cpp, engine_interp]       # SingleTrac engine (angle and value interpolation)
       - [0x87EA8, hasm, near_pass]          # SingleTrac hand-written asm: the near-polygon pass (TM2 has it as asm too)
-      - [0x888FC, cpp, engine_b]              # SingleTrac engine (view, sound lists)
-      - [0x895F0, cpp, timer]                 # timers: root counter, frame time (built with -G0)
-      - [0x89A98, cpp, view]                  # views: cameras, display and draw environments
-      - [0x8A690, cpp, engine_c]              # SingleTrac engine (animation players, sound driver)
-      - [0x8D7D4, cpp, cd_audio]              # CD audio player
-      - [0x8E2C8, cpp, engine_sfx]            # SingleTrac engine (24 sound slots); after a lone `break` stub
+      - [0x888FC, cpp, engine_b]            # SingleTrac engine (view, sound lists)
+      - [0x895F0, cpp, timer]               # timers: root counter, frame time (built with -G0)
+      - [0x89900, asm, sdk_rcnt]            # Sony: libapi events, root counters
+      - [0x89A90, cpp, view]                # views: cameras, display and draw environments
+      - [0x8A690, asm, sdk_gte_c]           # Sony: libgte
+      - [0x8A6C0, cpp, engine_c]            # SingleTrac engine (animation players, sound driver)
+      - [0x8B354, asm, sdk_snd]             # Sony: libsnd
+      - [0x8D7D4, cpp, cd_audio]            # CD audio player
+      - [0x8E04C, asm, sdk_toc]             # Sony: libcd CdGetToc
+      - [0x8E29C, cpp, cd_player]           # base class of the CD player; a lone `break` stub
+      - [0x8E2C8, cpp, engine_sfx]          # SingleTrac engine (24 sound slots)
       - [0x8ECC8, asm, sdk_c]               # Sony: libmcrd, libcard, libpad
-
-  - name: data
-    type: code
-    align: 4
-    start: 0x914A0
-    vram: 0x801806C0
-    subsegments:
-      - [0x914A0, data, data_801806C0]
-      - [0xD4020, sdata, sdata_801C3240]    # $gp base
-  - [0xD4800]
+      - [0x914A8, .data, path]
+      - [0x91598, .data, hud]
+      - [0x9191C, .data, trails]
+      - [0x91B10, .data, objects]
+      - [0x93190, .data, particles]
+      - [0x94DF8, .data, world]
+      - [0x9537C, .data, link_packet]
+      - [0x9540C, .data, link_events]
+      - [0x95B5C, .data, game_mode]
+      - [0xC3CFC, .data, game_main]
+      - [0xC4824, .data, game_c]
+      - [0xC517C, .data, debris]
+      - [0xC525C, .data, camera]
+      - [0xC56B0, .data, traps]
+      - [0xC5728, data, sdk_data_1]
+      - [0xCCF30, .data, engine_a]
+      - [0xCCF50, .data, engine_draw]
+      - [0xCCF60, .data, engine_font]
+      - [0xCCFF8, .data, engine_anim]
+      - [0xCD040, data, sdk_data_2]
+      - [0xCD098, .data, engine_render]
+      - [0xD3258, data, sdk_data_3]
+      - [0xD3BB8, .data, timer]
+      - [0xD3BD4, data, sdk_data_4]
+      - [0xD3BF4, .data, view]
+      - [0xD3EC0, data, sdk_data_5]
+      - [0xD3EE0, .data, engine_sfx]
+      - [0xD3FE4, data, sdk_data_6]
+      - [0xD4020, .sdata, path]
+      - [0xD4028, .sdata, hud]
+      - [0xD4088, .sdata, trails]
+      - [0xD4090, .sdata, objects]
+      - [0xD40A0, .sdata, particles]
+      - [0xD40B4, .sdata, world]
+      - [0xD40C0, .sdata, link_session]
+      - [0xD40F4, .sdata, link_packet]
+      - [0xD411C, .sdata, movie]
+      - [0xD4128, .sdata, link_events]
+      - [0xD4134, .sdata, game_b]
+      - [0xD413C, .sdata, vram]
+      - [0xD4150, .sdata, game_mode]
+      - [0xD4188, .sdata, game_main]
+      - [0xD42EC, .sdata, game_c]
+      - [0xD43A0, .sdata, camera]
+      - [0xD43B8, .sdata, traps]
+      - [0xD43F4, .sdata, engine_a]
+      - [0xD4404, .sdata, engine_hit]
+      - [0xD4408, .sdata, engine_draw]
+      - [0xD441C, .sdata, engine_font]
+      - [0xD442C, .sdata, engine_hdp]
+      - [0xD4430, .sdata, engine_anim]
+      - [0xD4434, .sdata, engine_render]
+      - [0xD4468, .sdata, engine_math]
+      - [0xD446C, .sdata, engine_b]
+      - [0xD4478, .sdata, view]
+      - [0xD4480, .sdata, engine_c]
+      - [0xD44E0, .sdata, cd_audio]
+      - { type: .sbss, vram: 0x801C3720, name: game_a }
+      - { type: .sbss, vram: 0x801C3780, name: objects }
+      - { type: .sbss, vram: 0x801C3788, name: particles }
+      - { type: .sbss, vram: 0x801C37A0, name: world }
+      - { type: .sbss, vram: 0x801C37C8, name: link_session }
+      - { type: .sbss, vram: 0x801C37CC, name: movie }
+      - { type: .sbss, vram: 0x801C37DC, name: link_events }
+      - { type: .sbss, vram: 0x801C37EC, name: vram }
+      - { type: .sbss, vram: 0x801C380C, name: game_mode }
+      - { type: .sbss, vram: 0x801C3828, name: game_main }
+      - { type: .sbss, vram: 0x801C3854, name: debris }
+      - { type: .sbss, vram: 0x801C3860, name: traps }
+      - { type: sbss, vram: 0x801C3868, name: sdk_sbss_1 }
+      - { type: .sbss, vram: 0x801C386C, name: engine_a }
+      - { type: .sbss, vram: 0x801C3878, name: engine_hit }
+      - { type: .sbss, vram: 0x801C387C, name: engine_font }
+      - { type: .sbss, vram: 0x801C3884, name: engine_hdp }
+      - { type: .sbss, vram: 0x801C3888, name: engine_anim }
+      - { type: .sbss, vram: 0x801C38D8, name: engine_render }
+      - { type: .sbss, vram: 0x801C38E4, name: engine_math }
+      - { type: .sbss, vram: 0x801C38F0, name: engine_interp }
+      - { type: .sbss, vram: 0x801C38F4, name: engine_b }
+      - { type: .sbss, vram: 0x801C38F8, name: view }
+      - { type: .bss, vram: 0x801C3918, name: game_a }
+      - { type: .bss, vram: 0x801C3FA8, name: hud }
+      - { type: .bss, vram: 0x801C3FC0, name: trails }
+      - { type: .bss, vram: 0x801C7030, name: particles }
+      - { type: .bss, vram: 0x801CB950, name: world }
+      - { type: .bss, vram: 0x801CB960, name: movie }
+      - { type: .bss, vram: 0x801CB990, name: link_events }
+      - { type: .bss, vram: 0x801CBA80, name: vram }
+      - { type: .bss, vram: 0x801CBB58, name: game_mode }
+      - { type: .bss, vram: 0x801CC6B0, name: game_main }
+      - { type: .bss, vram: 0x801DFF60, name: debris }
+      - { type: .bss, vram: 0x801E41F8, name: wheels }
+      - { type: .bss, vram: 0x801E4710, name: traps }
+      - { type: bss, vram: 0x801E4730, name: sdk_bss_1 }
+      - { type: .bss, vram: 0x801ECA18, name: engine_a }
+      - { type: .bss, vram: 0x801F2360, name: engine_hit }
+      - { type: .bss, vram: 0x801F2E40, name: engine_draw }
+      - { type: .bss, vram: 0x801F2E78, name: engine_font }
+      - { type: .bss, vram: 0x801F3188, name: engine_hdp }
+      - { type: .bss, vram: 0x801F3208, name: engine_anim }
+      - { type: bss, vram: 0x801F32A8, name: sdk_bss_2 }
+      - { type: .bss, vram: 0x801F3518, name: engine_render }
+      - { type: .bss, vram: 0x801F3748, name: engine_math }
+      - { type: bss, vram: 0x801F3A08, name: sdk_bss_3 }
+      - { type: .bss, vram: 0x801F4D08, name: engine_interp }
+      - { type: .bss, vram: 0x801F5088, name: timer }
+      - { type: .bss, vram: 0x801F5090, name: view }
+      - { type: .bss, vram: 0x801F5120, name: cd_audio }
+      - { type: bss, vram: 0x801F52B0, name: sdk_bss_4 }
+  # the rest of the last CD sector is zero (Makefile, --pad-to)
+  - [0xD4500]

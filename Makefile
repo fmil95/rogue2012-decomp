@@ -27,6 +27,8 @@ $(foreach t,$(filter %.BIN,$(TARGETS)),$(eval $(call OVERLAY_VARS,$(t))))
 # SOCAL.BIN is 0x4DE6 bytes: its .data ends on a halfword, and splat only emits whole words,
 # so the last 2 (zero) bytes are added back here (--pad-to counts from load offset 0)
 SOCAL.BIN_OBJCOPY := --pad-to=0x4DE6
+# the zeros at the end of the last CD sector, which are the start of .sbss and .bss
+SLUS_006.43_OBJCOPY := -R .text2_bss --pad-to=0xD4800
 
 # PsyQ SDK: not distributed, provide it yourself (see README.md). Everything is built with PsyQ 4.4
 # (gcc 2.8.1, SN32 BUILD 4.0.0010), C++ front end
@@ -40,19 +42,22 @@ CXXFLAGS       := -O2 -fvolatile
 # the level overlays: -G0, ASPSX 2.67
 ASPSX_VER      := 2.67
 GVAL           := 0
-# SLUS_006.43: -G8, ASPSX 2.56. -fconserve-space makes a file's own variables commons, so that they
-# take their address from the data segment, which is still asm (it does not change the code)
+# SLUS_006.43: -G8, ASPSX 2.56
 MAIN_O         := $(patsubst %.cpp,$(BUILD)/%.o,$(wildcard src/main/*.cpp))
+main_o          = $(foreach f,$(1),$(BUILD)/src/main/$(f).o)
 # (-fno-builtin: the EXE calls memcpy even to copy 4 bytes)
-$(MAIN_O): CXXFLAGS := -O2 -fvolatile -fconserve-space -fno-builtin
+$(MAIN_O): CXXFLAGS := -O2 -fvolatile -fno-builtin
 $(MAIN_O): ASPSX_VER := 2.56
 $(MAIN_O): GVAL := 8
+# its statics are laid out in .sbss and .bss (see tools/cc.sh); the big ones are 8 byte aligned, 16 in these two
+$(MAIN_O): export BSS_ALIGN := 8
+$(call main_o,game_main view): export BSS_ALIGN := 16
 # the setters in funcs_a were built without -fvolatile (with it, their stores move)
-$(BUILD)/src/main/funcs_a.o: CXXFLAGS := -O2 -fconserve-space -fno-builtin
-# the timers were built with -G0: their small variables are in .data, not .sdata
-$(BUILD)/src/main/timer.o: GVAL := 0
+$(call main_o,funcs_a): CXXFLAGS := -O2 -fno-builtin
+# -G0: the small variables of the timers are in .data, and these two constants in .rodata
+$(call main_o,timer ctors overlay): GVAL := 0
 # one original file as far as their jump tables go, so these keep their 8 byte alignment
-$(foreach f,engine_a game_a game_main hud car trails objects particles world game_c debris wheels camera player traps,$(BUILD)/src/main/$(f).o): export KEEP_TABLE_ALIGN := 1
+$(call main_o,engine_a engine_font game_a game_main hud car trails objects particles world game_c debris wheels camera player traps): export KEEP_TABLE_ALIGN := 1
 
 export PYTHON := $(abspath $(PY))
 

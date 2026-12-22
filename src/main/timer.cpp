@@ -2,6 +2,19 @@
 
 extern "C" {
 
+s16 D_801C2DD8 = 2;
+s16 D_801C2DDA = 20;
+u32 D_801C2DDC = 20;
+
+u32 D_801C2DE0;
+u32 D_801C2DE4;
+u32 D_801C2DE8;
+u32 D_801C2DEC;
+u32 D_801C2DF0;
+
+static s32 D_801F5088;
+static u32 D_801F508C;
+
 /* start root counter 2, which counts time */
 void func_80178810(void) {
     D_801C2DF0 = 0;
@@ -100,23 +113,6 @@ s32 timerTicsToFrameRate(s32 tics) {
     rate = 1;
 out:
     return rate;
-}
-
-INCLUDE_ASM("asm/main/nonmatchings/timer", CloseEvent);
-
-INCLUDE_ASM("asm/main/nonmatchings/timer", DisableEvent);
-
-INCLUDE_ASM("asm/main/nonmatchings/timer", SetRCnt);
-
-INCLUDE_ASM("asm/main/nonmatchings/timer", GetRCnt);
-
-INCLUDE_ASM("asm/main/nonmatchings/timer", StartRCnt);
-
-INCLUDE_ASM("asm/main/nonmatchings/timer", StopRCnt);
-
-INCLUDE_ASM("asm/main/nonmatchings/timer", ResetRCnt);
-
-void func_80178CB0(void) {
 }
 
 } /* extern "C" */

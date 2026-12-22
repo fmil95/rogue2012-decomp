@@ -2004,6 +2004,7 @@ void func_801FADFC(Tower *t) {
     }
 }
 #else
+extern const Vec3 D_801F5494 = {0, 0, -250};
 INCLUDE_ASM("asm/nuke/nonmatchings/nuke", func_801FADFC);
 #endif
 

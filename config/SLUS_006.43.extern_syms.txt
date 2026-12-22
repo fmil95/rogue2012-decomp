@@ -5,3 +5,8 @@ DecDCTin = 0x800203E8; /* MOVIE.BIN (libpress) */
 DecDCTout = 0x80020464; /* MOVIE.BIN (libpress) */
 func_801F550C_g = 0x801F550C; /* func_801F550C of another overlay */
 StCdIntrFlag = 0x801E473C;
+D_801C3720 = text2_SBSS_START; /* where __start begins to clear memory */
+/* libgte's rcos and rsin reach their table through addresses before it, so these are inside other variables */
+D_801B3618 = 0x801B3618;
+D_801B3E18 = 0x801B3E18;
+D_801B4618 = 0x801B4618;

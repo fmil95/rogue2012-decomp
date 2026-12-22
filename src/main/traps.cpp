@@ -2,11 +2,23 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
-s32 D_801C35D8;
-s32 D_801C3600;
+s32 D_801B48D0[27] = {2, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0};
+Vec3 D_801B493C = {0, -80, 24};
+s32 D_801C35D8 = 0;
+SVECTOR D_801C35DC = {0, 0, 10, 0};
+SVECTOR D_801C35E4[1] = {{0, 0, 4096, 0}};
+s16 D_801C35EC[2] = {-1, -1};
+SVECTOR D_801C35F0[1] = {{0, 0, -15, 0}};
+s32 D_801C35F8[2] = {0};
+s32 D_801C3600 = 1;
+
 s32 D_801C3604;
 s32 D_801C3608;
+s32 D_801C360C[2];
+
+static SVECTOR D_801C3860;
+static Vec3 D_801E4710;
+static Vec3 D_801E4720;
 
 static inline void soundSetIds(s32 id) {
     D_801C31CC.id = id;
@@ -351,7 +363,6 @@ u8 func_8014A344(U17DC *u, s32 kind, Vec3 *pos, SVECTOR *rot, Car *on, s32 id, s
     }
     return ok;
 }
-
 
 static inline void aimUp(FocusTarget *t, s32 far) {
     t->unk14->rot.vx -= (far / 8 >> 4) * 4096 / 360;

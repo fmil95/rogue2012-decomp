@@ -2,9 +2,13 @@
 
 extern "C" {
 
-/* this file's own variables: defined here, so reached through $gp */
+Rec12 D_80180B3C[20];
+Rec12 D_80180C2C[20];
+U12 D_80180D1C;
 s32 D_801C32A8;
 s32 D_801C32AC;
+
+static U25A D_801C3FC0[20];
 
 void func_80111068(U1122D0 *p, s32 v) {
     p->unk10 = v;
