@@ -169,6 +169,13 @@ static inline s32 l2_armed(Player *c)
     return ok1;
 }
 
+/* The PC's keyboard and mouse have a jump, a shield and a change of weapon of their own */
+#ifdef PLATFORM_PC
+#define OR_KEY(key) || (keys & (key))
+#else
+#define OR_KEY(key)
+#endif
+
 void func_8012F320(Player *c)
 {
     s32 pad;
@@ -192,14 +199,17 @@ void func_8012F320(Player *c)
     Codes *q;
 
     pad = c->unk750;
+#ifdef PLATFORM_PC
+    u32 keys = psx_shortcuts(func_8016BE60(pad));
+#endif
     t = func_8016BDC0(pad);
     if (t != c->unk7B4)
     {
         func_8012EEA0(c);
         c->unk7B4 = t;
     }
-    c->unkB6 = func_8016B6DC(8, pad);
-    c->unkB7 = func_8016B6DC(4, pad);
+    c->unkB6 = func_8016B6DC(8, pad) OR_KEY(PSX_KEY_WEAPON_UP);
+    c->unkB7 = func_8016B6DC(4, pad) OR_KEY(PSX_KEY_WEAPON_DOWN);
     c->unkB8 = func_8016B6DC(1, pad);
     if (l2_armed(c))
     {
@@ -223,7 +233,7 @@ void func_8012F320(Player *c)
     {
         if (c->unk81 == 0)
         {
-            if (func_8016B6DC(4, pad) && func_8016B6DC(8, pad) != 0)
+            if (func_8016B6DC(4, pad) && func_8016B6DC(8, pad) != 0 OR_KEY(PSX_KEY_JUMP))
             {
                 if (c->weapons.unk28 >= 167 || c->unk19A)
                 {
@@ -242,11 +252,22 @@ void func_8012F320(Player *c)
     {
         if (!func_8016B6DC(4, pad) || !func_8016B6DC(8, pad))
         {
+#ifdef PLATFORM_PC
+            if (!(keys & PSX_KEY_JUMP))
+#endif
             c->unk95 = 1;
         }
     }
     func_8012EFE4(c);
     func_80130430(c);
+#ifdef PLATFORM_PC
+    /* the shield without its combination; it takes as much energy */
+    if ((keys & PSX_KEY_SHIELD) && c->unk8B == 0 && c->weapons.unk28 >= 334)
+    {
+        c->weapons.unk42 = 51;
+        func_8012B9AC(&c->weapons);
+    }
+#endif
     c->unkA7 = func_8016B6DC(0x800, pad);
     c->unkA8 = func_8016B6DC(0x100, pad);
     if (c->unkA8 == 0)
