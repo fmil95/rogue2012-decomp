@@ -141,6 +141,7 @@ static s32 bootGame(s32 *mode)
     rt_booting = 1;
     ret = func_8013689C();
     rt_booting = 0;
+    SetDispMask(1); /* the menus do it */
     return ret;
 }
 #endif

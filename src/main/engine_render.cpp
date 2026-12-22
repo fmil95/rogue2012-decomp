@@ -30,11 +30,15 @@ LightRec D_801BE6A8[240];
 MATRIX D_801BF968[150];
 #endif
 #ifdef PLATFORM_PC
-s32 D_801C0C28[1600]; /* one for each of the matrices */
+s32 D_801C0C28[256 * 8]; /* one for each of the matrices */
 #else
 s32 D_801C0C28[1200];
 #endif
+#ifdef PLATFORM_PC
+s32 D_801C1EE8[256 * 2]; /* and a pair of pointers for each */
+#else
 s32 D_801C1EE8[340];
+#endif
 HdpKindFn D_801C2438[16];
 s32 D_801C3670;
 s32 D_801C3674;
@@ -519,6 +523,14 @@ void func_8016D9A0(s32 a)
     D_801C366C->colors = D_801C0C28;
     D_801C366C->lit = D_801BD3E8;
     D_801C366C->flags = *(s32 *)D_801C3684;
+#ifdef PLATFORM_PC
+    /* Models have simpler versions for a distance, or none, which saved time on the PS1. With stable
+     * geometry each is drawn as it is from nearby, so that nothing appears or changes shape */
+    if (psx_exact_enabled())
+    {
+        ((u8 *)&D_801C366C->flags)[0] = 1; /* Walk3Spad's fullDetail */
+    }
+#endif
     D_801C366C->litEnd = &D_801BD3E8[LAST_MODEL];
     D_801C366C->kinds = D_801C2438;
     D_801C366C->root = D_801C38E0;

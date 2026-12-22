@@ -606,7 +606,7 @@ void *func_80132F98(void)
 void func_80132FA4(void)
 {
 #ifdef PLATFORM_PC
-    s32 n = 0x28000;
+    s32 n = FRAME_PRIMS;
 #else
     s32 n = 0x14000;
 #endif

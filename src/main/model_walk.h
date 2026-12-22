@@ -316,7 +316,11 @@ typedef struct WalkStack
 #define TAG3_NODE(t)   ((t) & 0xFFFF)
 #define TAG3_SHIFT(t)  ((t) >> 16 & 0xFF)
 #define TAG3_MATRIX(t) ((t) >> 24)
+#ifdef PLATFORM_PC
+#define MAX_MATRICES   254 /* as many as fit in a tag */
+#else
 #define MAX_MATRICES   198
+#endif
 
 /* where a walk is; it goes on from one object to the next */
 typedef struct DrawWalk
