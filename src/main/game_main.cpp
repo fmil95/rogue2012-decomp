@@ -118,7 +118,7 @@ static inline s32 isAbove(Vec3 *pos)
 #ifdef PLATFORM_PC
 static s32 rt_booting;
 
-/* straight into the first level of a vacation, as the menus would start it: one player, with the first car.
+/* straight into a level of a vacation, as the menus would start it: one player, in the level and car asked for.
  * The difficulty is the middle one, as at every start */
 static s32 bootGame(s32 *mode)
 {
@@ -135,9 +135,9 @@ static s32 bootGame(s32 *mode)
     D_801B399C.lock = 1;
     D_801C34EC->unk7D8 = 1;
     func_80136840();
-    D_801C3470 = 0;
+    D_801C3470 = rt_start_level();
     func_801F8F70(0, PSX_RAM(0x800201D0), (s32)&D_801B399C);
-    D_801B38E4[0] = 0;
+    D_801B38E4[0] = rt_start_car();
     rt_booting = 1;
     ret = func_8013689C();
     rt_booting = 0;
@@ -2472,6 +2472,13 @@ s32 func_80138DB8(void)
     s32 done = 0;
     s32 blink = 0;
 
+#ifdef PLATFORM_PC
+    /* he cannot meet himself as the last boss, which the menus never let happen: the next load would not end */
+    if (D_801B3960.level == D_801C3838 && D_801B38E4[0] == 14)
+    {
+        D_801B3960.unkB = 1;
+    }
+#endif
     if (D_801B3960.level == D_801C3838 && D_801B3960.unkB != 0)
     {
         screenLostALife();
