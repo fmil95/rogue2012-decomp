@@ -2209,7 +2209,11 @@ void mathMulTransVecShort(MATRIX *m, SVECTOR *in, VECTOR *out);
 /* ---- small wrappers (TM2 has a function of the same shape, a different callee) ---- */
 
 void func_801652F4(void);
-void func_800EFA28(void);
+struct PrimCtx;
+struct WorldPrim;
+struct ModelRec;
+struct RenderFrame;
+void func_800EFA28(struct PrimCtx *ctx, struct WorldPrim *prim);
 s32 fileioOpenFile(char *name, s32 *size);
 s32 func_80166E54(void);
 void func_801723EC(void); /* libsnd SsUtReverbOff (one of two copies) */
@@ -3892,8 +3896,8 @@ s16 func_8012C64C(Weapons *w, s8 slot);
 u8 func_8014D388(U17DC *u, FocusTarget *t);
 void func_800F0220(void *a, s32 b);
 void func_800F029C(void *a, u8 b, u8 c, u8 d, s32 e, s32 f);
-void func_800F03B8(void *a, void *b, void *c);
-void func_800F1684(void *a, void *b, void *c);
+void func_800F03B8(struct RenderFrame *f, struct ModelRec *rec, s32 num, MATRIX *mats, MATRIX *lights);
+void func_800F1684(struct RenderFrame *f, struct ModelRec *rec, s32 num, MATRIX *mats, MATRIX *lights);
 void func_80102B34(Hud *h, s32 i, Vec3 *to);
 void func_80102F48(Hud *h, s32 i);
 void func_8010C098(Player *a);

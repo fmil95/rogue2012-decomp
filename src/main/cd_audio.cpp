@@ -246,6 +246,12 @@ CdPlayer *cdPlayerBaseCtor(CdPlayer *p) {
     return p;
 }
 
+#ifdef NON_MATCHING
+/* stops in the debugger: a lone break instruction */
+void func_8017D4E4(void) {
+}
+#else
 INCLUDE_ASM("asm/main/nonmatchings/cd_audio", func_8017D4E4);
+#endif
 
 } /* extern "C" */

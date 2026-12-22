@@ -1048,7 +1048,7 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_a", RotTransPers3);
 INCLUDE_ASM("asm/main/nonmatchings/engine_a", RotTransPers4);
 
 void func_8016679C(void *ot, void *spad) {
-    func_800EFA28();
+    func_800EFA28((PrimCtx *)ot, (WorldPrim *)spad);
 }
 
 void func_801667BC(s32 i) {
