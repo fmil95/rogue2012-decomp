@@ -6,11 +6,13 @@
 /* SHELL.BIN: types, prototypes and external globals */
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 /* options edited in the options menu */
-typedef struct Options {
+typedef struct Options
+{
     u8 difficulty;
     u8 music;
     u8 sfx;
@@ -22,7 +24,8 @@ typedef struct Options {
 } Options;
 
 /* game setup shared with the main executable */
-typedef struct Setup {
+typedef struct Setup
+{
     u8 mode;
     u8 unk1;
     u8 unk2[2];
@@ -36,7 +39,8 @@ typedef struct Setup {
 } Setup;
 
 /* packet sent to the other console in a link game */
-typedef struct LinkMsg {
+typedef struct LinkMsg
+{
     u32 unk0 : 8;
     u32 type : 8;
     u32 level : 8;
@@ -110,7 +114,6 @@ s32 func_801F8420(s32 pad, s32 *py, s32 *ys, const char **items);
 void func_801F8858(void);
 void func_801F8988(void);
 s32 func_801F8C50(s32 n, s32 pad);
-
 
 #ifdef __cplusplus
 }

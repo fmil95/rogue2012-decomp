@@ -11,15 +11,19 @@
  * sources are plain C-style code, wrapped in extern "C" so symbols keep their names. */
 
 /* 12-byte vector: unlike PsyQ's VECTOR, it has no pad word */
-typedef struct Vec3 {
+typedef struct Vec3
+{
     s32 vx, vy, vz;
 } Vec3;
 
 /* level object: kind and type packed in the first halfword */
-typedef struct Obj {
-    union {
+typedef struct Obj
+{
+    union
+    {
         u32 word;
-        struct {
+        struct
+        {
             u32 kind : 4;
             u32 type : 12;
             u32 unk2 : 8;
@@ -37,11 +41,12 @@ typedef struct Obj {
     s32 unk20;
 } Obj;
 
-#define OBJ_KIND(o) ((o)->hdr.word & 0xF)
-#define OBJ_TYPE(o) ((o)->hdr.f.type)
+#define OBJ_KIND(o)  ((o)->hdr.word & 0xF)
+#define OBJ_TYPE(o)  ((o)->hdr.f.type)
 #define OBJ_LEVEL(o) ((o)->hdr.f.level)
 
-typedef struct Car {
+typedef struct Car
+{
     Obj *obj;
     void *light; /* its light environment */
     u8 unk8;
@@ -70,7 +75,8 @@ typedef struct Car {
 } Car;
 
 /* a player's weapon slots */
-typedef struct Rec1C {
+typedef struct Rec1C
+{
     s32 unk0;
     Vec3 pos;  /* 0x04 */
     u8 unk10;
@@ -83,7 +89,8 @@ typedef struct Rec1C {
 } Rec1C;
 
 /* what func_8011D40C returns */
-typedef struct Particle {
+typedef struct Particle
+{
     Vec3 pos;
     Vec3 vel;
     s32 unk18;
@@ -112,7 +119,8 @@ typedef struct Particle {
     s8 unk3F;
 } Particle;
 
-typedef struct ShotRec {
+typedef struct ShotRec
+{
     s32 unk0;
     u8 pad4[0x18];
     s16 id;
@@ -120,7 +128,8 @@ typedef struct ShotRec {
 } ShotRec;
 
 /* one hit point's result (32 bytes) */
-typedef struct HdpPoint {
+typedef struct HdpPoint
+{
     s32 hit;
     s32 nx, ny, nz;
     s32 depth;
@@ -129,7 +138,8 @@ typedef struct HdpPoint {
     s16 unk1C, unk1E;
 } HdpPoint;
 
-typedef struct Weapons {
+typedef struct Weapons
+{
     struct Player *owner;
     s32 unk4;
     s32 unk8;
@@ -168,7 +178,8 @@ typedef struct Weapons {
 } Weapons;
 
 /* one of a car's wheels */
-typedef struct Wheel {
+typedef struct Wheel
+{
     Vec3 pos;
     Vec3 unkC;
     u8 pad18[0x24 - 0x18];
@@ -196,7 +207,8 @@ typedef struct Wheel {
     u8 pad53[0x54 - 0x53];
 } Wheel;
 
-typedef struct Player {
+typedef struct Player
+{
     u8 pad0[0x4 - 0x0];
     s32 unk4;
     s32 unk8;
@@ -577,7 +589,8 @@ typedef struct Player {
     u8 pad8B6[0x8B8 - 0x8B6];
 } Player;
 
-typedef struct Camera {
+typedef struct Camera
+{
     s32 unk0;
     s32 unk4;
     u8 unk8[12];
@@ -715,7 +728,8 @@ typedef struct Camera {
 
 /* points of a path */
 /* 32 bytes: a point, the ones it leads to and the stretch it is in */
-typedef struct GamePathPt {
+typedef struct GamePathPt
+{
     Vec3 pos;
     s16 link[8];
     s8 unk1C;
@@ -724,7 +738,8 @@ typedef struct GamePathPt {
     s8 unk1F;
 } GamePathPt;
 
-typedef struct GamePath {
+typedef struct GamePath
+{
     GamePathPt *pts;
     struct Rec4B *unk4;
     struct PathNode *nodes[27];
@@ -733,17 +748,20 @@ typedef struct GamePath {
     s32 nodeCount; /* 0x7C */
 } GamePath;
 
-typedef struct GameNode {
+typedef struct GameNode
+{
     u8 pad0[0x84];
 } GameNode;
 
-typedef struct GameNodes {
+typedef struct GameNodes
+{
     GameNode node[27];
     s32 count;
 } GameNodes;
 
 /* a computer player */
-typedef struct AiPlayer {
+typedef struct AiPlayer
+{
     Player p;
     u8 pad8B8[0x939 - 0x8B8];
     u8 unk939;
@@ -757,7 +775,8 @@ typedef struct AiPlayer {
     u8 pad948[0x958 - 0x948];
 } AiPlayer;
 
-typedef struct FocusTarget {
+typedef struct FocusTarget
+{
     Vec3 unk0;
     s32 unkC;
     s32 unk10;
@@ -801,7 +820,8 @@ typedef struct FocusTarget {
 } FocusTarget;
 
 /* 0x20-byte entries in Game at 0x164C */
-typedef struct Light {
+typedef struct Light
+{
     u8 pad0[0x2 - 0x0];
     u8 unk2;
     u8 pad3[0xC - 0x3];
@@ -815,7 +835,8 @@ typedef struct Light {
 } Light;
 
 /* camera/focus state inside Game */
-typedef struct Focus {
+typedef struct Focus
+{
     s32 unk0;
     u8 pad4[0x8 - 0x4];
     s32 unk8;
@@ -832,7 +853,8 @@ typedef struct Focus {
 } Focus;
 
 /* 0x11C-byte entries in Game at 0x1136C (AIRPORT plane lanes) */
-typedef struct Lane {
+typedef struct Lane
+{
     u8 pad0[6];
     u8 unk6;
     u8 pad7[0xA - 0x7];
@@ -842,12 +864,14 @@ typedef struct Lane {
 } Lane;
 
 /* per-player values (func_801011E4) and a count walked by func_80108D60 */
-typedef struct Stats {
+typedef struct Stats
+{
     s32 vals[0xF3];
     s32 count;
 } Stats;
 
-typedef struct Truck {
+typedef struct Truck
+{
     u8 pad0[4];
     s8 unk4;
     u8 pad5[3];
@@ -859,13 +883,15 @@ typedef struct Truck {
     u8 pad24[0x64 - 0x24];
 } Truck;
 
-typedef struct NukeDoor { /* NUKE's Door */
+typedef struct NukeDoor
+{ /* NUKE's Door */
     u8 pad0[4];
     u8 open[3];
     u8 pad7[0x40 - 7];
 } NukeDoor;
 
-typedef struct Game {
+typedef struct Game
+{
     Vec3 unk0[8][8];
     Vec3 unk300[8][8];
     Vec3 unk600[8];
@@ -1030,12 +1056,14 @@ typedef struct Game {
 } Game;
 
 /* what func_8012A0B8 registers: a 4-byte base, at the start of most level objects */
-struct Listener {
+struct Listener
+{
     u8 unk0[4];
 };
 
 /* sound request filled in before func_8013BDCC */
-typedef struct SoundReq {
+typedef struct SoundReq
+{
     Vec3 *pos;
     s32 unk4;
     s32 id;
@@ -1054,15 +1082,18 @@ typedef struct SoundReq {
 } SoundReq;
 
 /* positional sound emitter */
-typedef struct Sfx {
+typedef struct Sfx
+{
     u8 pad[0x1C];
 } Sfx;
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
-typedef struct SfxSlot {
+typedef struct SfxSlot
+{
     s32 id;
     s32 unk4;
 } SfxSlot;

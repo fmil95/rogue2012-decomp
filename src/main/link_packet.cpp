@@ -1,6 +1,12 @@
-#include "main.h"
+#include "link_packet.h"
+#include "engine_anim.h"
+#include "game_mode.h"
+#include "link_events.h"
+#include "link_session.h"
+#include "world.h"
 
-extern "C" {
+extern "C"
+{
 
 LinkPacket D_8018459C[2];
 LinkPacket D_801845DC[2];
@@ -17,7 +23,8 @@ s32 D_801C3334;
 s32 D_801C3338;
 
 #ifdef NON_MATCHING
-s32 func_8012D45C(void) {
+s32 func_8012D45C(void)
+{
     s32 ret = 0;
     LinkPacket *pkt = D_801845DC;
     s32 i;
@@ -25,9 +32,11 @@ s32 func_8012D45C(void) {
     Vec3 *r;
     Focus *fx;
 
-    if (func_8012D290((u8 *)pkt, D_801C3320 << 5) != 0) {
+    if (func_8012D290((u8 *)pkt, D_801C3320 << 5) != 0)
+    {
         i = 0;
-        while (i < D_801C3320) {
+        while (i < D_801C3320)
+        {
             Player *car;
             Weapons *w;
             Vec3 *v;
@@ -45,17 +54,22 @@ s32 func_8012D45C(void) {
             car->unk1F4 = r->vy;
             car->unk1F8 = r->vz;
             w = &car->weapons;
-            if (car->unk10C > 0) {
+            if (car->unk10C > 0)
+            {
                 car->unk10C = D_801845DC[i].health;
                 dead = pkt->health <= 0 && car->unk8C == 0;
-                if (dead) {
+                if (dead)
+                {
                     fx = func_80124CBC(D_801C34EC);
                     fx->pos = &car->unk1E4;
                     func_8012A154(*(s32 *)&D_801C34F0, 0, 1, 30, car->unk7C4, 0);
                 }
-            } else {
+            }
+            else
+            {
                 s32 u = car->unk110;
-                if (pkt->health == u) {
+                if (pkt->health == u)
+                {
                     car->unk10C = D_801845DC[i].health;
                 }
             }
@@ -72,19 +86,22 @@ s32 func_8012D45C(void) {
             D_801C332C = pkt->hdr.f.flag16;
             ret = 1;
             D_801C3330 = pkt->hdr.f.flag19;
-            if (pkt->hdr.word & 0x400000) {
+            if (pkt->hdr.word & 0x400000)
+            {
                 fx = func_80124CBC(D_801C34EC);
                 fx->pos = &car->unk1E4;
                 func_8012A154(D_801C34F0, 0, 1, 30, pkt->hdr.f.arg, 0);
             }
-            if (pkt->hdr.word & 0x800000) {
+            if (pkt->hdr.word & 0x800000)
+            {
                 func_8012EB08(pkt->hdr.f.arg);
             }
             pkt++;
             i++;
         }
     }
-    if (D_801C3304 >= 4) {
+    if (D_801C3304 >= 4)
+    {
         func_80132CF4(9, 0);
     }
     return ret;
@@ -93,11 +110,13 @@ s32 func_8012D45C(void) {
 INCLUDE_ASM("asm/main/nonmatchings/link_packet", func_8012D45C);
 #endif
 
-void func_8012D78C(void) {
+void func_8012D78C(void)
+{
     func_8012D1AC((u8 *)D_8018459C, D_801C331C << 5);
 }
 
-void func_8012D7B8(s32 a, s32 b, s32 c, s32 d) {
+void func_8012D7B8(s32 a, s32 b, s32 c, s32 d)
+{
     s32 i;
 
     D_801C331C = a;
@@ -110,16 +129,19 @@ void func_8012D7B8(s32 a, s32 b, s32 c, s32 d) {
     D_801C3330 = 0;
     D_801C3334 = -1;
     D_801C3338 = -1;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         D_8018461C[i] = 0;
     }
 }
 
-void func_8012D80C(void) {
+void func_8012D80C(void)
+{
     s32 i = 0;
     s32 *flags = D_8018461C;
 
-    for (;;) {
+    for (;;)
+    {
         s32 *id;
         LinkPacket *k;
         Player *p;
@@ -128,7 +150,8 @@ void func_8012D80C(void) {
         Vec3 *a;
         s32 n;
 
-        if (i >= D_801C331C) {
+        if (i >= D_801C331C)
+        {
             break;
         }
         k = &D_8018459C[i];
@@ -155,11 +178,14 @@ void func_8012D80C(void) {
         k->hdr.f.flag17 = flags[*id];
         k->hdr.f.flag16 = D_801C332C;
         k->hdr.f.flag19 = D_801C3330;
-        if (D_801C3334 >= 0) {
+        if (D_801C3334 >= 0)
+        {
             k->hdr.f.eventA = 1;
             k->hdr.f.arg = D_801C3334;
             D_801C3334 = -1;
-        } else if (D_801C3338 >= 0) {
+        }
+        else if (D_801C3338 >= 0)
+        {
             k->hdr.f.eventB = 1;
             k->hdr.f.arg = D_801C3338;
             D_801C3338 = -1;
@@ -168,76 +194,99 @@ void func_8012D80C(void) {
     }
 }
 
-void func_8012DA78(s32 i) {
-    if (D_801C3328 < 0) {
+void func_8012DA78(s32 i)
+{
+    if (D_801C3328 < 0)
+    {
         D_8018461C[i] = 1;
-        if (D_801C32E8) {
+        if (D_801C32E8)
+        {
             D_801C3328 = i;
-        } else {
+        }
+        else
+        {
             D_801C3324 = i;
         }
     }
 }
 
-void func_8012DAC4(s32 id, s32 on) {
-    if (on) {
-        if (!D_801C32E8 || D_801C3328 < 0) {
+void func_8012DAC4(s32 id, s32 on)
+{
+    if (on)
+    {
+        if (!D_801C32E8 || D_801C3328 < 0)
+        {
             D_801C3328 = id;
         }
-    } else if (D_801C3328 == id) {
+    }
+    else if (D_801C3328 == id)
+    {
         D_801C3328 = -1;
-    } else if (!D_801C32E8) {
+    }
+    else if (!D_801C32E8)
+    {
         s32 other = D_801C3324;
 
-        if (other >= 0) {
+        if (other >= 0)
+        {
             D_801C3328 = other;
         }
     }
 }
 
-s32 func_8012DB48(s32 v) {
+s32 func_8012DB48(s32 v)
+{
     return v == D_801C3328;
 }
 
-void func_8012DB5C(void) {
+void func_8012DB5C(void)
+{
     s32 i = D_801C3328;
 
     D_801C3324 = D_801C3328 = -1;
     D_8018461C[i] = 0;
 }
 
-void func_8012DB84(void) {
+void func_8012DB84(void)
+{
     D_801C332C = 1;
 }
 
-s32 func_8012DB94(void) {
+s32 func_8012DB94(void)
+{
     return D_801C332C;
 }
 
-void func_8012DBA0(void) {
+void func_8012DBA0(void)
+{
     D_801C3330 = 1;
 }
 
-s32 func_8012DBB0(void) {
+s32 func_8012DBB0(void)
+{
     return D_801C3330;
 }
 
-void func_8012DBBC(void) {
+void func_8012DBBC(void)
+{
     s32 i;
 
     D_801C3324 = D_801C3328 = -1;
     D_801C332C = 0;
     D_801C3330 = 0;
-    for (i = 3; i >= 0; i--) {
+    for (i = 3; i >= 0; i--)
+    {
         D_8018461C[i] = 0;
     }
 }
 
-void func_8012DBF8(s32 v) {
+void func_8012DBF8(s32 v)
+{
     D_801C3334 = v;
 }
 
-void func_8012DC04(s32 v) {
+void func_8012DC04(s32 v)
+{
     D_801C3338 = v;
 }
 

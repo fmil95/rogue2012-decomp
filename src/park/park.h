@@ -6,11 +6,13 @@
 /* PARK.BIN: types, prototypes and external globals */
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 /* car that drives a loop of four waypoints and can be knocked off */
-struct Ride : Listener {
+struct Ride : Listener
+{
     s8 unk4;
     u8 unk5; /* knocked off, falling */
     s8 wp;   /* waypoint being driven to */
@@ -23,13 +25,15 @@ struct Ride : Listener {
 };
 
 /* what a gate rides up and down on */
-typedef struct Lift {
+typedef struct Lift
+{
     u8 pad0[4];
     Vec3 pos;
 } Lift;
 
 /* gate opened by driving through it */
-struct Gate : Listener {
+struct Gate : Listener
+{
     s8 state;
     u8 pad5;
     s16 timer;
@@ -40,14 +44,16 @@ struct Gate : Listener {
 };
 
 /* path-following state at the start of a driven object */
-struct Driver {
+struct Driver
+{
     u8 pad0[0x38];
     Car *car;
     u8 pad3C[0x74 - 0x3C];
 };
 
 /* racer driving the park circuit */
-struct Racer : Driver, Listener {
+struct Racer : Driver, Listener
+{
     u8 pad78[0x268 - 0x78];
     s32 unk268;
     u8 pad26C[0x278 - 0x26C];
@@ -67,16 +73,19 @@ struct Racer : Driver, Listener {
 };
 
 /* contact result of func_801683EC */
-typedef struct Contact {
+typedef struct Contact
+{
     s32 unk0;
     s32 hit;
     u8 pad8[0x188 - 0x8];
 } Contact;
 
 /* objects near a point, from func_801787D8 */
-typedef struct NearList {
+typedef struct NearList
+{
     s32 count;
-    struct {
+    struct
+    {
         s16 type;
         s16 pad;
         s32 unk4;

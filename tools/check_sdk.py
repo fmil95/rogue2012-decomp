@@ -4,7 +4,8 @@
 usage: check_sdk.py <sdk.tsv> <src dir> <asm dir>
 Library code is not decompiled here: every function that config/SLUS_006.43.sdk.tsv marks
 confirmed must be in an asm segment (asm/main/*.s) or stay an INCLUDE_ASM in src/main/*.cpp. Functions marked likely are reported too
-(as a note) when they are C, so a match there is a choice made knowingly.
+(as a note) when they are C, so a match there is a choice made knowingly. Functions marked game were
+checked by hand: they only look like the library's.
 """
 import glob
 import os
@@ -21,7 +22,7 @@ bad, notes = [], []
 for line in open(sdk_tsv).readlines()[1:]:
     p = line.rstrip("\n").split("\t")
     va, name, lib, obj, sdk_name, status = p[0], p[2], p[3], p[4], p[5], p[9]
-    if name in asm:
+    if name in asm or status == "game":
         continue
     what = f"{name} ({va}): {lib} {obj} {sdk_name}".rstrip()
     (bad if status == "confirmed" else notes).append(what)

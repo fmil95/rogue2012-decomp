@@ -6,21 +6,25 @@
 /* GREEK.BIN: types, prototypes and external globals */
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
-typedef struct PathNode {
+typedef struct PathNode
+{
     u8 pad0[0x8];
     s32 unk8;
     u8 padC[0x20 - 0xC];
 } PathNode;
 
-typedef struct Path {
+typedef struct Path
+{
     PathNode *nodes;
 } Path;
 
 /* the part of a driven object at its start (path following state) */
-struct Driver {
+struct Driver
+{
     u8 pad0[0x1C];
     s16 unk1C;
     u8 pad1E[0x38 - 0x1E];
@@ -36,7 +40,8 @@ struct Driver {
 };
 
 /* second base at 0x74: converting a Statue * to Listener * is null-checked */
-struct Statue : Driver, Listener {
+struct Statue : Driver, Listener
+{
     MATRIX mat;
     u8 pad98[0xB8 - 0x98];
     u8 unkB8[4];

@@ -6,20 +6,24 @@
 /* VEGAS.BIN: types, prototypes and external globals */
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 /* path-following state at the start of a driven object */
-struct PathPt {
+struct PathPt
+{
     Vec3 pos;
     u8 padC[0x20 - 0xC];
 };
 
-struct Path {
+struct Path
+{
     PathPt *pts;
 };
 
-struct Driver {
+struct Driver
+{
     s32 active;
     s32 unk4;
     u8 unk8[8];
@@ -46,20 +50,23 @@ struct Driver {
 };
 
 /* contact result of func_801683EC */
-typedef struct Contact {
+typedef struct Contact
+{
     s32 unk0;
     s32 hit;
     u8 pad8[0x188 - 0x8];
 } Contact;
 
 /* something with a matrix at 4 */
-typedef struct Model {
+typedef struct Model
+{
     u8 pad0[4];
     MATRIX mat;
 } Model;
 
 /* a driven object riding a path */
-struct Rider : Driver, Listener {
+struct Rider : Driver, Listener
+{
     MATRIX mat;
     u8 pad98[0xB8 - 0x98];
     Contact contact;
@@ -99,7 +106,8 @@ struct Rider : Driver, Listener {
 };
 
 /* the tram */
-struct Tram : Rider {
+struct Tram : Rider
+{
     SVECTOR unk318;
     s32 unk320;
     s16 unk324;
@@ -107,7 +115,8 @@ struct Tram : Rider {
 };
 
 /* the racers */
-struct Racer : Rider {
+struct Racer : Rider
+{
     SVECTOR unk318; /* rotors */
     SVECTOR unk320;
     Car *car2;
@@ -143,7 +152,8 @@ struct Racer : Rider {
 };
 
 /* a shootable target */
-struct Target : Listener {
+struct Target : Listener
+{
     s8 hp;
     s8 state;
     s16 unk6;
@@ -152,7 +162,8 @@ struct Target : Listener {
 };
 
 /* the slot machine */
-struct Slot : Listener {
+struct Slot : Listener
+{
     u8 unk4;
     u8 unk5;
     u8 stop[3];

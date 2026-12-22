@@ -1,13 +1,22 @@
-#include "main.h"
+#include "game_c.h"
+#include "engine_anim.h"
+#include "engine_c.h"
+#include "engine_draw.h"
+#include "engine_math.h"
+#include "engine_sfx.h"
+#include "game_main.h"
+#include "game_mode.h"
+#include "sdk.h"
+#include "world.h"
 
-extern "C" {
+extern "C"
+{
 
 u16 D_801B3A44[3][2] = {{0x824F, 48}, {0x8260, 65}, {0x8281, 97}};
 
 char *D_801B3A50[17] = {
     "BIGGS", "NUN", "NECRO", "ORANGE", "RATMAN", "OZONE", "BUNNY", "ELVIS", "GATOR", "SNAKE", "FRANS", "",
-    "STILL", "NIGHT", "BIGDAD", "ALIEN", "HELI",
-};
+    "STILL", "NIGHT", "BIGDAD", "ALIEN", "HELI"};
 
 SfxDef D_801B3A94[110] = {
     {0, 0, 0, 2, 1, 1000},
@@ -119,89 +128,115 @@ SfxDef D_801B3A94[110] = {
     {106, 26, 3, 1, 1, 5000},
     {107, 27, 0, 1, 10, 600},
     {108, 29, 0, 1, 1, 5000},
-    {109, 30, 0, 1, 1, 5000},
-};
+    {109, 30, 0, 1, 1, 5000}};
 
 s32 D_801B432C[14] = {127, 127, 115, 110, 127, 110, 127, 127, 127, 122, 115, 118, 115, 115};
 s32 D_801B4364[14] = {110, 127, 127, 127, 70, 127, 120, 127, 127, 127, 127, 127, 127, 127};
 
 /* an ASCII digit or letter as Shift-JIS */
-s32 func_8013B6F8(u8 c) {
+s32 func_8013B6F8(u8 c)
+{
     s32 k;
 
-    if (c >= '0' && c <= '9') {
+    if (c >= '0' && c <= '9')
+    {
         k = 0;
-    } else if (c >= 'A' && c <= 'Z') {
+    }
+    else if (c >= 'A' && c <= 'Z')
+    {
         k = 1;
-    } else if (c >= 'a' && c <= 'z') {
+    }
+    else if (c >= 'a' && c <= 'z')
+    {
         k = 2;
-    } else {
+    }
+    else
+    {
         return 0x8140;
     }
     return (u16)(D_801B3A44[k][0] + c - D_801B3A44[k][1]);
 }
 
 /* Shift-JIS (as stored) to an ASCII digit or letter */
-s32 func_8013B770(u16 raw) {
+s32 func_8013B770(u16 raw)
+{
     u16 c = ((raw & 0xFF00) >> 8) | ((raw & 0xFF) << 8);
     s32 k;
 
-    if (c >= 0x824F && c <= 0x8258) {
+    if (c >= 0x824F && c <= 0x8258)
+    {
         k = 0;
-    } else if (c >= 0x8260 && c <= 0x8279) {
+    }
+    else if (c >= 0x8260 && c <= 0x8279)
+    {
         k = 1;
-    } else if (c >= 0x8281 && c <= 0x829A) {
+    }
+    else if (c >= 0x8281 && c <= 0x829A)
+    {
         k = 2;
-    } else {
+    }
+    else
+    {
         return ' ';
     }
     return (u8)(D_801B3A44[k][1] + (c - D_801B3A44[k][0]));
 }
 
-void func_8013B7F8(u8 *dst, u8 *src) {
+void func_8013B7F8(u8 *dst, u8 *src)
+{
     u8 *p;
     u16 c;
 
-    if (dst && src) {
+    if (dst && src)
+    {
         p = dst;
-        while (*src) {
-            if (p >= dst + 64) {
+        while (*src)
+        {
+            if (p >= dst + 64)
+            {
                 return;
             }
             c = func_8013B6F8(*src++);
             *p++ = c >> 8;
             *p++ = c;
         }
-        if (p < dst + 64) {
+        if (p < dst + 64)
+        {
             *p++ = 0;
             *p = 0;
         }
     }
 }
 
-void func_8013B8AC(u8 *dst, u16 *src) {
-    if (src && dst) {
+void func_8013B8AC(u8 *dst, u16 *src)
+{
+    if (src && dst)
+    {
         u16 *end = src + 32;
 
-        while (*src && src != end) {
+        while (*src && src != end)
+        {
             *dst++ = func_8013B770(*src++);
         }
         *dst = 0;
     }
 }
 
-static inline void cycleInit(Cycle *c, s32 max) {
+static inline void cycleInit(Cycle *c, s32 max)
+{
     c->cur = 1;
     c->max = max;
 }
 
-void func_8013B928(SoundBank *b) {
+void func_8013B928(SoundBank *b)
+{
     s32 i;
 
     SsSetMVol(95, 95);
     func_8017D4E8(b);
     b->unk4 = 0x80010000;
-    for (i = 0; i < 31; i++) {
+    for (i = 0; i < 31; i++)
+    {
         b->unk8[i] = 0;
     }
     b->unk84 = 0;
@@ -253,21 +288,25 @@ void func_8013B928(SoundBank *b) {
     b->unk2B0[2] = 0;
 }
 
-static inline void bankStop(SoundBank *b, s32 id) {
+static inline void bankStop(SoundBank *b, s32 id)
+{
     D_801C31CC.id = id;
     func_8013BEA8((s32)b);
 }
 
-static inline void bankPlayAt(SoundBank *b, s32 id, Vec3 *pos) {
+static inline void bankPlayAt(SoundBank *b, s32 id, Vec3 *pos)
+{
     D_801C31CC.id = id;
     D_801C31CC.idx = id;
     soundSetPos(pos);
     func_8013BDCC((s32 *)b, 0, 0);
 }
-void func_8013BB4C(SoundBank *b) {
+void func_8013BB4C(SoundBank *b)
+{
     s32 i, j, id;
 
-    if (D_801C34EC->unk12688 == 1) {
+    if (D_801C34EC->unk12688 == 1)
+    {
         Vec3 pos;
 
         pos.vx = -4880;
@@ -275,37 +314,49 @@ void func_8013BB4C(SoundBank *b) {
         pos.vz = -24;
         bankPlayAt(b, 39, &pos);
     }
-    if (b->unk2B0[0] == 0) {
+    if (b->unk2B0[0] == 0)
+    {
         bankStop(b, 26);
     }
-    if (b->unk2B0[1] == 0) {
+    if (b->unk2B0[1] == 0)
+    {
         bankStop(b, 63);
     }
-    if (b->unk2B0[2] == 0) {
+    if (b->unk2B0[2] == 0)
+    {
         bankStop(b, 43);
     }
-    if (b->unk214 > 0) {
+    if (b->unk214 > 0)
+    {
         b->unk214--;
     }
-    for (i = 0; i < 3; i++) {
-        if (b->unk230[i] > 0) {
+    for (i = 0; i < 3; i++)
+    {
+        if (b->unk230[i] > 0)
+        {
             b->unk230[i]--;
         }
     }
-    if (b->unk264 > 0) {
+    if (b->unk264 > 0)
+    {
         b->unk264--;
     }
-    if (b->unk25C == 0 && b->unk258 == 0) {
+    if (b->unk25C == 0 && b->unk258 == 0)
+    {
         b->unk258 = 1;
     }
-    if (b->unk258 != 0) {
+    if (b->unk258 != 0)
+    {
         id = 37;
         D_801C31CC.id = 37;
         D_801C31CC.idx = id;
-        if (b->unk260 <= 0) {
+        if (b->unk260 <= 0)
+        {
             func_8013BEA8((s32)b);
             b->unk258 = 0;
-        } else {
+        }
+        else
+        {
             b->unk260 -= b->unk254;
             D_801C31CC.unk18 = b->unk260;
             func_8013BDCC((s32 *)b, 0, 0);
@@ -313,7 +364,8 @@ void func_8013BB4C(SoundBank *b) {
     }
     b->unk25C = 0;
     func_8013CF68((SfxDue *)&b->unk8C[0]);
-    for (j = 0; j < 13; j++) {
+    for (j = 0; j < 13; j++)
+    {
         func_8013CF68((SfxDue *)&b->unk8C[1 + j]);
     }
     b->unk278[0] = func_8016B6DC(1, 0);
@@ -324,17 +376,23 @@ void func_8013BB4C(SoundBank *b) {
     func_8017DE0C();
 }
 
-void func_8013BDCC(s32 *bank, s32 vary, s32 c) {
+void func_8013BDCC(s32 *bank, s32 vary, s32 c)
+{
     s32 id = D_801C31CC.id;
 
     bank += D_801B3A94[id].unk4;
-    if (bank[2]) {
-        if (id != -1) {
+    if (bank[2])
+    {
+        if (id != -1)
+        {
             D_801C31CC.unk34 = D_801B3A94[id].unk4;
             D_801C31CC.unk36 = D_801B3A94[id].unk6;
-            if (c) {
+            if (c)
+            {
                 D_801C31CC.unk1C = 24;
-            } else {
+            }
+            else
+            {
                 D_801C31CC.unk1C = D_801B3A94[id].unk8;
             }
             {
@@ -342,11 +400,14 @@ void func_8013BDCC(s32 *bank, s32 vary, s32 c) {
                 s32 b = D_801B3A94[id].unk10;
 
                 D_801C31CC.unk24 = a;
-                D_801C31CC.unk28 = (Vec3 *)b;
+                D_801C31CC.unk28 = (s32)b;
             }
-            if (vary) {
+            if (vary)
+            {
                 func_8017D5BC();
-            } else {
+            }
+            else
+            {
                 func_8017D6E4();
             }
         }
@@ -354,101 +415,135 @@ void func_8013BDCC(s32 *bank, s32 vary, s32 c) {
     func_8017DDC8();
 }
 
-void func_8013BEA8(s32 unused) {
-    if (D_801C31CC.id != -1) {
+void func_8013BEA8(s32 unused)
+{
+    if (D_801C31CC.id != -1)
+    {
         func_8017DB4C();
     }
 }
 
-static inline void sfxVolume(s32 v) {
+static inline void sfxVolume(s32 v)
+{
     D_801C36CC = v < D_801C36D8 ? v : D_801C36D8;
     D_801C36CC = v < D_801C36DC ? D_801C36DC : v;
 }
-static inline void musicVolume(s32 v) {
+static inline void musicVolume(s32 v)
+{
     D_801C36C0 = v < D_801C36D8 ? v : D_801C36D8;
     D_801C36C0 = v < D_801C36DC ? D_801C36DC : v;
     ((void (*)(s32, s32, s32))SsSetSerialVol)(0, (s16)D_801C36C0, (s16)D_801C36C0);
 }
-static inline void spin(void) {
+static inline void spin(void)
+{
     char text[20];
     s32 i;
 
-    for (i = 0; i < 100; i++) {
+    for (i = 0; i < 100; i++)
+    {
         sprintf(text, "01234567890123456789");
     }
 }
-void func_8013BED8(s32 bank, s32 keep) {
+void func_8013BED8(s32 bank, s32 keep)
+{
     s32 vol, full;
 
     SsGetMVol(&D_801C36FC);
     vol = full = D_801C36FC.left;
-    if (keep) {
+    if (keep)
+    {
         vol = full = D_801C36CC;
     }
-    while (vol != 0) {
+    while (vol != 0)
+    {
         vol--;
-        if (keep) {
+        if (keep)
+        {
             sfxVolume(vol);
-        } else {
+        }
+        else
+        {
             SsSetMVol(vol, vol);
         }
         spin();
     }
     func_8017DE94(bank);
-    if (!keep) {
+    if (!keep)
+    {
         s32 track = D_801C34F8->unk4;
 
         D_801C34F8->stop(track);
         musicVolume(0);
     }
-    while (vol < full) {
+    while (vol < full)
+    {
         vol++;
-        if (keep) {
+        if (keep)
+        {
             sfxVolume(vol);
-        } else {
+        }
+        else
+        {
             SsSetMVol(vol, vol);
         }
         spin();
     }
 }
 
-static inline void soundSetIds3(s32 id) {
+static inline void soundSetIds3(s32 id)
+{
     D_801C31CC.id = id;
     D_801C31CC.idx = id;
 }
-void func_8013C120(SoundBank *b, s32 i, char *name) {
+void func_8013C120(SoundBank *b, s32 i, char *name)
+{
     char path[24];
     u8 *buf;
     s32 size;
 
-    if (*(s32 *)((u8 *)b + 0x80) != 0) {
+    if (*(s32 *)((u8 *)b + 0x80) != 0)
+    {
         func_8013C530((VoiceSet *)b, 30);
     }
-    if (b->unk8[i] != 0) {
+    if (b->unk8[i] != 0)
+    {
         return;
     }
     buf = (u8 *)0x800201D0;
     size = 0xA20;
-    if (i == 29) {
+    if (i == 29)
+    {
         sprintf(path, "%s%s.%s", "SND\\", "INTRO", "VAB");
-    } else if (i == 0) {
+    }
+    else if (i == 0)
+    {
         func_8013B928(b);
         func_8013BED8((s32)b, 0);
         func_8017194C(D_801C34E8);
         b->unk4 = 0x80010000;
         sprintf(path, "%s%s.%s", "SND\\", "RTCORE", "VAB");
-    } else if (i == 1) {
+    }
+    else if (i == 1)
+    {
         func_8013BED8((s32)b, 0);
         func_8017194C(D_801C34E8);
         b->unk4 = 0x80010000;
         sprintf(path, "%s%s.%s", "SHELL\\", "RTSHELL", "VAB");
-    } else if (i == 2) {
+    }
+    else if (i == 2)
+    {
         sprintf(path, "%s%s.%s", "SND\\", name, "VAB");
-    } else if (i >= 3 && i < 17) {
+    }
+    else if (i >= 3 && i < 17)
+    {
         sprintf(path, "%s%s.%s", "SND\\", name, "VAB");
-    } else if (i >= 17 && i < 29) {
+    }
+    else if (i >= 17 && i < 29)
+    {
         sprintf(path, "%s%s.%s", "SND\\", name, "VAB");
-    } else if (i == 30) {
+    }
+    else if (i == 30)
+    {
         b->unk4 = b->unk88 + 0x80010000;
         sprintf(path, "%s%s.%s", "SHELLVOS\\", name, "VAB");
         buf = (u8 *)0x800AB460;
@@ -456,18 +551,23 @@ void func_8013C120(SoundBank *b, s32 i, char *name) {
     func_80166D2C(buf, path);
     size += *(u16 *)(buf + 0x12) * 512;
     memcpy((void *)b->unk4, buf, size);
-    if (func_80171864(D_801C34E8, b->unk4, (s32)(buf + size), (s16)i) == 0) {
+    if (func_80171864(D_801C34E8, (u8 *)b->unk4, (u8 *)(buf + size), (s16)i) == 0)
+    {
         b->unk8[i] = 0;
         return;
     }
     b->unk4 += size;
-    if (i == 0 || i == 2 || (i >= 17 && i < 29)) {
+    if (i == 0 || i == 2 || (i >= 17 && i < 29))
+    {
         b->unk84 += size;
-    } else if (i == 1) {
+    }
+    else if (i == 1)
+    {
         b->unk88 = size;
     }
     b->unk8[i] = 1;
-    if (i == 1) {
+    if (i == 1)
+    {
         musicVolume(D_801B399C.music);
         sfxVolume(D_801C36C0);
         soundSetIds3(49);
@@ -477,69 +577,84 @@ void func_8013C120(SoundBank *b, s32 i, char *name) {
     }
 }
 
-void func_8013C530(VoiceSet *p, s32 i) {
+void func_8013C530(VoiceSet *p, s32 i)
+{
     p->unk8[i] = 0;
     func_801718EC(D_801C34E8, i);
 }
 
-static inline Car *StatsCar(Stats *s, s32 i) {
+static inline Car *StatsCar(Stats *s, s32 i)
+{
     s32 *p = &s->vals[i];
 
     return (Car *)p[0xE4];
 }
 
 /* the distance to the nearer view */
-s32 func_8013C568(s32 unused, Vec3 *pos) {
+s32 func_8013C568(s32 unused, Vec3 *pos)
+{
     s32 best;
 
-    if (func_80133040()) {
+    if (func_80133040())
+    {
         s32 d;
 
         best = func_801250C8(&StatsCar(&D_801C34EC->unk6220, 0)->pos, pos);
         d = func_801250C8(&StatsCar(&D_801C34EC->unk6220, 1)->pos, pos);
-        if (d < best) {
+        if (d < best)
+        {
             best = d;
         }
-    } else {
+    }
+    else
+    {
         best = func_801250C8(&StatsCar(&D_801C34EC->unk6220, 0)->pos, pos);
     }
     return best;
 }
 
-static inline void bankSet(s32 id) {
+static inline void bankSet(s32 id)
+{
     D_801C31CC.id = id;
     D_801C31CC.idx = id;
 }
-static inline void bankLoudNow(SoundBank *b, Vec3 *pos, s32 v, s32 c) {
+static inline void bankLoudNow(SoundBank *b, Vec3 *pos, s32 v, s32 c)
+{
     soundSetPos(pos);
     D_801C31CC.unk4 |= 8;
     func_8013BDCC((s32 *)b, v, c);
 }
-static inline void bankLoudAt(SoundBank *b, s32 id, Vec3 *pos, s32 v, s32 c) {
+static inline void bankLoudAt(SoundBank *b, s32 id, Vec3 *pos, s32 v, s32 c)
+{
     D_801C31CC.id = id;
     D_801C31CC.idx = id;
     soundSetPos(pos);
     D_801C31CC.unk4 |= 8;
     func_8013BDCC((s32 *)b, v, c);
 }
-static inline void bankLoudCycle(SoundBank *b, s32 id, Vec3 *pos, Cycle *c) {
+static inline void bankLoudCycle(SoundBank *b, s32 id, Vec3 *pos, Cycle *c)
+{
     D_801C31CC.id = id;
     D_801C31CC.idx = cycleNext(c);
     soundSetPos(pos);
     D_801C31CC.unk4 |= 8;
     func_8013BDCC((s32 *)b, 0, 0);
 }
-static inline void bankSet2(s32 id, s32 idx) {
+static inline void bankSet2(s32 id, s32 idx)
+{
     D_801C31CC.id = id;
     D_801C31CC.idx = idx;
 }
-static inline s32 lastStage(Game *g) {
+static inline s32 lastStage(Game *g)
+{
     return g->unk12688 == 11 && g->unk1106D != 0;
 }
-void func_8013C61C(s32 *bank, s32 kind, Vec3 *pos, s32 vol) {
+void func_8013C61C(s32 *bank, s32 kind, Vec3 *pos, s32 vol)
+{
     s32 id, last;
 
-    switch (kind) {
+    switch (kind)
+    {
     case 6:
         bankLoudAt((SoundBank *)bank, 21, pos, 0, 0);
         break;
@@ -555,12 +670,16 @@ void func_8013C61C(s32 *bank, s32 kind, Vec3 *pos, s32 vol) {
     case 24:
         last = lastStage(D_801C34EC);
         id = 81;
-        if (last || D_801C34EC->unk12688 == 3) {
-            if (!last) {
+        if (last || D_801C34EC->unk12688 == 3)
+        {
+            if (!last)
+            {
                 id = 92;
             }
             bankSet(id);
-        } else {
+        }
+        else
+        {
             bankSet2(20, 21);
         }
         bankLoudNow((SoundBank *)bank, pos, 0, 0);
@@ -571,10 +690,12 @@ void func_8013C61C(s32 *bank, s32 kind, Vec3 *pos, s32 vol) {
     }
 }
 
-void func_8013C824(s32 *bank, s32 id, Vec3 *pos, s32 d) {
+void func_8013C824(s32 *bank, s32 id, Vec3 *pos, s32 d)
+{
     s32 n = -1;
 
-    switch (id) {
+    switch (id)
+    {
     case 0:
         n = 2;
         break;
@@ -616,17 +737,22 @@ void func_8013C824(s32 *bank, s32 id, Vec3 *pos, s32 d) {
         n = 12;
         break;
     }
-    if (n == 3) {
+    if (n == 3)
+    {
         func_8013CEBC((SfxDue *)&((SoundBank *)bank)->unk8C[4], pos, (u16)(d + 1));
-    } else if (n != -1) {
+    }
+    else if (n != -1)
+    {
         func_8013CEBC((SfxDue *)&((SoundBank *)bank)->unk8C[n + 1], pos, (u16)d);
     }
 }
 
-s32 func_8013C918(void *b, s32 kind) {
+s32 func_8013C918(void *b, s32 kind)
+{
     s32 r = -1;
 
-    switch (kind) {
+    switch (kind)
+    {
     case 1:
     case 2:
     case 4:
@@ -646,71 +772,99 @@ s32 func_8013C918(void *b, s32 kind) {
     return r;
 }
 
-s32 func_8013C958(s32 a, s32 b) {
+s32 func_8013C958(s32 a, s32 b)
+{
     return D_801B432C[b >= 0 ? (b >= 15 ? 14 : b) : 0];
 }
 
-s32 func_8013C98C(s32 a, s32 b) {
+s32 func_8013C98C(s32 a, s32 b)
+{
     return D_801B4364[b >= 0 ? (b >= 15 ? 14 : b) : 0];
 }
 
-void func_8013C9C0(U298 *p, s32 id, Vec3 *pos, s32 vol) {
-    if (((U214 *)p)->unk214 <= 0) {
+void func_8013C9C0(U298 *p, s32 id, Vec3 *pos, s32 vol)
+{
+    if (((U214 *)p)->unk214 <= 0)
+    {
         ((U214 *)p)->unk214 = (rand() & 3) + 1;
         D_801C31CC.id = id;
         D_801C31CC.idx = cycleNext(&((U214 *)p)->unk1D0[id]);
-        if (pos == 0) {
+        if (pos == 0)
+        {
             D_801C31CC.unk4 |= 1;
-        } else {
+        }
+        else
+        {
             soundSetPos(pos);
         }
-        if (vol != -1) {
+        if (vol != -1)
+        {
             D_801C31CC.unk18 = vol;
         }
         D_801C31CC.unk4 |= 8;
-        func_8013BDCC((s32)p, 0, 0);
+        func_8013BDCC((s32 *)p, 0, 0);
     }
 }
 
-void func_8013CAE0(SoundBank *b, s32 id, Vec3 *pos) {
-    if (id == 17) {
-        if (func_8017D580(24) > 0) {
+void func_8013CAE0(SoundBank *b, s32 id, Vec3 *pos)
+{
+    if (id == 17)
+    {
+        if (func_8017D580(24) > 0)
+        {
             bankStop(b, 24);
         }
-        if (func_8017D580(14) > 0) {
+        if (func_8017D580(14) > 0)
+        {
             bankStop(b, 14);
         }
-        if (func_8017D580(15) > 0) {
+        if (func_8017D580(15) > 0)
+        {
             bankStop(b, 15);
         }
-        if (func_8017D580(16) > 0) {
+        if (func_8017D580(16) > 0)
+        {
             bankStop(b, 16);
         }
-        if (func_8017D580(5) > 0) {
+        if (func_8017D580(5) > 0)
+        {
             bankStop(b, 5);
         }
         D_801C31CC.id = id;
         D_801C31CC.idx = id;
-        if (pos == 0) {
+        if (pos == 0)
+        {
             D_801C31CC.unk4 |= 1;
-        } else {
+        }
+        else
+        {
             soundSetPos(pos);
         }
         D_801C31CC.unk4 |= 8;
         func_8013BDCC((s32 *)b, 0, 0);
-    } else if (b->unk230[id - 14] <= 0) {
-        if (id == 14) {
+    }
+    else if (b->unk230[id - 14] <= 0)
+    {
+        if (id == 14)
+        {
             b->unk230[id - 14] = (rand() & 3) + 4;
-        } else if (id == 15) {
+        }
+        else if (id == 15)
+        {
             b->unk230[id - 14] = (rand() & 7) + 4;
-        } else {
+        }
+        else
+        {
             b->unk230[id - 14] = (rand() & 15) + 4;
         }
         D_801C31CC.id = id;
         D_801C31CC.idx = cycleNext(&b->unk23C[id - 14]);
-        if (pos == 0) {
+        if (pos == 0)
+        {
             D_801C31CC.unk4 |= 1;
-        } else {
+        }
+        else
+        {
             soundSetPos(pos);
         }
         D_801C31CC.unk4 |= 12;
@@ -718,7 +872,8 @@ void func_8013CAE0(SoundBank *b, s32 id, Vec3 *pos) {
     }
 }
 
-void func_8013CD5C(U25C *p, s32 v, Vec3 *pos, s32 d) {
+void func_8013CD5C(U25C *p, s32 v, Vec3 *pos, s32 d)
+{
     s32 id = 37;
 
     D_801C31CC.id = id;
@@ -732,12 +887,14 @@ void func_8013CD5C(U25C *p, s32 v, Vec3 *pos, s32 d) {
     p->unk254 = d;
     p->unk25C = 1;
     p->unk258 = 0;
-    func_8013BDCC((s32)p, 0, 0);
+    func_8013BDCC((s32 *)p, 0, 0);
 }
 
 /* the next number from 1 to max */
-void func_8013CDD4(U298 *p, Vec3 *pos) {
-    if (p->unk264 <= 0) {
+void func_8013CDD4(U298 *p, Vec3 *pos)
+{
+    if (p->unk264 <= 0)
+    {
         s32 id = 42;
 
         D_801C31CC.id = id;
@@ -752,18 +909,21 @@ void func_8013CDD4(U298 *p, Vec3 *pos) {
     }
 }
 
-void func_8013CEA0(U18 *p, s32 v) {
+void func_8013CEA0(U18 *p, s32 v)
+{
     p->unk0 = v;
     p->unk10 = -1;
     p->unk14 = 0;
     p->unk18 = 0;
 }
 
-void func_8013CEBC(SfxDue *s, Vec3 *pos, s32 v) {
+void func_8013CEBC(SfxDue *s, Vec3 *pos, s32 v)
+{
     s32 dist = func_8013C568(D_801C34F4, pos);
     s32 near = dist < s->unk10 || s->unk10 == -1;
 
-    if (near) {
+    if (near)
+    {
         s->unk10 = dist;
         s->pos.vx = pos->vx;
         s->pos.vy = pos->vy;
@@ -773,22 +933,29 @@ void func_8013CEBC(SfxDue *s, Vec3 *pos, s32 v) {
     s->unk14 = 1;
 }
 
-void func_8013CF68(SfxDue *s) {
-    if (s->unk14 != 0) {
+void func_8013CF68(SfxDue *s)
+{
+    if (s->unk14 != 0)
+    {
         D_801C31CC.id = s->id;
         D_801C31CC.idx = s->id;
         soundSetPos(&s->pos);
-        if (s->flags & 1) {
+        if (s->flags & 1)
+        {
             D_801C31CC.unk4 |= 1;
         }
-        if (s->flags & 2) {
+        if (s->flags & 2)
+        {
             D_801C31CC.unk4 |= 2;
         }
-        if (s->flags & 8) {
+        if (s->flags & 8)
+        {
             D_801C31CC.unk4 |= 8;
         }
-        func_8013BDCC(D_801C34F4, 0, 0);
-    } else {
+        func_8013BDCC((s32 *)D_801C34F4, 0, 0);
+    }
+    else
+    {
         D_801C31CC.id = s->id;
         D_801C31CC.idx = s->id;
         func_8013BEA8(D_801C34F4);
@@ -797,5 +964,4 @@ void func_8013CF68(SfxDue *s) {
     s->unk14 = 0;
     s->flags = 0;
 }
-
 }

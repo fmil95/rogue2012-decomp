@@ -1,0 +1,32 @@
+# Allman braces, four spaces. Everything that is not about braces or indentation is left as written.
+# `make format` runs it over src/ and include/game.h.
+Language: Cpp
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 0
+BreakBeforeBraces: Allman
+IndentExternBlock: NoIndent
+IndentCaseLabels: false
+IndentGotoLabels: true
+PointerAlignment: Right
+SpaceAfterCStyleCast: false
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortEnumsOnASingleLine: true
+AlignEscapedNewlines: Left
+AlignTrailingComments:
+  Kind: Leave
+AlignAfterOpenBracket: DontAlign
+AlignOperands: DontAlign
+AlignConsecutiveMacros: Consecutive
+ContinuationIndentWidth: 4
+SortIncludes: Never
+ReflowComments: Never
+MaxEmptyLinesToKeep: 1
+BreakStringLiterals: false
+SeparateDefinitionBlocks: Leave
+# an INCLUDE_ASM is a whole declaration on one line (tools/cc.sh reads it)
+StatementMacros: [INCLUDE_ASM, INCLUDE_RODATA, LATE_INCLUDE_RODATA]

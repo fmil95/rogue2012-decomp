@@ -1,6 +1,18 @@
-#include "main.h"
+#include "debris.h"
+#include "engine_anim.h"
+#include "engine_draw.h"
+#include "engine_math.h"
+#include "funcs_a.h"
+#include "game_c.h"
+#include "game_mode.h"
+#include "main_b.h"
+#include "particles.h"
+#include "timer.h"
+#include "trails.h"
+#include "world.h"
 
-extern "C" {
+extern "C"
+{
 
 DebrisDef D_801B439C[16] = {
     {{23, -62, 10, 0}, {24, 0, 16}, 9, 8, 0},
@@ -18,8 +30,7 @@ DebrisDef D_801B439C[16] = {
     {{64, -24, 140, 0}, {-43, 23, 120}, 10, 9, 0},
     {{-72, -24, 80, 0}, {-8, -5, 15}, 10, 9, 0},
     {{-72, -8, 312, 0}, {-4, -7, -74}, 10, 9, 0},
-    {{0, -8, 408, 0}, {-51, 37, 57}, 10, 9, 0},
-};
+    {{0, -8, 408, 0}, {-51, 37, 57}, 10, 9, 0}};
 
 static s32 D_801C3854;
 static s32 D_801C3858;
@@ -36,7 +47,8 @@ static u8 D_801E3DE0[208];
 static u8 D_801E3EB0[200];
 static Rec28 D_801E3F78[16];
 
-void func_8013D090(void) {
+void func_8013D090(void)
+{
     SVECTOR up;
     s32 i;
 
@@ -45,60 +57,77 @@ void func_8013D090(void) {
     up.vx = 0;
     up.vy = 0;
     up.vz = -0x1000;
-    for (i = 0; i < 200; i++) {
+    for (i = 0; i < 200; i++)
+    {
         D_801E37A0[i] = 0;
         func_8016B504(D_801E2E40, i, &D_801C3858);
     }
 }
 
-static inline void skidStop(s32 id, Player *p) {
+static inline void skidStop(s32 id, Player *p)
+{
     D_801C31CC.id = id;
     D_801C31CC.idx = p->unk7C4;
     func_8013BEA8((s32)D_801C34F4);
 }
-static inline void skidId(s32 id) {
+static inline void skidId(s32 id)
+{
     D_801C31CC.id = id;
 }
-void func_8013D134(Player *p) {
+void func_8013D134(Player *p)
+{
     Vec3 v;
     Vec3 w;
     s32 slip = 0;
     s32 i;
 
-    if (p->unk91 == 0) {
+    if (p->unk91 == 0)
+    {
         s32 turning = p->unk86 != 0 || p->unk7F != 0 || p->unk96 != 0;
         s32 kind = 0;
 
-        if (turning) {
+        if (turning)
+        {
             s32 hard = p->unk7F != 0 || p->unk96 != 0;
 
-            if (hard) {
+            if (hard)
+            {
                 slip = 1;
                 kind = 2;
-            } else if (p->unk7A4 > p->unkC8) {
+            }
+            else if (p->unk7A4 > p->unkC8)
+            {
                 s32 d = p->unk1F8 - p->unk1FC.vz;
 
                 mathBoundAngle(&d);
-                if (ABS(d) > 113) {
+                if (ABS(d) > 113)
+                {
                     slip = 1;
                 }
             }
-            if (slip && func_8013DB18(p, (U4C *)&p->wheels[2]) != 0) {
-                if (p->unk829 != 0) {
-                    if (p->unk96 != 0) {
+            if (slip && func_8013DB18(p, (U4C *)&p->wheels[2]) != 0)
+            {
+                if (p->unk829 != 0)
+                {
+                    if (p->unk96 != 0)
+                    {
                         func_801254DC(&v, (rand() & 15) - 7, (rand() & 7) - 80, rand() & 7);
                         mathMulTransVec(&p->unk738->mat, (VECTOR *)&v, (VECTOR *)&w);
                         w.vx = (w.vx >> 1) + p->unk244.vx;
                         w.vy = (w.vy >> 1) + p->unk244.vy;
                         w.vz = (w.vz >> 1) + p->unk244.vz;
-                    } else {
+                    }
+                    else
+                    {
                         w.vx = (p->unk244.vx >> 1) + (rand() & 15) - 7;
                         w.vy = (p->unk244.vy >> 1) + (rand() & 15) - 7;
                         w.vz = (p->unk244.vz >> 1) + (rand() & 7);
                     }
                     func_8011BC6C(&p->wheels[2].pos, &w, (rand() & 3) + 6, (rand() & 1) + 33, 0, 0);
                     func_8011BC6C(&p->wheels[3].pos, &w, (rand() & 3) + 6, (rand() & 1) + 33, 0, 0);
-                } else if (kind == 0) {
+                }
+                else if (kind == 0)
+                {
                     func_8013D7BC(p, 0);
                     func_8013D7BC(p, 1);
                 }
@@ -110,11 +139,13 @@ void func_8013D134(Player *p) {
         {
             s32 spray = p->unk829 != 0 && (p->wheels[0].unk4A == 2 || p->wheels[1].unk4A == 2 || p->unk9F != 0);
 
-            if (spray) {
+            if (spray)
+            {
                 s32 col = func_80133AE0(p->unk7C0, p->unk78);
                 s32 size = (p->unk7A4 >> 8) + 12;
 
-                if (p->unk7C0 >> 4 != 16) {
+                if (p->unk7C0 >> 4 != 16)
+                {
                     w.vx = (p->unk244.vx >> 2) - (p->unk244.vy >> 4);
                     w.vy = (p->unk244.vy >> 2) + (p->unk244.vx >> 4);
                     w.vz = 0;
@@ -129,13 +160,16 @@ void func_8013D134(Player *p) {
         {
             s32 rough = p->wheels[0].unk4A == 2 || p->wheels[1].unk4A == 2 || p->wheels[2].unk4A == 2 || p->wheels[3].unk4A == 2 || p->unk9F != 0;
 
-            if (rough) {
+            if (rough)
+            {
                 func_8013CD5C((U25C *)D_801C34F4, p->unk7A4 * 127 / p->unk25C, &p->unk1E4, 10);
             }
         }
     }
-    if (!slip && p->unk9C != 0) {
-        for (i = 0; i < 4; i++) {
+    if (!slip && p->unk9C != 0)
+    {
+        for (i = 0; i < 4; i++)
+        {
             p->wheels[i].unk48 = -1;
             p->wheels[i].unk4E = 0;
             p->wheels[i].unk50 = 0;
@@ -144,13 +178,18 @@ void func_8013D134(Player *p) {
         skidStop(3, p);
         p->unk9C = 0;
     }
-    if (p->unk9C != 0) {
+    if (p->unk9C != 0)
+    {
         s32 lift = p->wheels[0].unk4A == 0 || p->wheels[0].unk4A == 6 || p->wheels[1].unk4A == 0 || p->wheels[1].unk4A == 6 || p->wheels[2].unk4A == 0 || p->wheels[2].unk4A == 6 || p->wheels[3].unk4A == 0 || p->wheels[3].unk4A == 6;
 
-        if (lift) {
-            if (p->unk96 != 0) {
+        if (lift)
+        {
+            if (p->unk96 != 0)
+            {
                 skidId(4);
-            } else {
+            }
+            else
+            {
                 skidId(3);
             }
             D_801C31CC.idx = p->unk7C4;
@@ -160,7 +199,8 @@ void func_8013D134(Player *p) {
     }
 }
 
-void func_8013D7BC(Player *p, s32 i) {
+void func_8013D7BC(Player *p, s32 i)
+{
     VECTOR half, side;
     s32 done = 0;
     s32 on, k, n;
@@ -168,45 +208,60 @@ void func_8013D7BC(Player *p, s32 i) {
     Wheel *w = &p->wheels[i];
 
     on = p->unk829 != 0 && func_8013DB18(p, (U4C *)w) != 0;
-    if (on) {
-        if (p->unk738->rot.vz != p->unk1F8) {
+    if (on)
+    {
+        if (p->unk738->rot.vz != p->unk1F8)
+        {
             mathMulTransVec(&p->unk738->mat, (VECTOR *)&w->unk24, (VECTOR *)&w->pos);
             func_80124FC8(&p->unk738->pos, &w->pos, &w->pos);
         }
-        if (w->unk48 >= 0) {
+        if (w->unk48 >= 0)
+        {
             done = func_8013DD50(p, w);
         }
-        if (done == 0) {
+        if (done == 0)
+        {
             k = D_801C3858;
-            if (k == -1) {
+            if (k == -1)
+            {
                 n = 0;
                 most = n;
-                for (k = D_801C3854; k != -1; k = D_801E24E0[k].unk8) {
-                    if (D_801E37A0[k] > most) {
+                for (k = D_801C3854; k != -1; k = D_801E24E0[k].unk8)
+                {
+                    if (D_801E37A0[k] > most)
+                    {
                         most = D_801E37A0[k];
                         n = k;
                     }
                 }
                 k = n;
-            } else {
+            }
+            else
+            {
                 func_8016B574(D_801E2E40, k, &D_801C3858);
                 func_8016B504(D_801E24E0, k, &D_801C3854);
             }
-            if (p->unk208.vy == 0) {
+            if (p->unk208.vy == 0)
+            {
                 func_8013DBB4(p, (U4E *)w, k);
-            } else {
+            }
+            else
+            {
                 half.vx = p->unk170 >> 1;
                 half.vy = 0;
                 half.vz = 0;
                 mathMulTransVec(&p->unk1A4, &half, &side);
                 D_801E3EB0[k] = 0;
-                if (p->unk208.vy > 0) {
+                if (p->unk208.vy > 0)
+                {
                     func_80125050((Vec3 *)&side, &w->pos, &D_801DFF60[k][0]);
                     func_80124FC8((Vec3 *)&side, &w->pos, &D_801DFF60[k][1]);
                     func_80124FC8((Vec3 *)&side, &w->unkC, &D_801DFF60[k][3]);
                     func_80125050((Vec3 *)&side, &w->unkC, &D_801DFF60[k][2]);
                     D_801E3DE0[k] = 1;
-                } else {
+                }
+                else
+                {
                     func_80125050((Vec3 *)&side, &w->pos, &D_801DFF60[k][3]);
                     func_80124FC8((Vec3 *)&side, &w->pos, &D_801DFF60[k][2]);
                     func_80124FC8((Vec3 *)&side, &w->unkC, &D_801DFF60[k][1]);
@@ -223,13 +278,18 @@ void func_8013D7BC(Player *p, s32 i) {
     }
 }
 
-s32 func_8013DB18(Player *p, U4C *q) {
+s32 func_8013DB18(Player *p, U4C *q)
+{
     s32 r = 1;
 
-    if (q->unk4C) {
+    if (q->unk4C)
+    {
         r = 0;
-    } else {
-        switch (q->unk4A) {
+    }
+    else
+    {
+        switch (q->unk4A)
+        {
         case 2:
         case 7:
         case 8:
@@ -238,13 +298,16 @@ s32 func_8013DB18(Player *p, U4C *q) {
             break;
         }
     }
-    if (D_801C34EC->unk12688 == 7) {
+    if (D_801C34EC->unk12688 == 7)
+    {
         s32 in = 0;
 
-        if (p->unk1E4.vy > 0xA00) {
+        if (p->unk1E4.vy > 0xA00)
+        {
             in = p->unk1E4.vz < 400;
         }
-        if (in) {
+        if (in)
+        {
             r = 0;
         }
     }
@@ -252,29 +315,36 @@ s32 func_8013DB18(Player *p, U4C *q) {
 }
 
 /* the ribbon i gets the segment from p to at */
-void func_8013DBB4(Player *p, U4E *at, s32 i) {
+void func_8013DBB4(Player *p, U4E *at, s32 i)
+{
     Vec3 v;
     VECTOR w;
     s32 flip;
 
     D_801E3930[i] = p->unk70E;
     D_801E3EB0[i] = 1;
-    if (at->unk4E == 0) {
+    if (at->unk4E == 0)
+    {
         at->unk4F = p->unk70E > 0;
         flip = at->unk4F;
-    } else {
+    }
+    else
+    {
         flip = at->unk4F == 0;
     }
     v.vx = 0;
     v.vy = 8;
     v.vz = 0;
     mathMulTransVec(&p->unk3C->mat, (VECTOR *)&v, &w);
-    if (flip) {
+    if (flip)
+    {
         func_80125050((Vec3 *)&w, &at->unk0, &D_801DFF60[i][0]);
         func_80124FC8((Vec3 *)&w, &at->unk0, &D_801DFF60[i][1]);
         func_80124FC8((Vec3 *)&w, &at->unkC, &D_801DFF60[i][3]);
         func_80125050((Vec3 *)&w, &at->unkC, &D_801DFF60[i][2]);
-    } else {
+    }
+    else
+    {
         func_80125050((Vec3 *)&w, &at->unk0, &D_801DFF60[i][3]);
         func_80124FC8((Vec3 *)&w, &at->unk0, &D_801DFF60[i][2]);
         func_80124FC8((Vec3 *)&w, &at->unkC, &D_801DFF60[i][1]);
@@ -282,7 +352,8 @@ void func_8013DBB4(Player *p, U4E *at, s32 i) {
     }
 }
 
-s32 func_8013DD50(Player *p, Wheel *w) {
+s32 func_8013DD50(Player *p, Wheel *w)
+{
     VECTOR v;
     Vec3 d;
     VECTOR out;
@@ -290,37 +361,56 @@ s32 func_8013DD50(Player *p, Wheel *w) {
     s32 n;
 
     done = 0;
-    if (p->unk208.vy == 0) {
-        if (D_801E3EB0[w->unk48] != 0) {
+    if (p->unk208.vy == 0)
+    {
+        if (D_801E3EB0[w->unk48] != 0)
+        {
             done = 1;
-            if (w->unk50 == 0 || w->unk51 == 0) {
-                if (w->unk4F != 0) {
+            if (w->unk50 == 0 || w->unk51 == 0)
+            {
+                if (w->unk4F != 0)
+                {
                     func_80125050(&w->pos, &D_801DFF60[w->unk48][3], &d);
-                } else {
+                }
+                else
+                {
                     func_80125050(&w->pos, &D_801DFF60[w->unk48][1], &d);
                 }
-                if (func_801250C8(&d, 0) < 0x50) {
+                if (func_801250C8(&d, 0) < 0x50)
+                {
                     v.vx = 0;
                     v.vy = 8;
                     v.vz = 0;
                     mathMulTransVec(&p->unk3C->mat, &v, &out);
-                    if ((w->unk4F != 0 && w->unk50 == 0) || (w->unk4F == 0 && w->unk51 != 0)) {
-                        if (D_801E3930[w->unk48] < p->unk70E) {
+                    if ((w->unk4F != 0 && w->unk50 == 0) || (w->unk4F == 0 && w->unk51 != 0))
+                    {
+                        if (D_801E3930[w->unk48] < p->unk70E)
+                        {
                             func_80125050((Vec3 *)&out, &w->pos, &D_801DFF60[w->unk48][0]);
                             func_80124FC8((Vec3 *)&out, &w->pos, &D_801DFF60[w->unk48][1]);
-                        } else {
-                            if (w->unk51 == 0) {
+                        }
+                        else
+                        {
+                            if (w->unk51 == 0)
+                            {
                                 done = 0;
                             }
                             w->unk50 = 1;
                         }
-                    } else {
-                        if ((w->unk4F == 0 && w->unk51 == 0) || (w->unk4F != 0 && w->unk50 != 0)) {
-                            if (D_801E3930[w->unk48] > p->unk70E) {
+                    }
+                    else
+                    {
+                        if ((w->unk4F == 0 && w->unk51 == 0) || (w->unk4F != 0 && w->unk50 != 0))
+                        {
+                            if (D_801E3930[w->unk48] > p->unk70E)
+                            {
                                 func_80125050((Vec3 *)&out, &w->pos, &D_801DFF60[w->unk48][2]);
                                 func_80124FC8((Vec3 *)&out, &w->pos, &D_801DFF60[w->unk48][3]);
-                            } else {
-                                if (w->unk50 == 0) {
+                            }
+                            else
+                            {
+                                if (w->unk50 == 0)
+                                {
                                     done = 0;
                                 }
                                 w->unk51 = 1;
@@ -330,41 +420,58 @@ s32 func_8013DD50(Player *p, Wheel *w) {
                     D_801E3930[w->unk48] = p->unk70E;
                 }
             }
-        } else {
+        }
+        else
+        {
             w->unk4E = 0;
             w->unk50 = 0;
             w->unk51 = 0;
         }
-    } else if (D_801E3EB0[w->unk48] == 0) {
-        if (D_801E3C50[w->unk48] == w->unk4A && D_801E3DE0[w->unk48] == (p->unk208.vy > 0)) {
-            if (p->unk208.vy > 0) {
+    }
+    else if (D_801E3EB0[w->unk48] == 0)
+    {
+        if (D_801E3C50[w->unk48] == w->unk4A && D_801E3DE0[w->unk48] == (p->unk208.vy > 0))
+        {
+            if (p->unk208.vy > 0)
+            {
                 func_80125050(&w->pos, &D_801DFF60[w->unk48][3], &d);
-            } else {
+            }
+            else
+            {
                 func_80125050(&w->pos, &D_801DFF60[w->unk48][1], &d);
             }
             n = func_801250C8(&d, 0);
-            if (n < 0x50) {
+            if (n < 0x50)
+            {
                 done = 1;
-            } else if (n < 0xA0) {
+            }
+            else if (n < 0xA0)
+            {
                 s32 a;
                 a = p->unk738->rot.vz - D_801E3930[w->unk48];
                 D_801E3AC0[w->unk48] += ABS(a);
-                if (D_801E3AC0[w->unk48] < 0x44) {
+                if (D_801E3AC0[w->unk48] < 0x44)
+                {
                     done = 1;
                 }
             }
         }
     }
-    if (done) {
-        if (p->unk208.vy != 0) {
+    if (done)
+    {
+        if (p->unk208.vy != 0)
+        {
             v.vx = p->unk170 >> 1;
             v.vy = 0;
             v.vz = 0;
             mathMulTransVec(&p->unk1A4, &v, &out);
-            if (p->unk208.vy > 0) {
+            if (p->unk208.vy > 0)
+            {
                 func_80125050((Vec3 *)&out, &w->pos, &D_801DFF60[w->unk48][0]);
                 func_80124FC8((Vec3 *)&out, &w->pos, &D_801DFF60[w->unk48][1]);
-            } else {
+            }
+            else
+            {
                 func_80125050((Vec3 *)&out, &w->pos, &D_801DFF60[w->unk48][2]);
                 func_80124FC8((Vec3 *)&out, &w->pos, &D_801DFF60[w->unk48][3]);
             }
@@ -374,28 +481,36 @@ s32 func_8013DD50(Player *p, Wheel *w) {
     return done;
 }
 
-void func_8013E2D0(void *ot) {
-    void *spad = (void *)0x1F800000;
+void func_8013E2D0(void *ot)
+{
+    Prim *spad = (Prim *)0x1F800000;
     s16 last;
     s32 i, j, c;
 
     func_800F0318(spad, 3);
     func_800F0220(spad, 1);
-    func_800F01E8((struct Prim *)spad, 0, -2);
+    func_800F01E8(spad, 0, -2);
     last = -1;
     i = D_801C3854;
-    while (1) {
-        if (i == -1) {
+    while (1)
+    {
+        if (i == -1)
+        {
             break;
         }
         D_801E37A0[i] += timerGetFrameTicks();
-        if (D_801E37A0[i] > 480) {
+        if (D_801E37A0[i] > 480)
+        {
             func_8016B574(D_801E24E0, i, &D_801C3854);
             func_8016B504(D_801E2E40, i, &D_801C3858);
-        } else {
-            if (D_801E3C50[i] != last) {
+        }
+        else
+        {
+            if (D_801E3C50[i] != last)
+            {
                 last = D_801E3C50[i];
-                switch (last) {
+                switch (last)
+                {
                 case 0:
                 case 2:
                 case 4:
@@ -407,7 +522,8 @@ void func_8013E2D0(void *ot) {
                     c = 0xF0F0F;
                     break;
                 case 1:
-                    switch (D_801C34EC->unk12688) {
+                    switch (D_801C34EC->unk12688)
+                    {
                     case 1:
                     default:
                         c = 0x11142A;
@@ -426,7 +542,8 @@ void func_8013E2D0(void *ot) {
                     break;
                 case 5:
                     c = 0x527C94;
-                    if (D_801C34EC->unk12688 == 10) {
+                    if (D_801C34EC->unk12688 == 10)
+                    {
                         c = 0x264064;
                     }
                     break;
@@ -442,7 +559,8 @@ void func_8013E2D0(void *ot) {
                 }
                 func_800F012C(spad, c);
             }
-            for (j = 0; j < 4; j++) {
+            for (j = 0; j < 4; j++)
+            {
                 func_800F0154(spad, j, &D_801DFF60[i][j]);
             }
             func_8016679C(ot, spad);
@@ -451,44 +569,58 @@ void func_8013E2D0(void *ot) {
     }
 }
 
-void func_8013E560(void) {
+void func_8013E560(void)
+{
     s32 i;
 
     D_801C385E = 0;
     D_801C385C = 0;
-    for (i = 0; i < 16; i++) {
+    for (i = 0; i < 16; i++)
+    {
         D_801E3F78[i].unk24 = 3;
         D_801E3F78[i].cs = 0;
     }
 }
 
-void func_8013E598(Obj *o) {
-    if (OBJ_TYPE(o) < 0x488) {
+void func_8013E598(Obj *o)
+{
+    if (OBJ_TYPE(o) < 0x488)
+    {
         D_801E3F78[OBJ_TYPE(o) - 0x474].obj = o;
         D_801C385C++;
-    } else if (D_801C385E < 7) {
+    }
+    else if (D_801C385E < 7)
+    {
         D_801E3F78[D_801C385E++ + 9].obj = o;
     }
 }
 
-void func_8013E62C(void) {
+void func_8013E62C(void)
+{
     s32 i;
 
-    for (i = 0; i < 16; i++) {
-        if (i < 7) {
+    for (i = 0; i < 16; i++)
+    {
+        if (i < 7)
+        {
             D_801E3F78[i].cs = dbInitCsForAModel(0);
-            if (D_801E3F78[i].cs) {
+            if (D_801E3F78[i].cs)
+            {
                 D_801E3F78[i].cs->unkD = 0;
                 D_801E3F78[i].cs->unkC = 0;
             }
-        } else {
+        }
+        else
+        {
             D_801E3F78[i].cs = D_801E3F78[i - 7].cs;
         }
     }
 }
 
-void func_8013E6C8(Rec28 *r) {
-    switch (r->unk24) {
+void func_8013E6C8(Rec28 *r)
+{
+    switch (r->unk24)
+    {
     case 0:
         break;
     case 1:
@@ -498,7 +630,8 @@ void func_8013E6C8(Rec28 *r) {
         func_80112368((Player *)r->unk8);
         break;
     }
-    if (r->cs) {
+    if (r->cs)
+    {
         func_8011BC6C(&r->cs->pos, 0, 10, 0x48, 0, 0);
         r->cs->unkC = 0;
         r->cs->obj = 0;
@@ -506,14 +639,16 @@ void func_8013E6C8(Rec28 *r) {
     r->unk24 = 3;
 }
 
-void func_8013E77C(Vec3 *pos, MATRIX *m, s32 z, s32 row) {
+void func_8013E77C(Vec3 *pos, MATRIX *m, s32 z, s32 row)
+{
     s32 first, i, n, speed, spin, lift, x, y, most;
     Rec28 *r;
     DebrisDef *d;
     Car *car;
     Vec3 color;
 
-    switch (row) {
+    switch (row)
+    {
     case 17:
         first = 1;
         break;
@@ -530,11 +665,14 @@ void func_8013E77C(Vec3 *pos, MATRIX *m, s32 z, s32 row) {
     r = &D_801E3F78[first];
     d = &D_801B439C[first];
     i = first;
-    for (n = i + 7; i < n; i++, r++, d++) {
-        if (r->cs == 0) {
+    for (n = i + 7; i < n; i++, r++, d++)
+    {
+        if (r->cs == 0)
+        {
             break;
         }
-        if (r->cs->obj != 0) {
+        if (r->cs->obj != 0)
+        {
             func_8013E6C8(r);
         }
         car = r->cs;
@@ -545,7 +683,8 @@ void func_8013E77C(Vec3 *pos, MATRIX *m, s32 z, s32 row) {
         r->unk23 = d->spin;
         speed = 70 - r->unk22 * 4;
         spin = 1800 - (r->unk23 << 7);
-        if (row == 15) {
+        if (row == 15)
+        {
             speed *= 2;
         }
         r->vel.vx = d->pos.vx * 16 + (rand() & 1023) - 512;
@@ -553,9 +692,12 @@ void func_8013E77C(Vec3 *pos, MATRIX *m, s32 z, s32 row) {
         lift = d->pos.vz * 16 + 1500;
         x = r->vel.vx;
         y = r->vel.vy;
-        if (ABS(x) >= ABS(y)) {
+        if (ABS(x) >= ABS(y))
+        {
             most = r->vel.vx;
-        } else {
+        }
+        else
+        {
             most = r->vel.vy;
         }
         most = lift - ABS(most);
@@ -569,7 +711,8 @@ void func_8013E77C(Vec3 *pos, MATRIX *m, s32 z, s32 row) {
         r->rot.vx = rand() % spin - (spin >> 1);
         r->rot.vy = rand() % spin - (spin >> 1);
         r->rot.vz = rand() % spin - (spin >> 1);
-        switch (rand() & 3) {
+        switch (rand() & 3)
+        {
         case 0:
             r->unk8 = func_8011D40C(0, 500, (s32)car, 0x44);
             r->unk8->unk2C = d->color[0];
@@ -614,30 +757,38 @@ void func_8013E77C(Vec3 *pos, MATRIX *m, s32 z, s32 row) {
     }
 }
 
-static inline s32 rec28Live(Rec28 *r) {
+static inline s32 rec28Live(Rec28 *r)
+{
     return r->unk24 != 3 && r->cs != 0 && r->cs->obj != 0;
 }
-static inline s32 rec28Landed(Rec28 *r, Car *cs) {
+static inline s32 rec28Landed(Rec28 *r, Car *cs)
+{
     return r->unk20 >= cs->pos.vz;
 }
-void func_8013ED18(void) {
+void func_8013ED18(void)
+{
     MATRIX m;
     s32 t1;
     s32 t4;
 
     Rec28 *r = D_801E3F78;
     s32 n = D_801C385E == 0 ? D_801C385C : 16;
-    while (--n != -1) {
-        if (rec28Live(r)) {
+    while (--n != -1)
+    {
+        if (rec28Live(r))
+        {
             Car *cs = r->cs;
 
             r->vel.vz -= r->vel.vz >> r->unk22;
             t1 = r->vel.vz;
             cs->pos.vz += t1;
             r->vel.vz -= 2;
-            if (rec28Landed(r, cs)) {
+            if (rec28Landed(r, cs))
+            {
                 func_8013E6C8(r);
-            } else {
+            }
+            else
+            {
                 s32 t2;
 
                 r->vel.vx -= r->vel.vx >> r->unk22;

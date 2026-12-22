@@ -11,7 +11,8 @@
 #define NODE_SURFACE(h) ((h) >> 16 & 0xFF)
 #define NODE_COUNT(h)   ((h) >> 24 & 0x7F)
 
-typedef enum NodeKind {
+typedef enum NodeKind
+{
     NODE_MODEL = 0,   /* a model to draw */
     NODE_GROUP = 1,   /* a sphere around its children */
     NODE_DETAIL = 2,  /* one child or another, by distance */
@@ -27,11 +28,13 @@ typedef enum NodeKind {
     NODE_GROUND = 15  /* a grid of heights */
 } NodeKind;
 
-typedef struct WalkNode {
+typedef struct WalkNode
+{
     u32 head;
 } WalkNode;
 
-typedef struct NodeModel {
+typedef struct NodeModel
+{
     u32 head;
     u8 pad4[0x13 - 0x4];
     u8 flags;       /* 0x13 1: do not check whether it is in the picture */
@@ -42,7 +45,8 @@ typedef struct NodeModel {
 #define GROUP_SHOWN  1
 #define GROUP_SOLID  2
 #define GROUP_ALWAYS 8 /* do not check the sphere */
-typedef struct NodeGroup {
+typedef struct NodeGroup
+{
     u32 head;
     Vec3 center;
     s32 radius;     /* 0x10 */
@@ -51,16 +55,19 @@ typedef struct NodeGroup {
     WalkNode *child[1];
 } NodeGroup;
 
-typedef struct NodeDetail {
+typedef struct NodeDetail
+{
     u32 head;
     Vec3 center;
-    struct {
+    struct
+    {
         u32 max, min; /* squared distances */
         WalkNode *child;
     } band[1];
 } NodeDetail;
 
-typedef struct NodeFar {
+typedef struct NodeFar
+{
     u32 head;
     Vec3 center;
     s32 dist;       /* 0x10 squared */
@@ -68,7 +75,8 @@ typedef struct NodeFar {
 } NodeFar;
 
 /* the walkers' view of Anim */
-typedef struct NodeAnim {
+typedef struct NodeAnim
+{
     u32 head;
     u8 pad4[0xC - 0x4];
     u8 frame;       /* 0x0C */
@@ -78,13 +86,15 @@ typedef struct NodeAnim {
     WalkNode *child[1];
 } NodeAnim;
 
-typedef struct NodeMove {
+typedef struct NodeMove
+{
     u32 head;
     Vec3 pos;
     WalkNode *child[1];
 } NodeMove;
 
-typedef struct NodeTurn {
+typedef struct NodeTurn
+{
     u32 head;
     s16 m[3][3];
     Vec3 pos;       /* 0x18 */
@@ -92,12 +102,14 @@ typedef struct NodeTurn {
 } NodeTurn;
 
 /* three faces of a hull: their normals and distances */
-typedef struct HullBlock {
+typedef struct HullBlock
+{
     s16 m[3][3];
     Vec3 d;         /* 0x14 */
 } HullBlock;
 
-typedef struct NodeHull {
+typedef struct NodeHull
+{
     u32 head;
     u32 solid : 1;
     u32 : 3;
@@ -107,41 +119,47 @@ typedef struct NodeHull {
     HullBlock block[1];
 } NodeHull;
 
-typedef struct NodeSwitch {
+typedef struct NodeSwitch
+{
     u32 head;
     u8 which;
     u8 pad5[0xC - 0x5];
     WalkNode *child[1];
 } NodeSwitch;
 
-typedef struct HullSet {
+typedef struct HullSet
+{
     u8 n;           /* faces */
     u8 both;        /* draw both sides */
     u16 size;       /* bytes of `block` */
     HullBlock block[1];
 } HullSet;
 
-typedef struct NodeSplit {
+typedef struct NodeSplit
+{
     u32 head;
     WalkNode *out;
     WalkNode *in;
     HullSet hulls[1]; /* one after another, each of its own size */
 } NodeSplit;
 
-typedef struct NodeScale {
+typedef struct NodeScale
+{
     u32 head;
     s32 shift;
     WalkNode *child[1];
 } NodeScale;
 
-typedef struct NodeGround {
+typedef struct NodeGround
+{
     u32 head;
     u8 pad4[0xC - 0x4]; /* see ObjRef */
     WalkNode *child[1];
 } NodeGround;
 
 /* a camera */
-typedef struct DrawView {
+typedef struct DrawView
+{
     WalkNode *node; /* the world */
     Car *car;       /* an object that moves with it */
     Vec3 pos;
@@ -149,7 +167,8 @@ typedef struct DrawView {
 } DrawView;
 
 /* the scratchpad during the first walk (D_801C3648) */
-typedef struct Walk1Spad {
+typedef struct Walk1Spad
+{
     /* 0x00 */ void *stack;
     /* 0x04 */ HdpKindFn *kinds;
     /* 0x08 */ Car *car;
@@ -182,8 +201,10 @@ typedef struct Walk1Spad {
 } Walk1Spad;
 #define WALK1 ((Walk1Spad *)0x1F800000)
 
-typedef struct PointHit {
-    union {
+typedef struct PointHit
+{
+    union
+    {
         u32 word;       /* 1, the surface and the number */
         u8 hit;
     };
@@ -194,7 +215,8 @@ typedef struct PointHit {
 } PointHit;
 
 /* during the second (see HdpSpad) */
-typedef struct Walk2Spad {
+typedef struct Walk2Spad
+{
     /* 0x00 */ void *stack;
     /* 0x04 */ HdpKindFn *kinds;
     /* 0x08 */ PointHit *hit;
@@ -213,19 +235,22 @@ typedef struct Walk2Spad {
 } Walk2Spad;
 #define WALK2 ((Walk2Spad *)0x1F800000)
 
-typedef struct MatrixPair {
+typedef struct MatrixPair
+{
     MATRIX *view;
     MATRIX *light;
 } MatrixPair;
 
 /* what the last model of a list had */
-typedef struct LastModel {
+typedef struct LastModel
+{
     u16 node;
     u16 matrix;
 } LastModel;
 
 /* during the third (see RenderSpad) */
-typedef struct Walk3Spad {
+typedef struct Walk3Spad
+{
     /* 0x00 */ void *stack;
     /* 0x04 */ MatrixPair *matrix;
     /* 0x08 */ s32 unk8;
@@ -259,5 +284,111 @@ typedef struct Walk3Spad {
 #define WALK3 ((Walk3Spad *)0x1F800000)
 
 extern "C" void hdpWalkCar(Car *car);
+
+#define WALK_DEPTH 200 /* nodes waiting; the ones that do not fit are left out */
+#define FAR_RADIUS 0xB504 /* its square does not fit in 32 bits */
+
+typedef struct WalkEntry
+{
+    WalkNode *node;
+    Vec3 pos;
+    u32 tag;
+} WalkEntry;
+
+typedef struct WalkStack
+{
+    s32 n;
+    WalkEntry e[WALK_DEPTH];
+} WalkStack;
+
+/* its tag: bits 0-3 the shift of the coordinates, 4-15 the object's number, 16-23 its surface,
+ * 24-31 how many matrices it is under */
+#define TAG_SHIFT(t)   ((t) & 0xF)
+#define TAG_ID(t)      ((t) >> 4 & 0xFFF)
+#define TAG_SURFACE(t) ((t) >> 16 & 0xFF)
+#define TAG_TOP(t)     ((t) >> 24)
+
+/* its tag: bits 4-15 the object's number, 16-23 its surface, 24-31 the shift of the coordinates */
+#define TAG2_SHIFT(t) ((t) >> 24)
+
+/* its tag: bits 0-15 the number of the node that moved it, 16-23 the shift of the coordinates,
+ * 24-31 its matrix */
+#define TAG3_NODE(t)   ((t) & 0xFFFF)
+#define TAG3_SHIFT(t)  ((t) >> 16 & 0xFF)
+#define TAG3_MATRIX(t) ((t) >> 24)
+#define MAX_MATRICES   198
+
+/* where a walk is; it goes on from one object to the next */
+typedef struct DrawWalk
+{
+    WalkNode *node;
+    Vec3 pos;
+    s32 *lit;
+    s32 *glow;
+} DrawWalk;
+
+/* the walkers and the handlers of each kind of node, in hdp_walk*.s */
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+void hdpWalkCar(Car *car);
+void hdpKind0(void);
+void hdpKind1(void);
+void hdpKind2(void);
+void hdpKind3(void);
+void hdpKind4(void);
+void hdpKind5(void);
+void hdpKind6(void);
+void hdpKind7(void);
+void hdpKind8(void);
+void hdpKind9(void);
+void hdpKind10(void);
+void hdpKind11(void);
+void hdpKind12(void);
+void hdpKind13(void);
+void hdpKind14(void);
+void hdpKind15(void);
+void func_80169BB8(Car *cs, HdpPoints *hp, s32 a, s32 b, s32 c);
+void hdp2Kind0(void);
+void hdp2Kind1(void);
+void hdp2Kind2(void);
+void hdp2Kind3(void);
+void hdp2Kind4(void);
+void hdp2Kind5(void);
+void hdp2Kind6(void);
+void hdp2Kind7(void);
+void hdp2Kind8(void);
+void hdp2Kind9(void);
+void hdp2Kind10(void);
+void hdp2Kind11(void);
+void hdp2Kind12(void);
+void hdp2Kind13(void);
+void hdp2Kind14(void);
+void hdp2Kind15(void);
+void func_8016AE78(s32 a, s32 b, s32 *pos);
+void func_8016DC60(void);
+s32 func_8016DE54(void);
+void hdp3Kind8(void);
+void hdp3Kind9(void);
+void hdp3Kind10(void);
+void hdp3Kind11(void);
+void hdp3Kind0(void);
+void hdp3Kind1(void);
+void hdp3Kind2(void);
+void hdp3Kind3(void);
+void hdp3Kind4(void);
+void hdp3Kind5(void);
+void hdp3Kind6(void);
+void hdp3Kind7(void);
+void hdp3Kind12(void);
+void hdp3Kind13(void);
+void hdp3Kind14(void);
+void hdp3Kind15(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

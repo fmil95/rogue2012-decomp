@@ -6,20 +6,24 @@
 /* DC.BIN: types, prototypes and external globals */
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 /* path-following state at the start of a driven object */
-struct PathPt {
+struct PathPt
+{
     Vec3 pos;
     u8 padC[0x20 - 0xC];
 };
 
-struct Path {
+struct Path
+{
     PathPt *pts;
 };
 
-struct Driver {
+struct Driver
+{
     s32 active;
     s32 unk4;
     u8 unk8[8];
@@ -46,7 +50,8 @@ struct Driver {
 };
 
 /* contact result of func_801683EC */
-typedef struct Contact {
+typedef struct Contact
+{
     s32 unk0;
     s32 hit;
     u8 pad8[0x10 - 0x8];
@@ -59,13 +64,15 @@ typedef struct Contact {
 } Contact;
 
 /* something with a matrix at 4 */
-typedef struct Model {
+typedef struct Model
+{
     u8 pad0[4];
     MATRIX mat;
 } Model;
 
 /* a driven object riding a path */
-struct Rider : Driver, Listener {
+struct Rider : Driver, Listener
+{
     MATRIX mat;
     u8 pad98[0xB8 - 0x98];
     Contact contact;
@@ -105,7 +112,8 @@ struct Rider : Driver, Listener {
 };
 
 /* the racers */
-struct Racer : Rider {
+struct Racer : Rider
+{
     SVECTOR unk318; /* rotors */
     SVECTOR unk320;
     Car *car2;
@@ -204,7 +212,8 @@ void func_801F8078(Racer *rc, Obj *obj, s32 kind);
 void func_801F81E8(Racer *rc);
 void func_801F9924(Racer *rc, s32 mode);
 
-struct Drop : Listener {
+struct Drop : Listener
+{
     u8 unk4;
     u8 pad5[3];
     s32 vel;
@@ -218,7 +227,8 @@ void func_8011B7D4(Vec3 *, s32, s32);
 Particle *func_8011D40C(Vec3 *, s32, Car *, s32);
 void func_801F55C8(Drop *d, s32 arg1, s32 arg2, s32 arg3);
 
-struct Heli : Listener {
+struct Heli : Listener
+{
     u8 unk4; /* shot down */
     s8 hp;
     s8 unk6; /* times shot down */
@@ -249,7 +259,8 @@ Vec3 *func_801F674C(Heli *h, s8 i);
 void func_801F69D8(Heli *h);
 void func_801F6CAC(Heli *h);
 
-struct Statue : Listener {
+struct Statue : Listener
+{
     s8 hp;
     u8 unk5; /* smoke started */
     s8 unk6; /* destroyed */
@@ -270,7 +281,8 @@ void func_8011B93C(s32);
 void func_8013CDD4(s32, Vec3 *);
 void func_801F7088(Statue *st);
 
-struct Boat : Listener {
+struct Boat : Listener
+{
     u8 unk4; /* sinking */
     u8 wp;
     u8 pad6[2];
@@ -287,7 +299,8 @@ void func_801F795C(Boat *b);
 Vec3 *func_801F79CC(Boat *b, s8 i);
 void func_801F7B8C(Boat *b);
 
-struct Monument : Listener {
+struct Monument : Listener
+{
     s8 hp;
     s8 unk5; /* destroyed */
     u8 unk6; /* landed flags */

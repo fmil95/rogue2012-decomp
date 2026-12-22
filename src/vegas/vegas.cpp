@@ -2,12 +2,13 @@
 
 /* VEGAS.BIN: las vegas level overlay */
 
-extern "C" {
+extern "C"
+{
 
 extern const s32 D_801F5410 = 7; /* overlay id */
 
-Vec3 D_801F9138 = { 0x650, -0xD80, 0x850 };
-Vec3 D_801F9144 = { 0x650, -0x11A8, 0xA50 };
+Vec3 D_801F9138 = {0x650, -0xD80, 0x850};
+Vec3 D_801F9144 = {0x650, -0x11A8, 0xA50};
 Tram D_801F9150;
 Car *D_801F9478;
 s32 D_801F947C;
@@ -26,12 +27,14 @@ s32 D_801F9BC0[2];
 u8 D_801F9BC8[0x20];
 Vec3 D_801F9BE8[4];
 
-static inline void SetSound(s32 id, s32 idx) {
+static inline void SetSound(s32 id, s32 idx)
+{
     D_801C31CC.id = id;
     D_801C31CC.idx = idx;
 }
 
-static inline void SetSoundPos(Vec3 *pos) {
+static inline void SetSoundPos(Vec3 *pos)
+{
     D_801C3100.vx = pos->vx;
     D_801C3100.vy = pos->vy;
     D_801C3100.vz = pos->vz;
@@ -40,20 +43,24 @@ static inline void SetSoundPos(Vec3 *pos) {
 
 /* the tram */
 
-void func_801F5440(void) {
+void func_801F5440(void)
+{
     D_801F9490 = 0;
     D_801F948C = 0;
     D_801F9494 = 0;
     D_801F9480 = 0x1E;
 }
 
-void func_801F5468(Obj *obj, s32 kind) {
-    if (kind == 0x150) {
+void func_801F5468(Obj *obj, s32 kind)
+{
+    if (kind == 0x150)
+    {
         D_801F9478 = dbInitCsForAModel(obj);
         D_801F9478->unkC = 0;
         D_801F947C = func_8012A0B8(D_801C34F0, 2, &D_801F9150, &D_801F9478->pos);
     }
-    if (D_801F9478 != 0) {
+    if (D_801F9478 != 0)
+    {
         D_801F948C = 1;
         func_801F553C(&D_801F9150);
         D_801F9484 = 300;
@@ -61,13 +68,16 @@ void func_801F5468(Obj *obj, s32 kind) {
     }
 }
 
-void func_801F550C(void) {
-    if (D_801F9478 != 0) {
+void func_801F550C(void)
+{
+    if (D_801F9478 != 0)
+    {
         func_801F564C(&D_801F9150);
     }
 }
 
-void func_801F553C(Tram *r) {
+void func_801F553C(Tram *r)
+{
     func_80116204(r, D_801F9478, D_801C34EC->unk3C44, 0x150, D_801F947C, D_801F9480);
     func_80125464(&r->rot, &r->car->rot);
     func_80125490(&r->mat, &r->car->mat);
@@ -79,61 +89,80 @@ void func_801F553C(Tram *r) {
     func_80125518(&r->car->unk5C, 0, r->unk2EC, (s16)(r->unk2E6 + 0x20));
 }
 
-static inline void SetSpeed(Rider *r, s32 speed) {
-    if (r->unk27C != speed) {
+static inline void SetSpeed(Rider *r, s32 speed)
+{
+    if (r->unk27C != speed)
+    {
         r->unk27C = speed;
         func_80117F80(r);
     }
 }
 
-static inline void SetSoundId(s32 id) {
+static inline void SetSoundId(s32 id)
+{
     D_801C31CC.id = id;
 }
 
-static inline bool IsFast(Driver *d) {
+static inline bool IsFast(Driver *d)
+{
     return (d->unk58 >= 0x10 && d->unk58 <= 0x11) || (d->unk58 >= 0x1E && d->unk58 <= 0x1F) || (d->unk58 >= 0x2C && d->unk58 <= 0x2D);
 }
 
-static inline bool IsTilt(Driver *d) {
+static inline bool IsTilt(Driver *d)
+{
     return (d->unk58 >= 0x21 && d->unk58 <= 0x22) || (d->unk58 >= 0x19 && d->unk58 <= 0x1B);
 }
 
-void func_801F564C(Tram *r) {
+void func_801F564C(Tram *r)
+{
     s32 d;
     s32 a;
     s32 b;
 
-    if (D_801F948C != 0) {
+    if (D_801F948C != 0)
+    {
         SetSoundId(0x63);
         func_8013BEA8(D_801C34F4);
         D_801F9478->unkC = 0;
         D_801F9490 = 0;
-        if (rand() & 1) {
+        if (rand() & 1)
+        {
             D_801F9480 = 0x1F;
-        } else {
+        }
+        else
+        {
             D_801F9480 = 0x1E;
         }
-        if (!func_80122F24(D_801C34EC, &r->path->pts[D_801F9480].pos, 0x1900, &d)) {
-            if (D_801F9484 != 0) {
+        if (!func_80122F24(D_801C34EC, &r->path->pts[D_801F9480].pos, 0x1900, &d))
+        {
+            if (D_801F9484 != 0)
+            {
                 D_801F9484 -= func_80178A1C();
-                if (D_801F9484 < 0) {
+                if (D_801F9484 < 0)
+                {
                     D_801F9484 = 0;
                 }
-            } else {
+            }
+            else
+            {
                 D_801F9490 = 1;
             }
         }
-        if (D_801F9490 != 0) {
+        if (D_801F9490 != 0)
+        {
             func_801F553C(r);
             D_801F948C = 0;
             D_801F9498 = 0;
             r->unk324 = 0;
             D_801F9488 = D_801F9484 = D_801F9488 * 2;
         }
-    } else if (D_801F9490 != 0) {
+    }
+    else if (D_801F9490 != 0)
+    {
         bool slow;
 
-        if (r->unk2E0 <= 0) {
+        if (r->unk2E0 <= 0)
+        {
             D_801F948C = 1;
         }
         SetSound(0x63, 0x63);
@@ -142,61 +171,84 @@ void func_801F564C(Tram *r) {
         D_801C31CC.unk10 = -1;
         func_8013BDCC(D_801C34F4, 0, 0);
         D_801F9494 = 0;
-        if (D_801F9498 == 0) {
-            if (IsFast(r)) {
+        if (D_801F9498 == 0)
+        {
+            if (IsFast(r))
+            {
                 SetSpeed(r, 0xA0);
-            } else if (r->unk27C != 0x3C) {
+            }
+            else if (r->unk27C != 0x3C)
+            {
                 SetSpeed(r, 0x3C);
             }
-            if (IsTilt(r)) {
+            if (IsTilt(r))
+            {
                 D_801F9494 = 1;
             }
         }
         func_80125464(&r->car->rot, &r->unk318);
         func_80119BF4(r);
         func_80125464(&r->unk318, &r->car->rot);
-        if (r->unk300 != 0) {
+        if (r->unk300 != 0)
+        {
             a = r->rot.vz - r->car->rot.vz;
             mathBoundAngle(&a);
-            if (a > 0) {
+            if (a > 0)
+            {
                 b = 0x400;
-            } else {
+            }
+            else
+            {
                 b = -0x400;
             }
             b -= r->car->rot.vy;
             mathBoundAngle(&b);
             r->unk326 = 0;
-        } else {
+        }
+        else
+        {
             s32 tgt;
 
             a = r->car->rot.vz - r->unk1C;
             mathBoundAngle(&a);
             b = a * 0x2AA / 1024;
-            if (b > 0x2AA) {
+            if (b > 0x2AA)
+            {
                 b = 0x2AA;
-            } else if (b < -0x2AA) {
+            }
+            else if (b < -0x2AA)
+            {
                 b = -0x2AA;
             }
             slow = r->unk280 != 0 && r->unk278 < r->unk280;
-            if (slow) {
+            if (slow)
+            {
                 b = b * r->unk278 / r->unk280;
             }
             b -= r->car->rot.vy;
             mathBoundAngle(&b);
-            if (D_801F9494 != 0) {
-                if (r->unk320 != 0) {
+            if (D_801F9494 != 0)
+            {
+                if (r->unk320 != 0)
+                {
                     tgt = -0x31C;
-                    if (r->unk326 < -0x2AA) {
+                    if (r->unk326 < -0x2AA)
+                    {
                         r->unk320 = 0;
                     }
-                } else {
+                }
+                else
+                {
                     tgt = -0x155;
-                    if (r->unk326 >= -0x1C6) {
+                    if (r->unk326 >= -0x1C6)
+                    {
                         r->unk320 = 1;
                     }
                 }
                 r->unk326 = func_80176C1C(r->unk326, tgt, 5);
-            } else if (r->unk326 != 0) {
+            }
+            else if (r->unk326 != 0)
+            {
                 r->unk326 = func_80176C1C(r->unk326, 0, 5);
                 r->unk320 = 0;
             }
@@ -211,7 +263,8 @@ void func_801F564C(Tram *r) {
 
 /* the target */
 
-void func_801F5C30(Target *t) {
+void func_801F5C30(Target *t)
+{
     t->hp = 0x28;
     t->state = 0;
     t->unk6 = 0;
@@ -219,26 +272,36 @@ void func_801F5C30(Target *t) {
     t->car = 0;
 }
 
-void func_801F5C78(Target *t, Car *car) {
+void func_801F5C78(Target *t, Car *car)
+{
     Obj *obj;
 
     t->car = car;
     t->car->unkC = 1;
     t->car->unkD = 3;
     obj = car->obj;
-    if (obj->hdr.f.unk2 == 0) {
+    if (obj->hdr.f.unk2 == 0)
+    {
         func_801254DC(&t->car->pos, -0x6D8, 0xCB0, 0xB20);
         func_80125518(&t->car->rot, 0, 0, 0);
-    } else if (obj->hdr.f.unk2 == 1) {
+    }
+    else if (obj->hdr.f.unk2 == 1)
+    {
         func_801254DC(&t->car->pos, -0xC08, 0xD58, 0xB20);
         func_80125518(&t->car->rot, 0, 0, 0);
-    } else if (obj->hdr.f.unk2 == 2) {
+    }
+    else if (obj->hdr.f.unk2 == 2)
+    {
         func_801254DC(&t->car->pos, -0x1A0, 0xD58, 0xB20);
         func_80125518(&t->car->rot, 0, 0, 0);
-    } else if (obj->hdr.f.unk2 == 3) {
+    }
+    else if (obj->hdr.f.unk2 == 3)
+    {
         func_801254DC(&t->car->pos, -0xC08, 0x1B50, 0xB20);
         func_80125518(&t->car->rot, 0, 0, 0);
-    } else if (obj->hdr.f.unk2 == 4) {
+    }
+    else if (obj->hdr.f.unk2 == 4)
+    {
         func_801254DC(&t->car->pos, -0x1A0, 0x1B50, 0xB20);
         func_80125518(&t->car->rot, 0, 0, 0);
     }
@@ -246,31 +309,42 @@ void func_801F5C78(Target *t, Car *car) {
     t->car->obj->hdr.f.unk2 = func_8012A0B8(D_801C34F0, 0xC, t, &t->car->pos);
 }
 
-void func_801F5DA0(Target *t, s32 arg1, s32 dmg) {
+void func_801F5DA0(Target *t, s32 arg1, s32 dmg)
+{
     Focus *focus;
     Player *pl;
     s32 id;
     s32 state;
 
     focus = &D_801C34EC->focus;
-    if (func_80124A94(D_801C34EC, focus->unk18, &id)) {
+    if (func_80124A94(D_801C34EC, focus->unk18, &id))
+    {
         state = D_801C34EC->focus.unk24[id];
-        if (state == 1) {
-            if (focus->unk10 != 0) {
-                if (t->hp > 0) {
+        if (state == 1)
+        {
+            if (focus->unk10 != 0)
+            {
+                if (t->hp > 0)
+                {
                     t->hp -= dmg;
-                    if (focus->unk10->unk20 == 6 || focus->unk10->unk20 == 7) {
+                    if (focus->unk10->unk20 == 6 || focus->unk10->unk20 == 7)
+                    {
                         t->hp = 0;
                     }
-                    if (t->hp <= 0) {
+                    if (t->hp <= 0)
+                    {
                         t->state = state;
                         func_8013CAE0(D_801C34F4, 0x10, &t->car->pos);
                         func_8011BC6C((Vec3 *)&t->car, 0, 200, 5, 0, 0);
                         pl = func_801244FC(D_801C34EC, id);
-                        if (pl != 0) {
-                            if (pl->unk82A) {
+                        if (pl != 0)
+                        {
+                            if (pl->unk82A)
+                            {
                                 pl->score += 1000;
-                            } else {
+                            }
+                            else
+                            {
                                 pl->score += 500;
                             }
                             func_801544FC(D_801C34EC->unk496C, &t->car->pos, &pl->unk1E4);
@@ -282,24 +356,28 @@ void func_801F5DA0(Target *t, s32 arg1, s32 dmg) {
     }
 }
 
-void func_801F5F2C(Target *t) {
-    Vec3 jet = { 0, 0, 0x50 };
+void func_801F5F2C(Target *t)
+{
+    Vec3 jet = {0, 0, 0x50};
     Vec3 v;
     Vec3 d;
-    Vec3 w = { 0 };
+    Vec3 w = {0};
     SVECTOR r;
 
     t->unk6++;
-    if (t->unk6 < 0x4B) {
+    if (t->unk6 < 0x4B)
+    {
         t->car->rot.vx += 0xB;
         t->car->rot.vz = func_80176C1C(t->car->rot.vz, -0x727, 1);
         func_8015A05C(&t->car->rot, &t->car->mat);
-        if (rand() & 1) {
+        if (rand() & 1)
+        {
             func_80124CF4(&v, &t->car->pos, 0x1FF, 0x1FF, 0xFF);
             func_8013CAE0(D_801C34F4, 0xE, &v);
             func_8011BC6C(&v, 0, (rand() & 0x1F) + 0x1E, 5, 0, 0);
         }
-        if (rand() & 1) {
+        if (rand() & 1)
+        {
             func_8016F740(&t->car->mat, &jet, &d);
             func_80124FC8(&t->car->pos, &d, &v);
             func_80124CF4(&v, &v, 0x7F, 0x7F, 0);
@@ -309,27 +387,35 @@ void func_801F5F2C(Target *t) {
             func_8013CAE0(D_801C34F4, 0xE, &v);
             func_8011BC6C(&v, &w, (rand() & 0x1F) + 0x1E, 0x49, 0, 0);
         }
-    } else if (t->unk6 < 400) {
-        if (t->unk6 < 0x5F) {
+    }
+    else if (t->unk6 < 400)
+    {
+        if (t->unk6 < 0x5F)
+        {
             t->car->rot.vx += 0xB;
-        } else {
+        }
+        else
+        {
             t->car->rot.vx = func_80176CBC(t->car->rot.vx, 0x377, 1);
         }
         t->car->rot.vz = func_80176C1C(t->car->rot.vz, -0x727, 1);
         func_8015A05C(&t->car->rot, &t->car->mat);
         t->vel.vz += 2;
-        if (t->vel.vz > 200) {
+        if (t->vel.vz > 200)
+        {
             t->vel.vz = 200;
         }
         func_8016F740(&t->car->mat, &t->vel, &d);
         func_80124FC8(&t->car->pos, &d, &t->car->pos);
-        if (rand() & 1) {
+        if (rand() & 1)
+        {
             func_8016F740(&t->car->mat, &jet, &d);
             func_80124FC8(&t->car->pos, &d, &v);
             func_8013CAE0(D_801C34F4, 0xF, &v);
             func_8011BC6C(&v, 0, (rand() & 0x3F) + 0x32, 0x49, 0, 0);
         }
-        if (t->car->pos.vz > 0x12C0) {
+        if (t->car->pos.vz > 0x12C0)
+        {
             SetSound(0x11, 0x11);
             SetSoundPos(&t->car->pos);
             func_8013BDCC(D_801C34F4, 0, 0);
@@ -342,30 +428,37 @@ void func_801F5F2C(Target *t) {
             func_80164F34(t->car->obj, &t->car->pos, &r, 0x1E, 100);
             t->unk6 = 400;
         }
-    } else if (t->unk6 < 0x1A4) {
-        if (t->unk6 >= 0x19B) {
-            if (rand() & 1) {
+    }
+    else if (t->unk6 < 0x1A4)
+    {
+        if (t->unk6 >= 0x19B)
+        {
+            if (rand() & 1)
+            {
                 w.vx = (rand() & 0x1F) - 0xF;
                 w.vy = (rand() & 0x1F) - 0xF;
                 w.vz = (rand() & 0x1F) - 0xF;
                 func_80124CF4(&v, &t->car->pos, 0x7FF, 0x7FF, 0x7FF);
                 func_8011BC6C(&v, &w, (rand() & 0x7F) + 0x32, 0x14, 0, 0);
             }
-            if (rand() & 1) {
+            if (rand() & 1)
+            {
                 w.vx = (rand() & 0x1F) - 0xF;
                 w.vy = (rand() & 0x1F) - 0xF;
                 w.vz = (rand() & 0x1F) - 0xF;
                 func_80124CF4(&v, &t->car->pos, 0x7FF, 0x7FF, 0x7FF);
                 func_8011BC6C(&v, &w, (rand() & 0x7F) + 0x32, 0x15, 0, 0);
             }
-            if (rand() & 1) {
+            if (rand() & 1)
+            {
                 w.vx = (rand() & 0x1F) - 0xF;
                 w.vy = (rand() & 0x1F) - 0xF;
                 w.vz = (rand() & 0x1F) - 0xF;
                 func_80124CF4(&v, &t->car->pos, 0x7FF, 0x7FF, 0x7FF);
                 func_8011BC6C(&v, &w, (rand() & 0x7F) + 0x32, 0x16, 0, 0);
             }
-            if (rand() & 1) {
+            if (rand() & 1)
+            {
                 w.vx = (rand() & 0x1F) - 0xF;
                 w.vy = (rand() & 0x1F) - 0xF;
                 w.vz = (rand() & 0x1F) - 0xF;
@@ -373,7 +466,9 @@ void func_801F5F2C(Target *t) {
                 func_8011BC6C(&v, &w, (rand() & 0x7F) + 0x32, 0x17, 0, 0);
             }
         }
-    } else {
+    }
+    else
+    {
         t->state = 0;
         t->car->unkC = 0;
     }
@@ -381,7 +476,8 @@ void func_801F5F2C(Target *t) {
 
 /* the slot machine */
 
-void func_801F66AC(Slot *s) {
+void func_801F66AC(Slot *s)
+{
     s->car = 0;
     s->model[0] = 0;
     s->model[1] = 0;
@@ -390,16 +486,19 @@ void func_801F66AC(Slot *s) {
     s->unk40 = 0;
 }
 
-void func_801F66CC(Slot *s) {
+void func_801F66CC(Slot *s)
+{
     s32 i;
 
-    if (s->car != 0) {
+    if (s->car != 0)
+    {
         s->unk5 = 0;
         s->unk4 = 0;
         s->unkA = 0;
         s->unk12 = 0;
         s->unk13 = 0;
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < 3; i++)
+        {
             s->time[i] = 0;
             s->stop[i] = 1;
         }
@@ -415,54 +514,69 @@ void func_801F66CC(Slot *s) {
     }
 }
 
-void func_801F6804(Slot *s, Model *m, s32 i) {
+void func_801F6804(Slot *s, Model *m, s32 i)
+{
     s->model[i] = m;
 }
 
-void func_801F6818(Slot *s, Obj *x) {
+void func_801F6818(Slot *s, Obj *x)
+{
     s->unk3C = x;
 }
 
-void func_801F6824(Slot *s, Car *car) {
+void func_801F6824(Slot *s, Car *car)
+{
     s->car = car;
     s->car->unkC = 1;
     s->car->unkD = 0;
 }
 
-void func_801F6848(Slot *s, Obj *x) {
+void func_801F6848(Slot *s, Obj *x)
+{
     s->unk40 = x;
 }
 
-void func_801F6854(Slot *s) {
+void func_801F6854(Slot *s)
+{
     s32 i;
     bool done;
 
-    if (s->car != 0) {
-        if (s->unk5 != 0) {
+    if (s->car != 0)
+    {
+        if (s->unk5 != 0)
+        {
             func_801F6DA0(s);
             return;
         }
         s->car->rot.vz += 0x2D;
         func_8015A05C(&s->car->rot, &s->car->mat);
-        if (s->unk4 != 0) {
+        if (s->unk4 != 0)
+        {
             s->unkA++;
-            for (i = 0; i < 3; i++) {
-                if (s->unkA < s->time[i]) {
+            for (i = 0; i < 3; i++)
+            {
+                if (s->unkA < s->time[i])
+                {
                     s->reel[i].vx += 0xA0 + i * 0x14;
                     func_8015A05C(&s->reel[i], &s->model[i]->mat);
                     SetSound(0x60, 0x60);
                     SetSoundPos(&D_801F9144);
                     D_801C31CC.unk4 |= 8;
                     func_8013BDCC(D_801C34F4, 0, 0);
-                } else {
+                }
+                else
+                {
                     s->reel[i].vx = func_801F7358(s, s->reel[i].vx);
-                    if (s->unk9 == 3) {
+                    if (s->unk9 == 3)
+                    {
                         s->reel[i].vx = 0;
                     }
-                    if (s->unk9 == 7) {
+                    if (s->unk9 == 7)
+                    {
                         s->reel[i].vx = 0x400;
                     }
-                    if (s->stop[i] != 1) {
+                    if (s->stop[i] != 1)
+                    {
                         SetSound(0x61, 0x61);
                         SetSoundPos(&D_801F9144);
                         func_8013BDCC(D_801C34F4, 0, 0);
@@ -472,11 +586,13 @@ void func_801F6854(Slot *s) {
                 }
             }
             done = s->stop[0] != 0 && s->stop[1] != 0 && s->stop[2] != 0;
-            if (done) {
+            if (done)
+            {
                 s->unk4 = 0;
                 s->unkA = 0;
                 func_801F740C(s);
-                switch (s->unk9) {
+                switch (s->unk9)
+                {
                 case 2:
                     s->pl->score += 2000;
                     break;
@@ -489,14 +605,16 @@ void func_801F6854(Slot *s) {
                     func_8010B62C(D_801C34EC->unk6220.vals, 0x61, 0);
                     break;
                 }
-                if (s->unk9 >= 2 && s->unk9 <= 3) {
+                if (s->unk9 >= 2 && s->unk9 <= 3)
+                {
                     s->unk12 = 1;
                     func_801254DC(&D_801F949C, 0x650, -0x11A8, 0x898);
                     func_801544FC(D_801C34EC->unk496C, &D_801F949C, &s->pl->unk1E4);
                 }
             }
         }
-        if (s->unk12 != 0) {
+        if (s->unk12 != 0)
+        {
             s->unk13++;
             SetSound(0x61, 0x61);
             D_801C31CC.pos = &D_801C3100;
@@ -507,7 +625,8 @@ void func_801F6854(Slot *s) {
             D_801C31CC.unk10 = -1;
             D_801C31CC.unk4 |= 8;
             func_8013BDCC(D_801C34F4, 0, 0);
-            if (s->unk13 >= 0x2D) {
+            if (s->unk13 >= 0x2D)
+            {
                 s->unk12 = 0;
                 s->unk13 = 0;
                 SetSound(0x1E, 0x1E);
@@ -518,7 +637,8 @@ void func_801F6854(Slot *s) {
     }
 }
 
-void func_801F6D08(Slot *s) {
+void func_801F6D08(Slot *s)
+{
     s->unk5 = 1;
     s->unkA = 0;
     func_8013CAE0(D_801C34F4, 0xF, &D_801F9138);
@@ -527,42 +647,56 @@ void func_801F6D08(Slot *s) {
     func_80148A00(s->pl, 4);
 }
 
-void func_801F6DA0(Slot *s) {
+void func_801F6DA0(Slot *s)
+{
     Vec3 v;
-    SVECTOR r = { 0, 0, 100 };
+    SVECTOR r = {0, 0, 100};
 
-    if (s->unkA++ < 0x96) {
+    if (s->unkA++ < 0x96)
+    {
         s->car->rot.vz += 0x2D;
         func_8015A05C(&s->car->rot, &s->car->mat);
-        if (!(rand() & 3)) {
+        if (!(rand() & 3))
+        {
             func_80124CF4(&v, &D_801F9144, 0xFF, 0xFF, 0x1FF);
-            if (rand() & 1) {
+            if (rand() & 1)
+            {
                 func_8013CAE0(D_801C34F4, 0xE, &v);
                 func_8011BC6C(&v, 0, 0x32, 0x48, 0, 0);
-            } else {
+            }
+            else
+            {
                 func_8013CAE0(D_801C34F4, 0xF, &v);
                 func_8011BC6C(&v, 0, 0x64, 0x48, 0, 0);
             }
         }
-        if (!(rand() & 3)) {
+        if (!(rand() & 3))
+        {
             func_80124CF4(&v, &D_801F9138, 0x1FF, 0xFF, 0x7F);
-            if (rand() & 1) {
+            if (rand() & 1)
+            {
                 func_8013CAE0(D_801C34F4, 0xE, &v);
                 func_8011BC6C(&v, 0, 0x1E, 0x48, 0, 0);
-            } else {
+            }
+            else
+            {
                 func_8013CAE0(D_801C34F4, 0xF, &v);
                 func_8011BC6C(&v, 0, 0x3C, 0x48, 0, 0);
             }
         }
-    } else {
-        if (s->unkA == 0xFA) {
+    }
+    else
+    {
+        if (s->unkA == 0xFA)
+        {
             s32 i;
 
             s->unkA = 0;
             SetSoundId(0x11);
             SetSoundPos(&s->car->pos);
             func_8013BDCC(D_801C34F4, 0, 0);
-            for (i = 0; i < 10; i++) {
+            for (i = 0; i < 10; i++)
+            {
                 func_80124CF4(&v, &s->car->pos, 0x400, 0x400, 0x1FF);
                 func_8011BC6C(&v, 0, (rand() & 0x7F) + 0x12C, 4, 0, 0);
             }
@@ -572,7 +706,8 @@ void func_801F6DA0(Slot *s) {
             s->car->unkC = 0;
             s->car = 0;
         }
-        if (s->unkA == 0x97) {
+        if (s->unkA == 0x97)
+        {
             func_8016D6BC(s->unk40, 1);
             SetSoundId(0x11);
             SetSoundPos(&s->car->pos);
@@ -589,14 +724,17 @@ void func_801F6DA0(Slot *s) {
     }
 }
 
-static inline s32 Gap(void) {
+static inline s32 Gap(void)
+{
     return (rand() & 0x1F) + 0x14;
 }
 
-void func_801F71E8(Slot *s, Player *pl) {
+void func_801F71E8(Slot *s, Player *pl)
+{
     bool go = s->unk4 == 0 && pl->score > 1000;
 
-    if (go) {
+    if (go)
+    {
         s->unk4 = 1;
         s->pl = pl;
         s->pl->score -= 1000;
@@ -609,74 +747,111 @@ void func_801F71E8(Slot *s, Player *pl) {
         s->unk9 = rand() & 7;
         func_801254DC(&D_801F94AC, 0x650, -0x11A8, 0x898);
         func_801544FC(D_801C34EC->unk496C, &pl->unk1E4, &D_801F94AC);
-    } else if (pl->score <= 1000) {
+    }
+    else if (pl->score <= 1000)
+    {
         func_8010B62C(D_801C34EC->unk6220.vals, 0x60, 0);
         SetSound(0x1D, 0x1D);
         func_8013BDCC(D_801C34F4, 0, 0);
     }
 }
 
-s16 func_801F7358(Slot *s, s16 ang) {
+s16 func_801F7358(Slot *s, s16 ang)
+{
     mathBoundSAngle(&ang);
-    if (ang > 0) {
-        if (ang < 0xFA) {
+    if (ang > 0)
+    {
+        if (ang < 0xFA)
+        {
             ang = 0;
-        } else if (ang < 0x2FA) {
+        }
+        else if (ang < 0x2FA)
+        {
             ang = 0x200;
-        } else if (ang < 0x4FA) {
+        }
+        else if (ang < 0x4FA)
+        {
             ang = 0x400;
-        } else if (ang < 0x6FA) {
+        }
+        else if (ang < 0x6FA)
+        {
             ang = 0x600;
-        } else {
+        }
+        else
+        {
             ang = 0x800;
         }
-    } else if (ang > -0xFA) {
+    }
+    else if (ang > -0xFA)
+    {
         ang = 0;
-    } else if (ang > -0x2FA) {
+    }
+    else if (ang > -0x2FA)
+    {
         ang = -0x200;
-    } else if (ang > -0x4FA) {
+    }
+    else if (ang > -0x4FA)
+    {
         ang = -0x400;
-    } else if (ang > -0x6FA) {
+    }
+    else if (ang > -0x6FA)
+    {
         ang = -0x600;
-    } else {
+    }
+    else
+    {
         ang = 0x800;
     }
     return ang;
 }
 
-void func_801F740C(Slot *s) {
+void func_801F740C(Slot *s)
+{
     s8 a = 0;
     s8 b = 0;
     s32 i;
 
-    for (i = 0; i < 3; i++) {
-        if (s->reel[i].vx == 0 || s->reel[i].vx == 0x600 || s->reel[i].vx == -0x400) {
+    for (i = 0; i < 3; i++)
+    {
+        if (s->reel[i].vx == 0 || s->reel[i].vx == 0x600 || s->reel[i].vx == -0x400)
+        {
             a++;
         }
-        if (s->reel[i].vx == 0x400 || s->reel[i].vx == -0x600 || s->reel[i].vx == -0x200) {
+        if (s->reel[i].vx == 0x400 || s->reel[i].vx == -0x600 || s->reel[i].vx == -0x200)
+        {
             b++;
         }
     }
-    if (a == 3) {
+    if (a == 3)
+    {
         s->unk9 = 3;
-    } else if (a == 2) {
+    }
+    else if (a == 2)
+    {
         s->unk9 = 2;
-    } else if (a == 1) {
+    }
+    else if (a == 1)
+    {
         s->unk9 = 1;
-    } else {
+    }
+    else
+    {
         s->unk9 = 0;
     }
-    if (b == 3) {
+    if (b == 3)
+    {
         s->unk9 = 7;
     }
 }
 
 /* the racers */
 
-void func_801F7538(void) {
+void func_801F7538(void)
+{
     s32 i;
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++)
+    {
         func_801F7778(&D_801F94B8[i], i);
     }
     func_8013CEA0(D_801F9BC8, 0x22);
@@ -694,27 +869,32 @@ void func_801F7538(void) {
     D_801F9BE8[3].vz = 0x4A8;
 }
 
-void func_801F75EC(Obj *obj, s32 kind) {
+void func_801F75EC(Obj *obj, s32 kind)
+{
     s32 idx = obj->hdr.f.unk2 - 1;
 
     func_801F77A0(&D_801F94B8[idx], obj, kind);
 }
 
-void func_801F763C(void) {
+void func_801F763C(void)
+{
     s32 i;
     s32 best;
     s32 min;
     s32 d;
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++)
+    {
         func_801F7910(&D_801F94B8[i]);
     }
     func_8013CF68(D_801F9BC8);
     best = 0;
     min = -1;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         d = func_8013C568(D_801C34F4, &D_801F9BE8[i]);
-        if (d < min || min == -1) {
+        if (d < min || min == -1)
+        {
             min = d;
             best = i;
         }
@@ -725,7 +905,8 @@ void func_801F763C(void) {
     func_8013BDCC(D_801C34F4, 0, 0);
 }
 
-void func_801F7778(Racer *rc, s32 idx) {
+void func_801F7778(Racer *rc, s32 idx)
+{
     rc->idx = idx;
     rc->car2 = 0;
     rc->unk32C = 0;
@@ -736,10 +917,12 @@ void func_801F7778(Racer *rc, s32 idx) {
     rc->unk37C = 0;
 }
 
-void func_801F77A0(Racer *rc, Obj *obj, s32 kind) {
+void func_801F77A0(Racer *rc, Obj *obj, s32 kind)
+{
     bool ready;
 
-    switch (kind) {
+    switch (kind)
+    {
     case 0x14A:
         rc->car2 = dbInitCsForAModel(obj);
         D_801F9BC0[rc->idx] = func_8012A0B8(D_801C34F0, 2, &D_801F94B8[rc->idx], &rc->car2->pos);
@@ -761,21 +944,25 @@ void func_801F77A0(Racer *rc, Obj *obj, s32 kind) {
         break;
     }
     ready = rc->car2 != 0 && rc->unk32C != 0 && rc->unk330 != 0 && rc->unk334 != 0 && rc->unk338 != 0 && rc->unk33C != 0;
-    if (ready) {
+    if (ready)
+    {
         rc->car2->unkC = 0;
         rc->unk35C = 300;
     }
 }
 
-static inline void Shoot(Game *g, s32 type, Vec3 *pos, SVECTOR *rot, s32 kind, s32 owner) {
+static inline void Shoot(Game *g, s32 type, Vec3 *pos, SVECTOR *rot, s32 kind, s32 owner)
+{
     func_8014A344(g->unk496C, type, pos, rot, 0, kind, owner, 0);
 }
 
-static inline s32 Frames(void) {
+static inline s32 Frames(void)
+{
     return func_80178A1C() * 195;
 }
 
-void func_801F7910(Racer *rc) {
+void func_801F7910(Racer *rc)
+{
     Vec3 a;
     Vec3 b;
     SVECTOR r;
@@ -788,9 +975,11 @@ void func_801F7910(Racer *rc) {
     Vec3 *pt;
     Driver *dr;
 
-    if (rc->unk35C != 0) {
+    if (rc->unk35C != 0)
+    {
         rc->unk35C -= func_80178A1C();
-        if (rc->unk35C <= 0) {
+        if (rc->unk35C <= 0)
+        {
             s32 delay;
 
             rc->unk35C = 0;
@@ -806,12 +995,16 @@ void func_801F7910(Racer *rc) {
             rc->unk350 = rc->car2->rot.vz;
             func_80125518(&rc->unk318, 0, 0, 0);
             func_80125518(&rc->unk320, 0, 0, 0);
-            if (rc->unk32C != 0) {
+            if (rc->unk32C != 0)
+            {
                 rc->unk32C->state = 0;
             }
-            if (rc->idx == 0) {
+            if (rc->idx == 0)
+            {
                 delay = 0x1D;
-            } else {
+            }
+            else
+            {
                 delay = 0x1C;
             }
             func_80116204(rc, rc->car2, D_801C34EC->unk3C44, 0x14A, D_801F9BC0[rc->idx], delay);
@@ -823,19 +1016,27 @@ void func_801F7910(Racer *rc) {
             rc->unk340 = 0xEE;
             rc->unk344 = 0x9F;
         }
-    } else if (rc->unk37C != 0) {
-        if (rc->car2->unkC != 0) {
+    }
+    else if (rc->unk37C != 0)
+    {
+        if (rc->car2->unkC != 0)
+        {
             dz = rc->car->pos.vz - rc->unk348;
-            if (dz < -40) {
+            if (dz < -40)
+            {
                 func_801683EC(rc->car2, &rc->contact, 1, &rc->car2->mat, &rc->car2->pos);
-                if (rc->contact.hit) {
+                if (rc->contact.hit)
+                {
                     Focus *f = &D_801C34EC->focus;
                     bool hit = rc->unk2FE == 0 && func_80124A94(D_801C34EC, f->unk18, &id) != 0;
 
-                    if (hit) {
+                    if (hit)
+                    {
                         rc->unk2FE += 2;
                         func_8010FCF0(func_801244FC(D_801C34EC, id), rc->unk2C4);
-                    } else if (rc->unk2E0 <= 0) {
+                    }
+                    else if (rc->unk2E0 <= 0)
+                    {
                         func_801174C8(rc, 0);
                         rc->unk37C = 0;
                         rc->unk35C = 600;
@@ -844,12 +1045,15 @@ void func_801F7910(Racer *rc) {
             }
         }
         func_8013CEBC(D_801F9BC8, &rc->car2->pos, 0);
-        if (rc->unk2E0 <= 0) {
-            if (rc->car2->unkC != 0) {
+        if (rc->unk2E0 <= 0)
+        {
+            if (rc->car2->unkC != 0)
+            {
                 s16 dt;
                 bool fall = rc->unk32C != 0 && rc->unk32C->state == 0;
 
-                if (fall) {
+                if (fall)
+                {
                     rc->car2->unkC = 1;
                     rc->unk2AC = 0;
                     rc->unk32C->state = 1;
@@ -862,148 +1066,204 @@ void func_801F7910(Racer *rc) {
                 dt = func_80178A1C();
                 rc->unk2B4 = rc->unk2B8 * dt + ((func_80178A1C() * -(rc->unk2AC * 18) * rc->unk2AC) >> 12);
                 rc->car2->pos.vz += rc->unk2B4;
-                if (rc->unk280 >> 2 < rc->unk278) {
+                if (rc->unk280 >> 2 < rc->unk278)
+                {
                     rc->unk278 -= rc->unk274 >> 2;
-                    if (rc->unk278 < 0) {
+                    if (rc->unk278 < 0)
+                    {
                         rc->unk278 = 0;
                     }
                 }
                 rc->unk2AC++;
-                if ((rc->unk294 < 0 ? -rc->unk294 : rc->unk294) < 500) {
-                    if (rc->unk294 > 0) {
+                if ((rc->unk294 < 0 ? -rc->unk294 : rc->unk294) < 500)
+                {
+                    if (rc->unk294 > 0)
+                    {
                         t = 3000;
-                    } else {
+                    }
+                    else
+                    {
                         t = -3000;
                     }
                     rc->unk2A0 = func_80176CBC(rc->unk2A0, t, 1);
                     rc->car2->rot.vx = func_80176CBC(rc->car2->rot.vx, 0x2AA, 1);
                     rc->unk300 = 0;
-                } else {
+                }
+                else
+                {
                     rc->unk298 = func_80176CBC(rc->unk298, rc->unk294, 1);
-                    if (rc->unk2AC < 50) {
+                    if (rc->unk2AC < 50)
+                    {
                         rc->car2->rot.vx = func_80176CBC(rc->car2->rot.vx, -0xAA, 3);
-                        if (rc->unk298 > 0) {
+                        if (rc->unk298 > 0)
+                        {
                             rc->rot.vz += 0x16;
-                        } else {
+                        }
+                        else
+                        {
                             rc->rot.vz -= 0x16;
                         }
                         func_8015A05C(&rc->rot, &rc->mat);
-                    } else {
+                    }
+                    else
+                    {
                         rc->car2->rot.vx = func_80176CBC(rc->car2->rot.vx, 0x200, 1);
                     }
                 }
                 func_801181F0(rc);
-                if (rc->unk340 != 0) {
+                if (rc->unk340 != 0)
+                {
                     rc->unk340 -= 3;
-                    if (rc->unk340 < 0) {
+                    if (rc->unk340 < 0)
+                    {
                         rc->unk340 = 0;
                     }
                 }
-                if (rc->unk344 != 0) {
+                if (rc->unk344 != 0)
+                {
                     rc->unk344 -= 2;
-                    if (rc->unk344 < 0) {
+                    if (rc->unk344 < 0)
+                    {
                         rc->unk344 = 0;
                     }
                 }
-            } else {
+            }
+            else
+            {
                 rc->unk37C = 0;
                 rc->unk35C = 600;
             }
-        } else {
-            if (rc->unk2E0 < 5) {
+        }
+        else
+        {
+            if (rc->unk2E0 < 5)
+            {
                 rc->unk2E0 = 5;
             }
             rc->unk360 += func_80178A1C();
             moving = rc->unk66;
-            if (rc->mode == 1) {
-                if (rc->timer >> 2 < rc->unk360) {
-                    if (func_80122F24(D_801C34EC, &rc->car2->pos, 0x960, &d)) {
+            if (rc->mode == 1)
+            {
+                if (rc->timer >> 2 < rc->unk360)
+                {
+                    if (func_80122F24(D_801C34EC, &rc->car2->pos, 0x960, &d))
+                    {
                         rc->unk360 = rc->timer + 1;
                     }
                 }
-                if (rc->unk360 > rc->timer) {
+                if (rc->unk360 > rc->timer)
+                {
                     dr = func_8012468C(D_801C34EC, &rc->car2->pos, rc->target);
 
-                    if (dr != 0) {
+                    if (dr != 0)
+                    {
                         rc->target = dr->target;
                         func_801F903C(rc, 2);
-                    } else {
+                    }
+                    else
+                    {
                         rc->target = 0;
                         func_801F903C(rc, 0);
                     }
                 }
                 func_800FECB4(rc->path, &rc->car2->pos, rc->unk58, rc->unk8);
                 rc->car2->rot.vz = func_80176C1C(rc->car2->rot.vz, rc->unk1C, 1);
-                if (rc->car2->rot.vx != 0) {
+                if (rc->car2->rot.vx != 0)
+                {
                     rc->car2->rot.vx = func_80176C1C(rc->car2->rot.vx, 0, 1);
                 }
-                if (rc->car2->rot.vy != 0) {
+                if (rc->car2->rot.vy != 0)
+                {
                     rc->car2->rot.vy = func_80176C1C(rc->car2->rot.vy, 0, 1);
                 }
-                if (rc->unk298 != 0) {
+                if (rc->unk298 != 0)
+                {
                     rc->unk298 = func_80176CBC(rc->unk298, 0, 5);
                 }
-                if (rc->unk29C != 0) {
+                if (rc->unk29C != 0)
+                {
                     rc->unk29C = func_80176CBC(rc->unk29C, 0, 5);
                 }
                 rc->unk376 = 0;
                 rc->unk378 = 0;
                 rc->unk374 = 0;
-                if (rc->unk278 != 0) {
+                if (rc->unk278 != 0)
+                {
                     rc->unk278 -= rc->unk274;
-                    if (rc->unk278 < 0) {
+                    if (rc->unk278 < 0)
+                    {
                         rc->unk278 = 0;
                     }
-                } else if (rc->car2->pos.vz < 1000) {
+                }
+                else if (rc->car2->pos.vz < 1000)
+                {
                     rc->car2->pos.vz += 4;
                 }
                 func_801181F0(rc);
-            } else {
+            }
+            else
+            {
                 func_80125464(&rc->car2->rot, &rc->rot);
                 func_80125490(&rc->car2->mat, &rc->mat);
-                if (rc->mode == 2) {
+                if (rc->mode == 2)
+                {
                     d = 0x7FFF;
                     u = 0x800;
-                    if (rc->unk360 < rc->timer) {
+                    if (rc->unk360 < rc->timer)
+                    {
                         t = func_8015A62C(rc->target->pos.vx - rc->car2->pos.vx, rc->target->pos.vy - rc->car2->pos.vy);
                         t = rc->car2->rot.vz - t;
                         mathBoundAngle(&t);
-                        if ((t < 0 ? -t : t) < 0x200) {
+                        if ((t < 0 ? -t : t) < 0x200)
+                        {
                             func_801241AC(&rc->car2->pos, rc->unk278 >> 6, rc->target, &a);
                             func_80125050(&rc->car2->pos, &a, &b);
                             u = func_8015A62C(a.vx - rc->car2->pos.vx, a.vy - rc->car2->pos.vy);
                             u = rc->rot.vz - u;
                             mathBoundAngle(&u);
-                            if (rc->unk37F != 0) {
+                            if (rc->unk37F != 0)
+                            {
                                 u >>= 2;
                             }
-                            if ((u < 0 ? -u : u) < 0x155 || (t < 0 ? -t : t) < 0x155) {
+                            if ((u < 0 ? -u : u) < 0x155 || (t < 0 ? -t : t) < 0x155)
+                            {
                                 s32 d2;
 
                                 d = func_801250C8(&rc->car2->pos, &a);
                                 d2 = func_801250C8(&rc->car2->pos, &rc->target->pos);
-                                if (d2 < d) {
+                                if (d2 < d)
+                                {
                                     d = d2;
                                 }
                             }
-                            if (rc->unk37F != 0) {
-                                if (rc->unk37E == 0) {
-                                    if (rc->unk370 != 0) {
+                            if (rc->unk37F != 0)
+                            {
+                                if (rc->unk37E == 0)
+                                {
+                                    if (rc->unk370 != 0)
+                                    {
                                         rc->unk1C = func_8015A62C(rc->target->pos.vx - rc->car2->pos.vx, rc->target->pos.vy - rc->car2->pos.vy);
                                         t = rc->unk1C - rc->car2->rot.vz;
-                                        if ((t < 0 ? -t : t) < 0x22) {
+                                        if ((t < 0 ? -t : t) < 0x22)
+                                        {
                                             rc->car2->rot.vz = rc->car2->rot.vz + t;
-                                        } else if (t > 0) {
+                                        }
+                                        else if (t > 0)
+                                        {
                                             rc->car2->rot.vz += 0x22;
-                                        } else {
+                                        }
+                                        else
+                                        {
                                             rc->car2->rot.vz -= 0x22;
                                         }
                                         rc->unk370--;
-                                        if (rc->unk370 <= 0) {
+                                        if (rc->unk370 <= 0)
+                                        {
                                             func_80125130(&b, &a);
                                             t = rc->car2->rot.vx - a.vx;
                                             mathBoundAngle(&t);
-                                            if ((t < 0 ? -t : t) < 0x71) {
+                                            if ((t < 0 ? -t : t) < 0x71)
+                                            {
                                                 b.vx = 0;
                                                 b.vy = 0x50;
                                                 b.vz = 0;
@@ -1015,7 +1275,9 @@ void func_801F7910(Racer *rc) {
                                                 rc->unk360 *= 2;
                                             }
                                         }
-                                    } else if ((u < 0 ? -u : u) < 0xE3) {
+                                    }
+                                    else if ((u < 0 ? -u : u) < 0xE3)
+                                    {
                                         rc->unk370 = 5;
                                     }
                                 }
@@ -1023,52 +1285,74 @@ void func_801F7910(Racer *rc) {
                         }
                     }
                     dz = rc->car->pos.vz - rc->unk348;
-                    if (d < 0xAF0) {
-                        if (dz > 40) {
+                    if (d < 0xAF0)
+                    {
+                        if (dz > 40)
+                        {
                             rc->unk1E = ((dz / 8) << 12) / 360;
-                            if (rc->unk1E > 0x155) {
+                            if (rc->unk1E > 0x155)
+                            {
                                 rc->unk1E = 0x155;
                             }
-                        } else {
+                        }
+                        else
+                        {
                             rc->unk1E = 0;
-                            if (dz < 0) {
+                            if (dz < 0)
+                            {
                                 rc->car2->pos.vz = rc->unk348;
                             }
                         }
-                        if (d < 0x640) {
+                        if (d < 0x640)
+                        {
                             rc->unk37F = 1;
                         }
-                    } else if (dz < 0) {
+                    }
+                    else if (dz < 0)
+                    {
                         rc->car2->pos.vz = rc->unk348;
                     }
-                    if (rc->unk37F != 0) {
-                        if (d > 0x960) {
+                    if (rc->unk37F != 0)
+                    {
+                        if (d > 0x960)
+                        {
                             rc->unk37F = 0;
                             rc->unk27C = 0x3C;
                             func_80117F80(rc);
-                            if (rc->unk360 < rc->timer - 180) {
+                            if (rc->unk360 < rc->timer - 180)
+                            {
                                 rc->unk360 = rc->timer - 180;
                             }
                             pt = &rc->path->pts[rc->unk58].pos;
-                            if (rc->unk360 < rc->timer - 180) {
+                            if (rc->unk360 < rc->timer - 180)
+                            {
                                 rc->unk360 = rc->timer - 180;
                             }
-                        } else {
-                            if (rc->unk36C != 0) {
+                        }
+                        else
+                        {
+                            if (rc->unk36C != 0)
+                            {
                                 rc->unk36C -= func_80178A1C();
-                                if (rc->unk36C < 0) {
+                                if (rc->unk36C < 0)
+                                {
                                     rc->unk36C = 0;
                                 }
-                            } else {
+                            }
+                            else
+                            {
                                 func_80125050(&rc->car2->pos, &rc->target->pos, &b);
                                 func_80125130(&b, &a);
                                 r.vx = rc->unk37A = func_80176C1C(rc->unk37A, a.vx, 3);
                                 r.vy = 0;
                                 r.vz = rc->car2->rot.vz + rc->unk374;
                                 mathBoundSAngle(&r.vz);
-                                if (rc->unk380 != 0) {
+                                if (rc->unk380 != 0)
+                                {
                                     b.vx = -0x18;
-                                } else {
+                                }
+                                else
+                                {
                                     b.vx = 0x18;
                                 }
                                 rc->unk380 = rc->unk380 == 0;
@@ -1080,34 +1364,49 @@ void func_801F7910(Racer *rc) {
                                 rc->unk36C = 7;
                             }
                             rc->unk280 = func_80123694(D_801C34EC, rc->target) << 6;
-                            if (rc->unk27C * Frames() / 1000 << 6 < rc->unk280) {
+                            if (rc->unk27C * Frames() / 1000 << 6 < rc->unk280)
+                            {
                                 rc->unk280 = rc->unk27C * Frames() / 1000 << 6;
-                            } else if (rc->unk280 < func_80178A1C() * 5850 / 1000 << 6) {
+                            }
+                            else if (rc->unk280 < func_80178A1C() * 5850 / 1000 << 6)
+                            {
                                 rc->unk280 = func_80178A1C() * 5850 / 1000 << 6;
                             }
-                            if (rc->unk278 > rc->unk280) {
+                            if (rc->unk278 > rc->unk280)
+                            {
                                 rc->unk278 -= rc->unk274;
-                            } else if (rc->unk278 < rc->unk280) {
+                            }
+                            else if (rc->unk278 < rc->unk280)
+                            {
                                 rc->unk278 += rc->unk274;
                             }
                         }
                     }
                     rc->car2->rot.vx = func_80176C1C(rc->car2->rot.vx, rc->unk1E, 3);
                     func_80100630(rc);
-                    if (rc->unk37F == 0) {
-                        if (rc->unk360 > rc->timer && moving) {
-                            if (rc->unk66 == 0) {
-                                if (rc->unk381 != 0) {
+                    if (rc->unk37F == 0)
+                    {
+                        if (rc->unk360 > rc->timer && moving)
+                        {
+                            if (rc->unk66 == 0)
+                            {
+                                if (rc->unk381 != 0)
+                                {
                                     dr = func_8012468C(D_801C34EC, &rc->car2->pos, 0);
-                                } else {
+                                }
+                                else
+                                {
                                     dr = 0;
                                 }
-                                if (dr != 0) {
-                                    if (rc->unk37E == 0) {
+                                if (dr != 0)
+                                {
+                                    if (rc->unk37E == 0)
+                                    {
                                         u = func_8015A62C(rc->target->pos.vx - rc->car2->pos.vx, rc->target->pos.vy - rc->car2->pos.vy);
                                         u = rc->car2->rot.vz - u;
                                         mathBoundAngle(&u);
-                                        if ((u < 0 ? -u : u) > 0x400) {
+                                        if ((u < 0 ? -u : u) > 0x400)
+                                        {
                                             func_800FFB58(rc, rc->unk5A);
                                             rc->unk66 = 1;
                                             func_800FF9C8(rc);
@@ -1115,23 +1414,32 @@ void func_801F7910(Racer *rc) {
                                     }
                                     rc->target = dr->target;
                                     func_801F903C(rc, 2);
-                                } else {
+                                }
+                                else
+                                {
                                     rc->target = 0;
                                     func_801F903C(rc, 0);
                                 }
                             }
                         }
                     }
-                } else {
+                }
+                else
+                {
                     func_80100630(rc);
-                    if (rc->unk360 > rc->timer && moving) {
-                        if (rc->unk66 == 0) {
+                    if (rc->unk360 > rc->timer && moving)
+                    {
+                        if (rc->unk66 == 0)
+                        {
                             dr = func_8012468C(D_801C34EC, &rc->car2->pos, rc->target);
 
-                            if (dr != 0) {
+                            if (dr != 0)
+                            {
                                 rc->target = dr->target;
                                 func_801F903C(rc, 2);
-                            } else {
+                            }
+                            else
+                            {
                                 rc->target = 0;
                                 func_801F903C(rc, 1);
                             }
@@ -1142,35 +1450,49 @@ void func_801F7910(Racer *rc) {
                     bool swerve = rc->unk66 != 0 && rc->unk67 != 0;
                     bool slow;
 
-                    if (swerve) {
+                    if (swerve)
+                    {
                         t = -0x71;
-                    } else if (rc->unk37F != 0) {
+                    }
+                    else if (rc->unk37F != 0)
+                    {
                         func_80125050(&rc->car2->pos, &rc->target->pos, &b);
                         func_80125130(&b, &a);
                         t = a.vx;
-                    } else if (rc->unk278 > rc->unk280) {
+                    }
+                    else if (rc->unk278 > rc->unk280)
+                    {
                         t = 0x71;
-                    } else {
+                    }
+                    else
+                    {
                         t = 0x1C7 - rc->unk278 * 0x155 / rc->unk280;
                     }
                     rc->unk376 = func_80176C1C(rc->unk376, t, 3);
                     u = rc->car2->rot.vz - rc->unk1C;
                     mathBoundAngle(&u);
                     t = u * 0x2AA / 1024;
-                    if (t > 0x2AA) {
+                    if (t > 0x2AA)
+                    {
                         t = 0x2AA;
-                    } else if (t < -0x2AA) {
+                    }
+                    else if (t < -0x2AA)
+                    {
                         t = -0x2AA;
                     }
                     slow = rc->unk67 != 0 && rc->unk280 != 0 && rc->unk278 < rc->unk280;
-                    if (slow) {
+                    if (slow)
+                    {
                         t = t * rc->unk278 / rc->unk280;
                     }
                     rc->unk378 = func_80176C1C(rc->unk378, t, 3);
-                    if (rc->unk37F != 0) {
+                    if (rc->unk37F != 0)
+                    {
                         t = func_8015A62C(rc->target->pos.vx - rc->car2->pos.vx, rc->target->pos.vy - rc->car2->pos.vy) - rc->car2->rot.vz;
                         mathBoundAngle(&t);
-                    } else {
+                    }
+                    else
+                    {
                         t = 0;
                     }
                     rc->unk374 = func_80176C1C(rc->unk374, t, 3);
@@ -1180,7 +1502,8 @@ void func_801F7910(Racer *rc) {
                 }
             }
             func_8015A05C(&rc->car2->rot, &rc->car2->mat);
-            if (moving && rc->unk66 == 0) {
+            if (moving && rc->unk66 == 0)
+            {
                 pt = &rc->path->pts[rc->unk58].pos;
                 rc->unk348 = pt->vz - 400;
                 rc->unk34C = 0;
@@ -1189,26 +1512,35 @@ void func_801F7910(Racer *rc) {
         rc->unk350 = rc->car2->rot.vz;
         rc->unk318.vz += rc->unk340;
         mathBoundSAngle(&rc->unk318.vz);
-        if (rc->unk32C != 0) {
-            if (rc->unk32C->state) {
+        if (rc->unk32C != 0)
+        {
+            if (rc->unk32C->state)
+            {
                 func_8015A05C(&rc->unk318, &rc->unk334->mat);
-            } else {
+            }
+            else
+            {
                 func_8015A05C(&rc->unk318, &rc->unk330->mat);
             }
             rc->unk320.vx += rc->unk344;
             mathBoundSAngle(&rc->unk320.vx);
-            if (rc->unk32C->state) {
+            if (rc->unk32C->state)
+            {
                 func_8015A05C(&rc->unk320, &rc->unk33C->mat);
-            } else {
+            }
+            else
+            {
                 func_8015A05C(&rc->unk320, &rc->unk338->mat);
             }
         }
     }
 }
 
-void func_801F903C(Racer *rc, s32 mode) {
+void func_801F903C(Racer *rc, s32 mode)
+{
     rc->mode = mode;
-    if (rc->mode == 2) {
+    if (rc->mode == 2)
+    {
         rc->unk54 = 0x12;
         rc->timer = 600;
         rc->unk27C = 0x52;
@@ -1218,13 +1550,19 @@ void func_801F903C(Racer *rc, s32 mode) {
         rc->unk37F = 0;
         rc->dest = &rc->target->pos;
         rc->unk37A = 0xE3;
-    } else {
-        if (rc->mode == 1) {
+    }
+    else
+    {
+        if (rc->mode == 1)
+        {
             rc->timer = 0x4B0;
-        } else {
+        }
+        else
+        {
             rc->timer = 0xE10;
         }
-        if (rc->unk381 != 0) {
+        if (rc->unk381 != 0)
+        {
             rc->timer = 0xA8C;
         }
         rc->unk27C = (rand() & 0x1F) + 0x32;
@@ -1232,7 +1570,8 @@ void func_801F903C(Racer *rc, s32 mode) {
         rc->unk54 = 0xF;
     }
     rc->unk360 = 0;
-    if (rc->unk381 == 0) {
+    if (rc->unk381 == 0)
+    {
         rc->timer += rand() & 0x3FF;
     }
 }

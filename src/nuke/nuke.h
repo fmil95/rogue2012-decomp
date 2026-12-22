@@ -6,7 +6,8 @@
 /* NUKE.BIN: types, prototypes and external globals */
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 void func_8010B62C(void *, s32, s32);
@@ -62,18 +63,21 @@ s32 func_80176CBC(s32, s32, s32);
 s16 func_80178A1C(void);
 s32 func_80178A70(void);
 
-struct PathPt {
+struct PathPt
+{
     Vec3 pos;
     u8 padC[0x1C - 0xC];
     s8 kind;
     u8 pad1D[0x20 - 0x1D];
 };
 
-struct Path {
+struct Path
+{
     PathPt *pts;
 };
 
-struct Driver {
+struct Driver
+{
     s32 active;
     s32 unk4;
     u8 unk8[8];
@@ -105,7 +109,8 @@ struct Driver {
 };
 
 /* one contact of func_801683EC */
-struct Hit {
+struct Hit
+{
     s32 hit;
     Vec3 n;
     s32 depth;
@@ -114,19 +119,22 @@ struct Hit {
     s16 id;
 };
 
-struct Contact {
+struct Contact
+{
     s32 unk0;
     Hit hits[12];
     u8 pad184[0x188 - 0x184];
 };
 
 /* an animation player (func_80179B68 / func_80179C1C / func_80179F50) */
-struct AnimDef {
+struct AnimDef
+{
     u8 pad0[0x12];
     u8 id;
 };
 
-struct Anim {
+struct Anim
+{
     AnimDef *def;
     u8 pad4[0x1F8 - 0x4];
     s32 time; /* frame << 5 */
@@ -134,13 +142,15 @@ struct Anim {
 };
 
 /* a sine wobble: val = sin(frame << freq) >> shift */
-struct Wave {
+struct Wave
+{
     s32 val;
     s32 shift;
     s32 freq;
 };
 
-struct Boss : Listener, Driver {
+struct Boss : Listener, Driver
+{
     u8 unk78;
     u8 unk79;
     u8 unk7A;
@@ -244,7 +254,8 @@ void func_80108D60(Stats *, s32, Vec3 *, s32, s32);
 void func_801FA148(Boss *b, s32 a1, s32 dmg, s32 a3);
 
 /* camera shake request */
-struct Shake {
+struct Shake
+{
     SVECTOR v;
     s16 unk8;
     s16 unkA;
@@ -261,7 +272,8 @@ Player *func_801129F4(Vec3 *, MATRIX *, Vec3 *, s32);
 void func_8013E77C(Vec3 *, MATRIX *, s32, s32);
 
 /* what func_8016A274 found at a point */
-struct Probe {
+struct Probe
+{
     u8 hit;
     u8 who; /* player */
     u16 id;
@@ -284,7 +296,8 @@ Car *func_80123940(Game *, Player *, s32, Vec3 *, SVECTOR *);
 
 void func_8013C9C0(s32, s32, Vec3 *, s32);
 
-struct Tower : Listener {
+struct Tower : Listener
+{
     s8 hp;
     u8 unk5; /* falling */
     s16 unk6; /* timer */
@@ -296,7 +309,8 @@ struct Tower : Listener {
     Car *car;
 };
 
-struct Door : Listener {
+struct Door : Listener
+{
     u8 unk4[3]; /* opening */
     u8 unk7[3]; /* open */
     s8 sel;

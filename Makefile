@@ -66,7 +66,7 @@ CPP_FILES := $(shell find src -name '*.cpp')
 S_FILES   := $(shell find asm -name '*.s' -not -path '*/nonmatchings/*') $(shell find src -name '*.s')
 O_FILES   := $(CPP_FILES:%.cpp=$(BUILD)/%.o) $(S_FILES:%.s=$(BUILD)/%.o)
 
-.PHONY: all setup check-psyq44 check clean
+.PHONY: all setup check-psyq44 check clean format
 all: check
 
 setup:
@@ -112,6 +112,10 @@ check: $(foreach t,$(TARGETS),$(BUILD)/$(t))
 	@for t in $(TARGETS); do \
 	  cmp $(BUILD)/$$t disk/us/$$t && echo "$$t: OK" || { echo "$$t: MISMATCH"; exit 1; }; \
 	done
+
+# Allman braces and indentation for our own sources (.clang-format); it changes no code
+format:
+	.venv/bin/clang-format -i --style=file $(shell find src -name '*.cpp' -o -name '*.h') include/game.h
 
 clean:
 	rm -rf $(BUILD)

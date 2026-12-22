@@ -95,7 +95,7 @@ edges now follow. When you add or move a variable:
 - initialised variables and string literals are laid out in the order the compiler reads them; variables of 8 bytes or
   less go to `.sdata` (reached through `$gp`), the rest to `.data`;
 - variables without an initial value come after those, in the order they are first *declared*, so the order of the
-  `extern` lines in `src/main/main.h` and `include/game.h` matters (they are sorted by address);
+  `extern` lines in the file's header (and in `include/game.h`) matters (they are sorted by address);
 - `static` variables without an initial value go to `.sbss` (8 bytes or less) or `.bss`.
 
 **Hand-written assembly is kept as asm in `src/`.** The near-polygon pass (`renderNearPolys`, `renderNearSplitTri`,
@@ -120,11 +120,13 @@ side on random inputs in an emulator, not in the game. Things to know:
 archives and finds their objects in the executable (immediates and jump targets masked, whole objects first, then
 single exported functions, then opcode similarity for older builds). The result is `config/SLUS_006.43.sdk.tsv`:
 481 functions **confirmed** (libgpu 75, libgte 61, libcd 64, libsnd 61, libapi 50, libspu 47, libetc 28, libpad 33,
-libc 18, libcard 17, libcomb 16, libgs 6, libmcrd 2, libsn 1, `8mbyte.obj` 2) and 26 **likely** (a short object found
-in several places, or another build of an SDK function). The 20 rows with `layout` in the match column were added by
+libc 18, libcard 17, libcomb 16, libgs 6, libmcrd 2, libsn 1, `8mbyte.obj` 2) and 22 **likely** (a short object found
+in several places, or another build of an SDK function). Three more look like library code only because they are so
+short, and are marked `game`: `func_80147724` calls the game's own `func_80147764`, and `func_80178A00` and
+`func_80178A70` return variables of `timer.cpp`. The 20 rows with `layout` in the match column were added by
 hand: an older build of an object whose functions follow each other in the same order as in the SDK (`PADPORTD` and
 `PADSEQD` of libpad, `EVENT` of libcd, `CRES`, `DECRES`), or a short object next to one that is confirmed. Regenerating
-the table drops them, so put them back. Nearly all are identical to the 4.3 build. Confirmed functions
+the table drops them and the `game` marks, so put them back. Nearly all are identical to the 4.3 build. Confirmed functions
 with a unique SDK name carry it (`SetRCnt`, `CdGetToc2`, `SsSeqCalledTbyT`, ...). Library objects also sit between
 the engine's own files (it was linked with the libraries it uses next to it): each run of them is an `sdk_*` segment. `make` runs `tools/check_sdk.py`, which fails if a confirmed library function is written as C.
 To regenerate the table:
@@ -182,6 +184,7 @@ functions. Being library code, it stays as asm (`asm/movie/`) and has nothing to
 ```
 make setup     # split the ROM files into asm/ and linker/ (re-run after editing config/*.yaml)
 make           # build and compare every binary against disk/us (prints "<file>: OK")
+make format    # Allman braces and indentation for all the sources
 .venv/bin/python tools/asm-differ/diff.py -mw func_800F0180   # diff and watch a function
 .venv/bin/python tools/asm-differ/diff.py -mw -t SHELL.BIN func_801F6BCC   # an overlay function
 ```
@@ -190,6 +193,15 @@ Matching: replace an `INCLUDE_ASM` in `src/<main|shell|memc|a51|...>/*.cpp` with
 Each overlay `.cpp` includes its own header (`src/<overlay>/<overlay>.h`) holding the overlay's structs,
 prototypes and `extern` declarations; the `.cpp` keeps the global definitions (their order sets the `.data`/`.bss`
 layout), static inlines, macros and functions.
+In `src/main` each `.cpp` has a header of the same name with what it defines: its prototypes, its variables, and the
+types and macros nothing else uses. A `.cpp` includes its own header and those of the files it calls. What several
+files share is in `main.h` (or `include/game.h`, if the overlays use it too). Besides: `overlay.h` also
+has the functions the game calls in the loaded overlay, `sdk.h` the Sony functions
+that the SDK's headers leave out, `render.h` the helpers of the C renderers.
+The code builds without warnings, with and without `NON_MATCHING`; call a function through its real prototype and cast
+where the types differ.
+Style: Allman braces, four spaces. `make format` applies it to all of `src/` (clang-format with `.clang-format`; it is
+in `requirements.txt`).
 Permuter: `tools/permuter_cc.sh` is the compile command (`compiler_type = "gcc"`) for `SLUS_006.43`; add `--overlay`
 for a level overlay. It compiles the permuter's plain-C `base.c` with the PsyQ 4.4 C++ front end inside `extern "C"`,
 so write `base.c` without the `extern "C"` wrapper of the `.cpp` file.

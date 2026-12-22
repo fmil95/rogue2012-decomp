@@ -1,6 +1,31 @@
-#include "main.h"
+#include "game_mode.h"
+#include "camera.h"
+#include "debris.h"
+#include "engine_a.h"
+#include "engine_anim.h"
+#include "engine_c.h"
+#include "engine_draw.h"
+#include "engine_font.h"
+#include "engine_hit.h"
+#include "engine_interp.h"
+#include "engine_math.h"
+#include "engine_render.h"
+#include "game_c.h"
+#include "game_main.h"
+#include "hud.h"
+#include "link_events.h"
+#include "link_packet.h"
+#include "link_session.h"
+#include "overlay.h"
+#include "particles.h"
+#include "sdk.h"
+#include "timer.h"
+#include "trails.h"
+#include "view.h"
+#include "world.h"
 
-extern "C" {
+extern "C"
+{
 
 s32 D_801C3370 = 0;
 s32 D_801C3374 = 0;
@@ -34,13 +59,15 @@ static LightFile D_801CBD90;
 static Car *D_801CC590[18][2];
 static s32 D_801CC620[18][2];
 
-void func_80132060(void) {
+void func_80132060(void)
+{
     func_8016D08C();
     func_8017942C();
     func_8016BE08(0);
 }
 
-s32 func_80132090(void) {
+s32 func_80132090(void)
+{
     char state[16];
     LinkMsg msg;
     s32 count;
@@ -64,34 +91,44 @@ s32 func_80132090(void) {
     func_8016BE08(1);
     t0 = GetCurTics();
     D_801C380C = D_801CBB78;
-    if (D_801C3378 != 0) {
+    if (D_801C3378 != 0)
+    {
         D_801C3810 = D_801CBC78;
     }
     rtClearScheduledEvents();
     func_80178A80(1);
     func_8011EE48(D_801C34EC);
     func_8016D098();
-    if (link != 0) {
+    if (link != 0)
+    {
         D_801C32F8 = 0;
-        if (link == 1) {
+        if (link == 1)
+        {
             msg.m.op = 4;
             func_8012D1AC(&msg, 4);
             func_8012D290(msg.b, 4);
-        } else {
+        }
+        else
+        {
             func_8012D290(msg.b, 4);
             msg.m.op = 4;
             func_8012D1AC(&msg, 4);
         }
         D_801C32F8 = 1;
     }
-    if (D_801C34EC->unk7D8 == 3) {
+    if (D_801C34EC->unk7D8 == 3)
+    {
         D_801C337C = 15;
-    } else {
+    }
+    else
+    {
         D_801C337C = 20;
     }
-    while (rtUpdateScheduledEvents() == 0) {
+    while (rtUpdateScheduledEvents() == 0)
+    {
         p = D_801CBB78;
-        if (D_801C380C == p) {
+        if (D_801C380C == p)
+        {
             p++;
         }
         db = p;
@@ -99,16 +136,21 @@ s32 func_80132090(void) {
         D_801C380C = db;
         ClearOTagR((u_long *)db->ot, 0x600);
         func_8016BB9C();
-        if (link != 0) {
+        if (link != 0)
+        {
             func_8012D80C();
             func_8013ACCC();
             func_8013AA08(0, db);
         }
-        if (D_801C3818 != 0) {
-            if (D_801C3378 != 0 && (e = &D_801C34EC->unk6220)->vals[0xEA] == 1) {
+        if (D_801C3818 != 0)
+        {
+            if (D_801C3378 != 0 && (e = &D_801C34EC->unk6220)->vals[0xEA] == 1)
+            {
                 fontSetColor(1, 200, 200, 50);
                 func_80167620(1, 80, 100, D_801CBD78, (TextPrims *)D_801C380C);
-            } else {
+            }
+            else
+            {
                 fontSetColor(0, 200, 200, 50);
                 func_80167620(0, 160, 100, D_801CBD78, (TextPrims *)D_801C380C);
             }
@@ -124,7 +166,8 @@ s32 func_80132090(void) {
         func_8013ED18();
         func_801277B4();
         mode = D_801C34EC->unk12688;
-        switch (mode) {
+        switch (mode)
+        {
         case 7:
             func_801F8374(timerGetFrameTicks());
             break;
@@ -148,10 +191,12 @@ s32 func_80132090(void) {
         renderFlipFrame();
         func_8016DA7C(db, 0);
         func_8012E7D4();
-        if (D_801C3378 != 0) {
+        if (D_801C3378 != 0)
+        {
             {
                 RenderFrame *q = D_801CBC78;
-                if (D_801C3810 == q) {
+                if (D_801C3810 == q)
+                {
                     q++;
                 }
                 D_801C3810 = q;
@@ -160,7 +205,8 @@ s32 func_80132090(void) {
             D_801C3814 = SetSp(0x1F8003FC);
             func_80179064(1);
             D_801C3810->unk8 = db->unk8;
-            if (func_8013A06C() != 0) {
+            if (func_8013A06C() != 0)
+            {
                 func_8013AA08(1, D_801C3810);
             }
             func_8010B5BC((Hud *)&D_801C34EC->unk6220, 1);
@@ -180,27 +226,39 @@ s32 func_80132090(void) {
             func_8013E2D0(D_801C3810);
             func_8016DA7C(D_801C3810, 1);
         }
-        if (D_801C34EC->unk7D8 == 0) {
-            if (--blink <= 0) {
+        if (D_801C34EC->unk7D8 == 0)
+        {
+            if (--blink <= 0)
+            {
                 blink = 16;
             }
-            if (blink < 8) {
+            if (blink < 8)
+            {
                 fontSetColor(0, 255, 50, 50);
-            } else {
+            }
+            else
+            {
                 fontSetColor(0, 100, 50, 50);
             }
             func_80167620(0, 160, 40, "DEMO", (TextPrims *)db);
         }
-        if (link != 0) {
-            if (frame < 4) {
+        if (link != 0)
+        {
+            if (frame < 4)
+            {
                 frame++;
-            } else {
+            }
+            else
+            {
                 frame = -4000;
             }
-            if (link == 1) {
+            if (link == 1)
+            {
                 func_8012D78C();
                 func_8012D45C();
-            } else {
+            }
+            else
+            {
                 func_8012D45C();
                 func_8012D78C();
             }
@@ -208,15 +266,18 @@ s32 func_80132090(void) {
         DrawSync(0);
         func_801701E4(timerGetFrameTicks());
         GetCurTics();
-        if (D_801C34EC->unk7D8 != 0) {
+        if (D_801C34EC->unk7D8 != 0)
+        {
             func_801327B8(&count, (s32 *)state);
         }
         VSync(0);
-        if (link != 0 && frame == 3) {
+        if (link != 0 && frame == 3)
+        {
             func_8012D3D0();
         }
         goto pace;
-        do {
+        do
+        {
             VSync(0);
         pace:;
         } while (D_801C337C < timerTicsToFrameRate(GetCurTics() - t0));
@@ -228,7 +289,8 @@ s32 func_80132090(void) {
         PutDrawEnv(&db->draw);
         PutDispEnv(&db->disp);
         DrawOTag((u_long *)db->ot + 0x5FF);
-        switch (D_801C3378) {
+        switch (D_801C3378)
+        {
         case 0:
             break;
         case 1:
@@ -250,13 +312,15 @@ s32 D_801C3388 = 0;
 s32 D_801C338C = 0;
 s32 D_801C3390 = 0;
 
-static inline void set_music_volume(s32 v) {
+static inline void set_music_volume(s32 v)
+{
     D_801C36C0 = v < D_801C36D8 ? v : D_801C36D8;
     D_801C36C0 = v < D_801C36DC ? D_801C36DC : v;
     ((void (*)(s32, s32, s32))SsSetSerialVol)(0, (s16)D_801C36C0, (s16)D_801C36C0);
 }
 
-void func_801327B8(s32 *result, s32 *start) {
+void func_801327B8(s32 *result, s32 *start)
+{
     s32 held[4];
     s32 res;
     s32 i;
@@ -268,119 +332,156 @@ void func_801327B8(s32 *result, s32 *start) {
 
     memset(held, 0, 16);
     res = -1;
-    s32 ok[4] = { -1, -1, -1, -1 };
+    s32 ok[4] = {-1, -1, -1, -1};
     i = 0;
-    while (1) {
-        if (i >= D_801C34EC->unk12728) {
+    while (1)
+    {
+        if (i >= D_801C34EC->unk12728)
+        {
             break;
         }
         off = i * 0x8B8 + 0xB788;
-        if (*(u8 *)((u8 *)D_801C34EC + off + 140) != 0) {
+        if (*(u8 *)((u8 *)D_801C34EC + off + 140) != 0)
+        {
             i++;
             continue;
         }
-        if (func_8016C10C(i) == 0) {
+        if (func_8016C10C(i) == 0)
+        {
             want = 0;
-            if (func_8013A06C() == 2) {
+            if (func_8013A06C() == 2)
+            {
                 want = (u32)func_80132EC8() < 20;
             }
-            if (want == 0) {
+            if (want == 0)
+            {
                 ok[i] = 1;
                 held[i] = 1;
             }
             i++;
             continue;
         }
-        if (D_801C381C <= 0) {
+        if (D_801C381C <= 0)
+        {
             held[i] = func_8016B6DC(0x800, i);
-        } else {
+        }
+        else
+        {
             D_801C381C--;
         }
-        if (func_8016B6DC(0x100, i) != 0 && held[i] != 0) {
+        if (func_8016B6DC(0x100, i) != 0 && held[i] != 0)
+        {
             held[i] = 0;
-            if (start[i] == 0) {
+            if (start[i] == 0)
+            {
                 start[i] = GetCurTics();
-            } else if ((u32)(GetCurTics() - start[i]) > 12000000) {
+            }
+            else if ((u32)(GetCurTics() - start[i]) > 12000000)
+            {
                 func_80132060();
                 func_80132CF4(3, 0);
-            } else {
+            }
+            else
+            {
                 dt = GetCurTics() - start[i];
                 sprintf(D_801CBD78, "Reset in %ld second(s)", (12000000 - dt) / 4000000 + 1);
                 D_801C3818 = 1;
             }
-        } else {
+        }
+        else
+        {
             start[i] = 0;
         }
         i++;
     }
     i = 0;
-    while (1) {
-        if (i >= D_801C34EC->unk12728) {
+    while (1)
+    {
+        if (i >= D_801C34EC->unk12728)
+        {
             break;
         }
-        if (res >= 0) {
+        if (res >= 0)
+        {
             break;
         }
         want = 0;
-        if (func_80132C78(i, held[i]) != 0) {
+        if (func_80132C78(i, held[i]) != 0)
+        {
             want = *result == 0;
         }
-        if (want != 0) {
+        if (want != 0)
+        {
             func_8013BED8(D_801C34F4, 0);
             D_801C34F8->stop(0);
             set_music_volume(0);
             res = func_8013A07C(i, ok[i]);
             D_801C381C = 10;
-            if (func_8013A06C() != 0) {
+            if (func_8013A06C() != 0)
+            {
                 func_8012DB5C();
             }
         }
         i++;
     }
-    if (res == 0) {
+    if (res == 0)
+    {
         D_801C34F8->resume(0);
         vb = func_8013B594();
         v = D_801C34EC->unk12688;
         set_music_volume(vb * func_8013C98C(D_801C34F4, v) / 127);
     }
-    if (res == 1) {
+    if (res == 1)
+    {
         func_80132060();
         func_80132CF4(3, 0);
-    } else if (res == 2) {
+    }
+    else if (res == 2)
+    {
         *result = 1;
     }
 }
 
-s32 func_80132C78(s32 a, s32 b) {
-    if (func_8013A06C()) {
-        if (func_8012DB48(a)) {
+s32 func_80132C78(s32 a, s32 b)
+{
+    if (func_8013A06C())
+    {
+        if (func_8012DB48(a))
+        {
             return 1;
         }
-        if (func_8016BDA8(a) && b) {
+        if (func_8016BDA8(a) && b)
+        {
             func_8012DA78(a);
         }
-    } else if (b) {
+    }
+    else if (b)
+    {
         return 1;
     }
     return 0;
 }
 
-void func_80132CF4(s32 value, s32 time) {
+void func_80132CF4(s32 value, s32 time)
+{
     s32 n;
 
     func_80124B80(D_801C34EC, value);
     n = D_801C3370;
-    if (n < 4) {
+    if (n < 4)
+    {
         D_801CBB58[n].value = value;
         D_801CBB58[n].time = time;
         D_801C3370 = n + 1;
     }
 }
 
-void rtClearScheduledEvents(void) {
+void rtClearScheduledEvents(void)
+{
     s32 i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         D_801CBB58[D_801C3370].value = 0;
         D_801CBB58[D_801C3370].time = -1;
     }
@@ -388,25 +489,31 @@ void rtClearScheduledEvents(void) {
     D_801C3374 = 0;
 }
 
-s32 rtUpdateScheduledEvents(void) {
+s32 rtUpdateScheduledEvents(void)
+{
     s32 fired;
     s32 i;
 
-    if (!D_801C3370) {
+    if (!D_801C3370)
+    {
         return 0;
     }
     fired = -1;
-    for (i = 0; i < D_801C3370; i++) {
+    for (i = 0; i < D_801C3370; i++)
+    {
         D_801CBB58[i].time -= (s16)timerGetFrameTicks();
-        if (D_801CBB58[i].time < 0) {
+        if (D_801CBB58[i].time < 0)
+        {
             fired = i;
         }
     }
-    if (fired == -1) {
+    if (fired == -1)
+    {
         return 0;
     }
     D_801C3374 = D_801CBB58[fired].value;
-    for (i = fired + 1; i < D_801C3370; i++) {
+    for (i = fired + 1; i < D_801C3370; i++)
+    {
         D_801CBB58[i - 1].value = D_801CBB58[i].value;
         D_801CBB58[i - 1].time = D_801CBB58[i].time;
     }
@@ -414,69 +521,86 @@ s32 rtUpdateScheduledEvents(void) {
     return 1;
 }
 
-void func_80132EA4(s32 v) {
+void func_80132EA4(s32 v)
+{
     D_801C3388 += v;
 }
 
-void func_80132EBC(void) {
+void func_80132EBC(void)
+{
     D_801C3388 = 0;
 }
 
-s32 func_80132EC8(void) {
+s32 func_80132EC8(void)
+{
     return D_801C3388;
 }
 
-RenderFrame *func_80132ED4(void) {
+RenderFrame *func_80132ED4(void)
+{
     return D_801CBB78;
 }
 
-s32 func_80132EE0(void) {
+s32 func_80132EE0(void)
+{
     return D_801C380C == D_801CBB78;
 }
 
-s32 func_80132EF8(void) {
+s32 func_80132EF8(void)
+{
     return D_801C380C != D_801CBB78;
 }
 
-RenderFrame *func_80132F10(void) {
+RenderFrame *func_80132F10(void)
+{
     return D_801C380C;
 }
 
-RenderFrame *func_80132F1C(void) {
+RenderFrame *func_80132F1C(void)
+{
     return D_801CBC78;
 }
 
-RenderFrame *func_80132F28(void) {
+RenderFrame *func_80132F28(void)
+{
     return D_801C3810;
 }
 
-void renderSelectFrame(s32 second) {
+void renderSelectFrame(s32 second)
+{
     D_801C380C = D_801CBB78;
-    if (second) {
+    if (second)
+    {
         D_801C380C = &D_801CBB78[1];
     }
 }
 
-void renderSelectFrame1(s32 second) {
+void renderSelectFrame1(s32 second)
+{
     D_801C3810 = D_801CBC78;
-    if (second) {
+    if (second)
+    {
         D_801C3810 = &D_801CBC78[1];
     }
 }
 
-s32 func_80132F74(void) {
+s32 func_80132F74(void)
+{
     return D_801C380C != D_801CBB78;
 }
 
-void *func_80132F8C(void) {
+void *func_80132F8C(void)
+{
     return D_80184D7C;
 }
 
-void *func_80132F98(void) {
+void *func_80132F98(void)
+{
     return D_801ACE1C;
 }
 
-void func_80132FA4(void) {
+void func_80132FA4(void)
+{
     s32 n = 0x14000;
     u8 *a, *b;
 
@@ -496,39 +620,50 @@ void func_80132FA4(void) {
     D_801C3810 = D_801CBC78;
 }
 
-RenderFrame *func_80133034(void) {
+RenderFrame *func_80133034(void)
+{
     return D_801CBC78;
 }
 
-s32 func_80133040(void) {
+s32 func_80133040(void)
+{
     return D_801C3378;
 }
 
-void func_8013304C(s32 v) {
+void func_8013304C(s32 v)
+{
     D_801C3378 = v;
 }
 
-void func_80133058(void) {
+void func_80133058(void)
+{
 }
 
-void renderSyncView1Frame(void) {
-    if (D_801C380C == D_801CBB78) {
+void renderSyncView1Frame(void)
+{
+    if (D_801C380C == D_801CBB78)
+    {
         D_801C3810 = &D_801CBC78[1];
-    } else {
+    }
+    else
+    {
         D_801C3810 = D_801CBC78;
     }
 }
 
-void func_80133098(void) {
+void func_80133098(void)
+{
     sprintf(D_801B2E1C, "%s%s.%s", "PTS\\", func_8013A9CC(), "RST");
 }
 
-void func_801330E4(void) {
+void func_801330E4(void)
+{
     s32 i;
     Player *p;
     Vec3 *v;
 
-    if (D_801C338C != 0) {
+    if (D_801C338C != 0)
+    {
         v = (Vec3 *)func_8016F168(0);
         D_801CBD90.a.back[0].word = v->vx;
         D_801CBD90.a.back[1].word = v->vy;
@@ -541,7 +676,8 @@ void func_801330E4(void) {
         D_801CBD90.c.back[0].word = v->vx;
         D_801CBD90.c.back[1].word = v->vy;
         D_801CBD90.c.back[2].word = v->vz;
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < 3; i++)
+        {
             v = (Vec3 *)func_8016F184(0, i);
             D_801CBD90.a.dir[i][0].word = v->vx;
             D_801CBD90.a.dir[i][1].word = v->vy;
@@ -555,7 +691,8 @@ void func_801330E4(void) {
             D_801CBD90.c.dir[i][1].word = v->vy;
             D_801CBD90.c.dir[i][2].word = v->vz;
         }
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < 3; i++)
+        {
             v = (Vec3 *)func_8016F1B0(0, i);
             D_801CBD90.a.color[i][0].word = v->vx;
             D_801CBD90.a.color[i][1].word = v->vy;
@@ -595,32 +732,38 @@ void func_801330E4(void) {
             D_801CBD90.rot2.vz = rot->vz;
         }
         D_801C338C = 0;
-    } else if (D_801C3390 != 0) {
+    }
+    else if (D_801C3390 != 0)
+    {
         func_801333BC(D_801B2E1C);
         D_801C3390 = 0;
     }
 }
 
-static inline void lightSetPos(Player *p, Vec3 *v) {
+static inline void lightSetPos(Player *p, Vec3 *v)
+{
     p->unk1E4.vx = v->vx;
     p->unk1E4.vy = v->vy;
     p->unk1E4.vz = v->vz;
 }
 
-static inline void lightSetRot(Player *p, Vec3 *v) {
+static inline void lightSetRot(Player *p, Vec3 *v)
+{
     p->unk1F0 = v->vx;
     p->unk1F4 = v->vy;
     p->unk1F8 = v->vz;
 }
 
-void func_801333BC(char *name) {
+void func_801333BC(char *name)
+{
     s32 size;
     Vec3 v;
     s32 i, j;
     Player *p, *q;
     s32 h = fileioOpenFile(name, &size);
 
-    if (size < 10) {
+    if (size < 10)
+    {
         func_80166D24(h);
         return;
     }
@@ -629,12 +772,14 @@ void func_801333BC(char *name) {
     func_8016F018(0, D_801CBD90.a.back[0].half, D_801CBD90.a.back[1].half, D_801CBD90.a.back[2].half);
     func_8016F018(1, D_801CBD90.b.back[0].half, D_801CBD90.b.back[1].half, D_801CBD90.b.back[2].half);
     func_8016F018(2, D_801CBD90.c.back[0].half, D_801CBD90.c.back[1].half, D_801CBD90.c.back[2].half);
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 3; i++)
+    {
         lightSetEnvDirection(0, i, D_801CBD90.a.dir[i][2].half, D_801CBD90.a.dir[i][0].half);
         lightSetEnvDirection(1, i, D_801CBD90.b.dir[i][2].half, D_801CBD90.b.dir[i][0].half);
         lightSetEnvDirection(2, i, D_801CBD90.c.dir[i][2].half, D_801CBD90.c.dir[i][0].half);
     }
-    for (j = 0; j < 3; j++) {
+    for (j = 0; j < 3; j++)
+    {
         func_8016EFC0(0, j, D_801CBD90.a.color[j][0].half, D_801CBD90.a.color[j][1].half, D_801CBD90.a.color[j][2].half);
         func_8016EFC0(1, j, D_801CBD90.b.color[j][0].half, D_801CBD90.b.color[j][1].half, D_801CBD90.b.color[j][2].half);
         func_8016EFC0(2, j, D_801CBD90.c.color[j][0].half, D_801CBD90.c.color[j][1].half, D_801CBD90.c.color[j][2].half);
@@ -653,7 +798,8 @@ void func_801333BC(char *name) {
     lightSetRot(q, &v);
 }
 
-void func_80133658(void) {
+void func_80133658(void)
+{
     SetDefDrawEnv(&D_801B2E3C[0], 320, 0, 320, 240);
     SetDefDrawEnv(&D_801B2E3C[1], 0, 0, 320, 240);
     SetDefDispEnv((DISPENV *)&D_801B2EF4[0], 320, 0, 320, 240);
@@ -662,7 +808,8 @@ void func_80133658(void) {
     PutDispEnv((DISPENV *)&D_801B2EF4[0]);
 }
 
-void screenLostALife(void) {
+void screenLostALife(void)
+{
     POLY_F4 poly;
     DRAWENV env;
 
@@ -684,7 +831,8 @@ void screenLostALife(void) {
     func_801338D4(0, 1);
 }
 
-void func_80133808(s32 v) {
+void func_80133808(s32 v)
+{
     POLY_F4 poly;
     DR_TPAGE mode;
 
@@ -698,15 +846,19 @@ void func_80133808(s32 v) {
     DrawPrim(&poly);
 }
 
-void func_801338D4(s32 right, s32 unused) {
+void func_801338D4(s32 right, s32 unused)
+{
     s32 x, y;
 
-    if (right == 0) {
+    if (right == 0)
+    {
         x = 320;
         D_801C3820 = 0;
         y = 0;
         D_801C3822 = 0;
-    } else {
+    }
+    else
+    {
         x = 0;
         y = 0;
         D_801C3820 = 320;
@@ -717,26 +869,33 @@ void func_801338D4(s32 right, s32 unused) {
     MoveImage((RECT *)&D_801C3820, x, y);
 }
 
-DRAWENV *func_80133934(s32 i) {
+DRAWENV *func_80133934(s32 i)
+{
     return &D_801B2E3C[i];
 }
 
-Rec14 *func_80133958(s32 i) {
+Rec14 *func_80133958(s32 i)
+{
     return &D_801B2EF4[i];
 }
 
-void func_80133974(void) {
+void func_80133974(void)
+{
     s32 i, j;
 
-    for (i = 0; i < 18; i++) {
-        for (j = 0; j < 2; j++) {
+    for (i = 0; i < 18; i++)
+    {
+        for (j = 0; j < 2; j++)
+        {
             D_801CC590[i][j] = 0;
         }
     }
 }
 
-void func_801339B8(s32 a, Obj *o, s32 c) {
-    if (D_801CC590[a][c] == 0) {
+void func_801339B8(s32 a, Obj *o, s32 c)
+{
+    if (D_801CC590[a][c] == 0)
+    {
         Car *cs = csAlloc();
 
         cs->unkC = 0;
@@ -753,45 +912,57 @@ void func_801339B8(s32 a, Obj *o, s32 c) {
         func_80125518(&cs->unk6C, 0, 0, -320);
         func_80125518(&cs->unk74, 0, 0, -384);
         func_80125518(&cs->unk7C, 0, 0, -448);
-    } else {
+    }
+    else
+    {
         D_801CC590[a][c]->obj = o;
     }
 }
 
-s32 func_80133AE0(s32 port, s32 i) {
+s32 func_80133AE0(s32 port, s32 i)
+{
     port >>= 4;
     return D_801CC620[port][i];
 }
 
-static inline s32 isHidden(Player *p) {
+static inline s32 isHidden(Player *p)
+{
     s32 hide = 0;
 
-    if (p->unk9D) {
+    if (p->unk9D)
+    {
         hide = 1;
-    } else if (p->unk829 == 0) {
+    }
+    else if (p->unk829 == 0)
+    {
         hide = 1;
     }
     return hide;
 }
-void func_80133B08(Player *p) {
+void func_80133B08(Player *p)
+{
     s32 kind = p->unk7C0 >> 4;
     HdpPoint *h = 0;
     s32 i, z, dz, a;
     Car *cs;
     SVECTOR rot;
     VECTOR t;
-    struct {
+    struct
+    {
         s32 unk0;
         HdpPoint pts[12];
     } hp;
 
     D_801CC620[kind][p->unk78] = p->unk1E4.vz - 0x1C0;
-    if (D_801CC590[kind][p->unk78]) {
+    if (D_801CC590[kind][p->unk78])
+    {
         cs = D_801CC590[kind][p->unk78];
-        if (isHidden(p)) {
+        if (isHidden(p))
+        {
             goto hide;
         }
-        if (p->unk91) {
+        if (p->unk91)
+        {
             cs->pos.vx = p->unk1E4.vx;
             cs->pos.vy = p->unk1E4.vy;
             cs->pos.vz = p->unk1E4.vz;
@@ -804,17 +975,22 @@ void func_80133B08(Player *p) {
             RotMatrixYXZ(&cs->rot, &cs->mat);
             dz = 0;
             func_801683EC(cs, (HdpPoints *)&hp, 1, (s32)&cs->mat, (s32)&t);
-            for (i = 0; h == 0 && i < cs->unk48; i++) {
-                if (hp.pts[i].hit) {
+            for (i = 0; h == 0 && i < cs->unk48; i++)
+            {
+                if (hp.pts[i].hit)
+                {
                     h = &hp.pts[i];
                 }
                 dz -= 0x40;
             }
-            if (h && h->nz < -2400) {
-                if (h->nz > 0) {
+            if (h && h->nz < -2400)
+            {
+                if (h->nz > 0)
+                {
                     h->nz = -h->nz;
                     h->depth -= 0x60;
-                    if (h->depth < 0) {
+                    if (h->depth < 0)
+                    {
                         h->depth = 0;
                     }
                 }
@@ -830,11 +1006,15 @@ void func_80133B08(Player *p) {
                 RotMatrixYXZ(&rot, &cs->mat);
                 *(s32 *)&cs->unk8 = *(s32 *)&p->unk738->unk8;
                 cs->unkC = 1;
-            } else {
+            }
+            else
+            {
             hide:
                 cs->unkC = 0;
             }
-        } else {
+        }
+        else
+        {
             cs->unkC = 1;
             z = ((p->wheels[0].pos.vz + p->wheels[3].pos.vz >> 1) + (p->wheels[1].pos.vz + p->wheels[2].pos.vz >> 1)) >> 1;
             rot.vx = p->unk1F0;

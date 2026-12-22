@@ -1,32 +1,19 @@
-#include "main.h"
+#include "view.h"
+#include "engine_a.h"
 
-extern "C" {
+extern "C"
+{
 
 MATRIX D_801C2E14 = {{{4096, 0, 0}, {0, 0, -4096}, {0, 4096, 0}}, {0, 0, 0}};
 
 ViewMode D_801C2E34[7] = {
-    {90, 67, 200, 200, 320, 240, 320, 240, 0, 0, 4096, 3690, 3690, {0, 0, 176, 244, 80, 11, 0, 0, 0, 0,
-     80, 11, 80, 11, 0, 0, 0, 0, 0, 0, 255, 15, 0, 0, 0, 0, 0, 0, 153, 9, 52, 243, 0, 0, 0, 0, 153, 9,
-     204, 12, 0, 0, 0, 0, 1, 240, 0, 0, 0, 0}},
-    {70, 55, 228, 228, 320, 240, 320, 240, 0, 0, 4096, 3690, 3690, {0, 0, 229, 242, 45, 9, 0, 0, 0, 0, 27,
-     13, 45, 9, 0, 0, 0, 0, 0, 0, 255, 15, 0, 0, 0, 0, 0, 0, 112, 7, 214, 241, 0, 0, 0, 0, 112, 7, 42, 14,
-     0, 0, 0, 0, 1, 240, 0, 0, 0, 0}},
-    {70, 55, 228, 228, 320, 240, 320, 120, 0, 0, 4096, 3690, 3690, {0, 0, 130, 242, 152, 8, 0, 0, 0, 0,
-     126, 13, 152, 8, 0, 0, 0, 0, 0, 0, 255, 15, 0, 0, 0, 0, 0, 0, 229, 6, 145, 241, 0, 0, 0, 0, 229, 6,
-     111, 14, 0, 0, 0, 0, 1, 240, 0, 0, 0, 0}},
-    {70, 55, 228, 228, 320, 240, 320, 120, 0, 120, 4096, 3690, 3690, {0, 0, 130, 242, 152, 8, 0, 0, 0, 0,
-     126, 13, 152, 8, 0, 0, 0, 0, 0, 0, 255, 15, 0, 0, 0, 0, 0, 0, 229, 6, 145, 241, 0, 0, 0, 0, 229, 6,
-     111, 14, 0, 0, 0, 0, 1, 240, 0, 0, 0, 0}},
-    {70, 55, 91, 91, 320, 240, 101, 30, 211, 20, -4096, 3690, 3690, {0, 0, 130, 242, 152, 8, 0, 0, 0, 0,
-     126, 13, 152, 8, 0, 0, 0, 0, 0, 0, 255, 15, 0, 0, 0, 0, 0, 0, 229, 6, 145, 241, 0, 0, 0, 0, 229, 6,
-     111, 14, 0, 0, 0, 0, 1, 240, 0, 0, 0, 0}},
-    {60, 47, 138, 138, 320, 240, 160, 240, 0, 0, 4096, 3690, 3690, {0, 0, 37, 242, 0, 8, 0, 0, 0, 0, 219,
-     13, 0, 8, 0, 0, 0, 0, 0, 0, 255, 15, 0, 0, 0, 0, 0, 0, 121, 10, 232, 243, 0, 0, 0, 0, 121, 10, 24,
-     12, 0, 0, 0, 0, 1, 240, 0, 0, 0, 0}},
-    {60, 47, 138, 138, 320, 240, 160, 240, 160, 0, 4096, 3690, 3690, {0, 0, 37, 242, 0, 8, 0, 0, 0, 0,
-     219, 13, 0, 8, 0, 0, 0, 0, 0, 0, 255, 15, 0, 0, 0, 0, 0, 0, 121, 10, 232, 243, 0, 0, 0, 0, 121, 10,
-     24, 12, 0, 0, 0, 0, 1, 240, 0, 0, 0, 0}},
-};
+    {90, 67, 200, 200, 320, 240, 320, 240, 0, 0, 4096, 3690, 3690, {0, 0, 176, 244, 80, 11, 0, 0, 0, 0, 80, 11, 80, 11, 0, 0, 0, 0, 0, 0, 255, 15, 0, 0, 0, 0, 0, 0, 153, 9, 52, 243, 0, 0, 0, 0, 153, 9, 204, 12, 0, 0, 0, 0, 1, 240, 0, 0, 0, 0}},
+    {70, 55, 228, 228, 320, 240, 320, 240, 0, 0, 4096, 3690, 3690, {0, 0, 229, 242, 45, 9, 0, 0, 0, 0, 27, 13, 45, 9, 0, 0, 0, 0, 0, 0, 255, 15, 0, 0, 0, 0, 0, 0, 112, 7, 214, 241, 0, 0, 0, 0, 112, 7, 42, 14, 0, 0, 0, 0, 1, 240, 0, 0, 0, 0}},
+    {70, 55, 228, 228, 320, 240, 320, 120, 0, 0, 4096, 3690, 3690, {0, 0, 130, 242, 152, 8, 0, 0, 0, 0, 126, 13, 152, 8, 0, 0, 0, 0, 0, 0, 255, 15, 0, 0, 0, 0, 0, 0, 229, 6, 145, 241, 0, 0, 0, 0, 229, 6, 111, 14, 0, 0, 0, 0, 1, 240, 0, 0, 0, 0}},
+    {70, 55, 228, 228, 320, 240, 320, 120, 0, 120, 4096, 3690, 3690, {0, 0, 130, 242, 152, 8, 0, 0, 0, 0, 126, 13, 152, 8, 0, 0, 0, 0, 0, 0, 255, 15, 0, 0, 0, 0, 0, 0, 229, 6, 145, 241, 0, 0, 0, 0, 229, 6, 111, 14, 0, 0, 0, 0, 1, 240, 0, 0, 0, 0}},
+    {70, 55, 91, 91, 320, 240, 101, 30, 211, 20, -4096, 3690, 3690, {0, 0, 130, 242, 152, 8, 0, 0, 0, 0, 126, 13, 152, 8, 0, 0, 0, 0, 0, 0, 255, 15, 0, 0, 0, 0, 0, 0, 229, 6, 145, 241, 0, 0, 0, 0, 229, 6, 111, 14, 0, 0, 0, 0, 1, 240, 0, 0, 0, 0}},
+    {60, 47, 138, 138, 320, 240, 160, 240, 0, 0, 4096, 3690, 3690, {0, 0, 37, 242, 0, 8, 0, 0, 0, 0, 219, 13, 0, 8, 0, 0, 0, 0, 0, 0, 255, 15, 0, 0, 0, 0, 0, 0, 121, 10, 232, 243, 0, 0, 0, 0, 121, 10, 24, 12, 0, 0, 0, 0, 1, 240, 0, 0, 0, 0}},
+    {60, 47, 138, 138, 320, 240, 160, 240, 160, 0, 4096, 3690, 3690, {0, 0, 37, 242, 0, 8, 0, 0, 0, 0, 219, 13, 0, 8, 0, 0, 0, 0, 0, 0, 255, 15, 0, 0, 0, 0, 0, 0, 121, 10, 232, 243, 0, 0, 0, 0, 121, 10, 24, 12, 0, 0, 0, 0, 1, 240, 0, 0, 0, 0}}};
 
 s32 D_801C30D4[3];
 s32 D_801C3698;
@@ -39,13 +26,16 @@ static s32 D_801C3910[2];
 static View D_801F5090[2];
 static MATRIX D_801F5100;
 
-void func_80178CB0(void) {
+void func_80178CB0(void)
+{
 }
 
-void func_80178CB8(void) {
+void func_80178CB8(void)
+{
     s32 i;
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++)
+    {
         D_801C38F8[i] = 0;
         D_801C3900[i] = 0;
         D_801C3908[i] = 1;
@@ -59,10 +49,12 @@ void func_80178CB8(void) {
     D_801C369C = 0;
 }
 
-void viewCreate(ViewEnv *env, s32 mode, s32 i) {
+void viewCreate(ViewEnv *env, s32 mode, s32 i)
+{
     s32 w, h, x, y, dw, dh;
 
-    if (i >= 2) {
+    if (i >= 2)
+    {
         printf("Trying to create a view greater than MAX \n");
         return;
     }
@@ -76,10 +68,13 @@ void viewCreate(ViewEnv *env, s32 mode, s32 i) {
     dh = D_801C2E34[mode].dispH;
     SetDefDrawEnv(&env->b[0].draw, x, y, w, h);
     SetDefDispEnv(&env->b[1].disp, 0, 0, dw, dh);
-    if (dw == 640) {
+    if (dw == 640)
+    {
         SetDefDrawEnv(&env->b[1].draw, x, y, w, h);
         SetDefDispEnv(&env->b[0].disp, 0, 0, 640, dh);
-    } else {
+    }
+    else
+    {
         SetDefDrawEnv(&env->b[1].draw, x + dw, y, w, h);
         SetDefDispEnv(&env->b[0].disp, dw, 0, dw, dh);
     }
@@ -95,13 +90,15 @@ void viewCreate(ViewEnv *env, s32 mode, s32 i) {
     env->b[1].draw.r0 = D_801C30D4[0];
     env->b[1].draw.g0 = D_801C30D4[1];
     env->b[1].draw.b0 = D_801C30D4[2];
-    if (!D_801C38F8[i]) {
+    if (!D_801C38F8[i])
+    {
         D_801C38F8[i] = csAlloc();
     }
     viewLoadMode(mode);
 }
 
-void viewLoadMode(s32 mode) {
+void viewLoadMode(s32 mode)
+{
     ViewMode *m = &D_801C2E34[mode];
     s32 w = m->dispW;
     s32 h = m->dispH;
@@ -114,11 +111,13 @@ void viewLoadMode(s32 mode) {
     D_801F5100 = D_801C2E14;
 }
 
-void func_80179064(s32 i) {
+void func_80179064(s32 i)
+{
     Car *cs;
     View *v;
 
-    if (D_801C3908[i] == 4) {
+    if (D_801C3908[i] == 4)
+    {
         memCopyWords2((s32 *)&D_801C38F8[1]->rot, (s32 *)&D_801C38F8[0]->rot, 3);
         memCopyWords2((s32 *)&D_801C38F8[1]->pos, (s32 *)&D_801C38F8[0]->pos, 3);
         D_801C38F8[1]->rot.vz += 0x800;
@@ -140,102 +139,126 @@ void func_80179064(s32 i) {
     SetGeomOffset(D_801C2E34[D_801C3908[i]].w / 2, D_801C2E34[D_801C3908[i]].h / 2);
 }
 
-Vec3 *func_80179278(s32 i) {
+Vec3 *func_80179278(s32 i)
+{
     return &D_801F5090[i].unk8;
 }
 
-Vec3 *func_8017929C(s32 i) {
+Vec3 *func_8017929C(s32 i)
+{
     return &D_801F5090[i].unk14;
 }
 
-s32 func_801792C0(s32 i) {
+s32 func_801792C0(s32 i)
+{
     return D_801C3908[i];
 }
 
-SVECTOR *func_801792DC(s32 i) {
+SVECTOR *func_801792DC(s32 i)
+{
     return &D_801C38F8[i]->rot;
 }
 
-Vec3 *func_801792F8(s32 i) {
+Vec3 *func_801792F8(s32 i)
+{
     return &D_801C38F8[i]->pos;
 }
 
-void func_80179314(SVECTOR *rot, s32 i) {
+void func_80179314(SVECTOR *rot, s32 i)
+{
     D_801C38F8[i]->rot.vx = rot->vx;
     D_801C38F8[i]->rot.vy = rot->vy;
     D_801C38F8[i]->rot.vz = rot->vz;
 }
 
-void func_8017935C(Vec3 *pos, s32 i) {
+void func_8017935C(Vec3 *pos, s32 i)
+{
     D_801C38F8[i]->pos.vx = pos->vx;
     D_801C38F8[i]->pos.vy = pos->vy;
     D_801C38F8[i]->pos.vz = pos->vz;
 }
 
-Car *func_801793A4(s32 i) {
+Car *func_801793A4(s32 i)
+{
     return D_801C38F8[i];
 }
 
-View *func_801793C0(s32 i) {
+View *func_801793C0(s32 i)
+{
     return &D_801F5090[i];
 }
 
-void func_801793E4(s32 v) {
+void func_801793E4(s32 v)
+{
     D_801F5090[0].unk0 = v;
     D_801F5090[1].unk0 = v;
 }
 
-s32 func_801793F8(s32 i) {
+s32 func_801793F8(s32 i)
+{
     return D_801C3910[i];
 }
 
-void func_80179414(s32 v, s32 i) {
+void func_80179414(s32 v, s32 i)
+{
     D_801C3910[i] = v;
 }
 
-void func_8017942C(void) {
+void func_8017942C(void)
+{
     s32 v = 220;
     s32 i;
 
-    for (i = 1; i >= 0; i--) {
+    for (i = 1; i >= 0; i--)
+    {
         D_801C3910[i] = v;
     }
 }
 
-void func_80179454(Car *cs, s32 v) {
+void func_80179454(Car *cs, s32 v)
+{
     D_801F5090[0].unk4 = cs;
     D_801C369C = v;
-    if (cs) {
+    if (cs)
+    {
         Car *c = csAlloc();
 
         D_801F5090[1].unk4 = c;
         func_80164274(c, cs->obj);
-    } else {
+    }
+    else
+    {
         D_801F5090[1].unk4 = 0;
     }
 }
 
-Car *func_801794B8(s32 i) {
+Car *func_801794B8(s32 i)
+{
     return D_801F5090[i].unk4;
 }
 
-void func_801794E4(Vec3 *pos, s32 i) {
-    if (D_801F5090[i].unk4) {
+void func_801794E4(Vec3 *pos, s32 i)
+{
+    if (D_801F5090[i].unk4)
+    {
         D_801F5090[i].unk4->pos.vx = pos->vx;
         D_801F5090[i].unk4->pos.vy = pos->vy;
         D_801F5090[i].unk4->pos.vz = pos->vz;
     }
 }
 
-void viewSetBgColor(s32 r, s32 g, s32 b) {
+void viewSetBgColor(s32 r, s32 g, s32 b)
+{
     s32 i;
     ViewEnv *env;
 
     D_801C30D4[0] = r;
     D_801C30D4[1] = g;
     D_801C30D4[2] = b;
-    for (i = 0; i < 2; i++) {
-        if (D_801C38F8[i]) {
+    for (i = 0; i < 2; i++)
+    {
+        if (D_801C38F8[i])
+        {
             env = D_801C3900[i];
             env->b[0].draw.r0 = r;
             env->b[0].draw.g0 = g;
@@ -248,8 +271,10 @@ void viewSetBgColor(s32 r, s32 g, s32 b) {
 }
 
 /* the background colour of view i, in both buffers */
-void func_801795BC(s32 i, u8 r, u8 g, u8 b) {
-    if (D_801C38F8[i]) {
+void func_801795BC(s32 i, u8 r, u8 g, u8 b)
+{
+    if (D_801C38F8[i])
+    {
         ViewEnv *env = D_801C3900[i];
 
         env->b[0].draw.r0 = r;
@@ -261,67 +286,80 @@ void func_801795BC(s32 i, u8 r, u8 g, u8 b) {
     }
 }
 
-void func_80179610(s32 *r, s32 *g, s32 *b) {
+void func_80179610(s32 *r, s32 *g, s32 *b)
+{
     *r = D_801C30D4[0];
     *g = D_801C30D4[1];
     *b = D_801C30D4[2];
 }
 
-void viewGetCentre(s32 i, s32 *x, s32 *y) {
+void viewGetCentre(s32 i, s32 *x, s32 *y)
+{
     *x = D_801C2E34[D_801C3908[i]].w / 2;
     *y = D_801C2E34[D_801C3908[i]].h / 2;
 }
 
-void func_801796BC(s32 i, s32 *x, s32 *y, s32 *w, s32 *h) {
+void func_801796BC(s32 i, s32 *x, s32 *y, s32 *w, s32 *h)
+{
     *x = D_801C2E34[D_801C3908[i]].x;
     *y = D_801C2E34[D_801C3908[i]].y;
     *w = D_801C2E34[D_801C3908[i]].w;
     *h = D_801C2E34[D_801C3908[i]].h;
 }
 
-s32 func_8017976C(void) {
+s32 func_8017976C(void)
+{
     return D_801C369C;
 }
 
-void func_80179778(void) {
+void func_80179778(void)
+{
     D_801C369C = 1;
 }
 
 /* PAL: lower on the screen, and 256 lines */
-void func_80179788(DISPENV *disp) {
+void func_80179788(DISPENV *disp)
+{
     disp->screen.y += 16;
     disp->screen.h = 256;
     disp->screen.w = 256;
     disp->pad0 = 1;
 }
 
-s32 func_801797B4(s32 i) {
+s32 func_801797B4(s32 i)
+{
     return D_801C3910[i];
 }
 
-s32 viewGetProjH(s32 i) {
+s32 viewGetProjH(s32 i)
+{
     return D_801C2E34[D_801C3908[i]].projH;
 }
 
-void viewGetDisplaySize(s32 *w, s32 *h) {
+void viewGetDisplaySize(s32 *w, s32 *h)
+{
     *w = D_801C2E34[D_801C3908[0]].dispW;
     *h = D_801C2E34[D_801C3908[0]].dispH;
 }
 
-s32 func_8017985C(void) {
+s32 func_8017985C(void)
+{
     return D_801C3698;
 }
 
 /* a second copy of memCopyWords */
-void memCopyWords2(s32 *dst, s32 *src, s32 n) {
+void memCopyWords2(s32 *dst, s32 *src, s32 n)
+{
     s32 i;
 
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < n; i++)
+    {
         *dst++ = *src++;
     }
 }
 
-ViewEnv *func_80179894(s32 i) {
+ViewEnv *func_80179894(s32 i)
+{
     return D_801C3900[i];
 }
 

@@ -1,5 +1,5 @@
 va	words	name	lib	object	sdk_name	sdk	score	match	status
-80147724	11	func_80147724	libgpu.lib	PARAM	GetTexWindow	psyq_4.3	0.917	similar	likely
+80147724	11	func_80147724	libgpu.lib	PARAM	GetTexWindow	psyq_4.3	0.917	similar	game
 801549A8	2	__main	8mbyte.obj	8mbyte.obj	__main	psyq_4.3	1.000	object	confirmed
 801549B0	43	__start	8mbyte.obj	8mbyte.obj	stup2	psyq_4.3	1.000	object	confirmed
 80154A6C	4	exit	libc.lib	A56	exit	psyq_4.3	1.000	object	confirmed
@@ -411,8 +411,8 @@ va	words	name	lib	object	sdk_name	sdk	score	match	status
 80176B6C	24	SpuGetVoiceVolume	libspu.lib	S_GVV	SpuGetVoiceVolume	psyq_4.3	1.000	object	confirmed
 80176BCC	7	SpuGetVoiceEnvelope	libspu.lib	S_GVEX	SpuGetVoiceEnvelope	psyq_4.3	1.000	object	confirmed
 80176BEC	10	SpuGetVoiceRR	libspu.lib	S_GVRR	SpuGetVoiceRR	psyq_4.3	1.000	object	confirmed
-80178A00	4	func_80178A00	libgs.lib	GS_125	GsGetWorkBase	psyq_4.3	1.000	weak	likely
-80178A70	4	func_80178A70	libgs.lib	GS_125	GsGetWorkBase	psyq_4.3	1.000	weak	likely
+80178A00	4	func_80178A00	libgs.lib	GS_125	GsGetWorkBase	psyq_4.3	1.000	weak	game
+80178A70	4	func_80178A70	libgs.lib	GS_125	GsGetWorkBase	psyq_4.3	1.000	weak	game
 80178B20	4	CloseEvent	libapi.lib	A09	CloseEvent	psyq_4.3	1.000	object	confirmed
 80178B30	4	DisableEvent	libapi.lib	A13	DisableEvent	psyq_4.3	1.000	object	confirmed
 80178B40	39	SetRCnt	libapi.lib	COUNTER	SetRCnt	psyq_4.3	1.000	object	confirmed

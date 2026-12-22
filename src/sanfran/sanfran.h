@@ -6,11 +6,13 @@
 /* SANFRAN.BIN: types, prototypes and external globals */
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 /* lifts a car into the air, swings it and drops it once it is shot down */
-struct Hoist : Listener {
+struct Hoist : Listener
+{
     s8 hp;
     u8 active;
     u8 dir; /* swing direction */
@@ -28,7 +30,8 @@ struct Hoist : Listener {
 };
 
 /* blast set piece, set off by shooting it */
-struct Blast : Listener {
+struct Blast : Listener
+{
     s8 hp;
     u8 active;
     s16 timer;
@@ -41,7 +44,8 @@ struct Blast : Listener {
 };
 
 /* path-following state at the start of a driven object */
-struct Driver {
+struct Driver
+{
     u8 pad0[0x38];
     Car *car;
     Car *target;
@@ -52,7 +56,8 @@ struct Driver {
 };
 
 /* racer driving the city circuit */
-struct Racer : Driver, Listener {
+struct Racer : Driver, Listener
+{
     u8 pad78[0x278 - 0x78];
     s32 unk278;
     s32 pad27C;

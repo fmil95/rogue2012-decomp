@@ -1,6 +1,8 @@
-#include "main.h"
+#include "engine_c.h"
+#include "timer.h"
 
-extern "C" {
+extern "C"
+{
 
 s32 D_801C36A0;
 s32 D_801C36A4;
@@ -27,12 +29,14 @@ s32 D_801C36F4;
 s32 D_801C36F8;
 SndVolume D_801C36FC;
 
-void func_801798E0(s32 *p, s32 v) {
+void func_801798E0(s32 *p, s32 v)
+{
     *p = v;
     func_80179904((AnimPlayer *)p);
 }
 
-void func_80179904(AnimPlayer *a) {
+void func_80179904(AnimPlayer *a)
+{
     Anim *n = a->anim;
     Anim *m = a->anim;
 
@@ -49,29 +53,37 @@ void func_80179904(AnimPlayer *a) {
     a->unk204 = 0xFF;
 }
 
-static inline s32 notBelowZero(s32 v) {
-    if (v < 0) {
+static inline s32 notBelowZero(s32 v)
+{
+    if (v < 0)
+    {
         v = 0;
     }
     return v;
 }
 
-void func_801799C0(AnimPlayer *a, s32 n) {
+void func_801799C0(AnimPlayer *a, s32 n)
+{
     s32 changed = a->anim != 0 && a->anim->manual != n;
     s32 t;
 
-    if (changed) {
+    if (changed)
+    {
         a->unk1EC = 0;
-        if (n == 0xFF || a->unk1FC != 0) {
+        if (n == 0xFF || a->unk1FC != 0)
+        {
             goto stop;
         }
-        if (a->anim->manual != 0xFF) {
+        if (a->anim->manual != 0xFF)
+        {
             t = func_80178A2C();
             a->unk1FC = t / ((a->time >> 3) + 1);
             a->unk1FC = notBelowZero(a->unk1FC);
             a->unk1FC = MIN(a->unk1FC, t);
             a->unk200 = a->unk1FC;
-        } else {
+        }
+        else
+        {
         stop:
             a->anim->done[1] = 0;
             a->unk1F8 = 0;
@@ -83,22 +95,23 @@ void func_801799C0(AnimPlayer *a, s32 n) {
     }
 }
 
-#define FROM_BCD(b) (((b) & 15) + ((b) >> 4) * 10)
-#define TO_BCD(n) (((n) / 10 << 4) | ((n) % 10))
-
-void func_80179B68(AnimPlayer *a, s32 b, s32 c, s32 d) {
+void func_80179B68(AnimPlayer *a, s32 b, s32 c, s32 d)
+{
     func_80179F30(a, c);
     func_8017A458(a, d);
     func_801799C0(a, b);
 }
 
-void func_80179BC0(AnimPlayer *a, s32 manual) {
+void func_80179BC0(AnimPlayer *a, s32 manual)
+{
     s32 changed = 0;
 
-    if (a->anim) {
+    if (a->anim)
+    {
         changed = a->anim->manual != manual;
     }
-    if (changed) {
+    if (changed)
+    {
         a->unk1EC = 0;
         a->anim->manual = manual;
         a->anim->done[1] = 0;
@@ -107,31 +120,37 @@ void func_80179BC0(AnimPlayer *a, s32 manual) {
     }
 }
 
-void func_80179C1C(AnimPlayer *a, s32 b, s32 c, s32 d) {
+void func_80179C1C(AnimPlayer *a, s32 b, s32 c, s32 d)
+{
     func_80179F30(a, c);
     func_8017A458(a, d);
     func_80179BC0(a, b);
 }
 
 /* offsets to addresses */
-void func_80179C74(U1C *p, s32 base) {
+void func_80179C74(U1C *p, s32 base)
+{
     s32 i;
 
     p->unk8 += base;
     p->unkC += base;
     p->unk14 += base;
-    for (i = 0; i < p->count; i++) {
-        if (p->unk18[i]) {
+    for (i = 0; i < p->count; i++)
+    {
+        if (p->unk18[i])
+        {
             p->unk18[i] += base;
         }
     }
 }
 
-void func_80179CF8(AnimPlayer *a, u8 v) {
+void func_80179CF8(AnimPlayer *a, u8 v)
+{
     a->unk1EC = v;
 }
 
-void func_80179D08(void *unused, MATRIX *out, MATRIX *a, MATRIX *b, u32 t) {
+void func_80179D08(void *unused, MATRIX *out, MATRIX *a, MATRIX *b, u32 t)
+{
     s32 n;
 
     n = a->m[0][0];
@@ -160,26 +179,32 @@ void func_80179D08(void *unused, MATRIX *out, MATRIX *a, MATRIX *b, u32 t) {
     out->t[2] = n + ((b->t[2] - n) * t >> 5);
 }
 
-void func_80179F30(AnimPlayer *a, s32 time) {
+void func_80179F30(AnimPlayer *a, s32 time)
+{
     a->time = time;
 }
 
-void func_80179F3C(AnimPlayer *a, s32 frame, s32 sub) {
+void func_80179F3C(AnimPlayer *a, s32 frame, s32 sub)
+{
     a->time = (frame << 3) + sub;
 }
 
 #ifdef NON_MATCHING
-static inline s32 animRuns(AnimPlayer *a) {
+static inline s32 animRuns(AnimPlayer *a)
+{
     return a->unk1EC == 0 && a->anim != 0 && a->anim->manual != 0xFF;
 }
-static inline s32 animBlends(AnimPlayer *a) {
+static inline s32 animBlends(AnimPlayer *a)
+{
     return a->unk1FC > 0 && a->unk204 != 0xFF;
 }
-static inline s32 animEnded(AnimPlayer *a) {
+static inline s32 animEnded(AnimPlayer *a)
+{
     return a->unk1EC != 0 && a->unk1F0 != 0;
 }
 /* moves an animation on by one step and puts the points where it says; 1 = it has ended */
-s32 func_80179F50(AnimPlayer *a) {
+s32 func_80179F50(AnimPlayer *a)
+{
     MATRIX tmp;
     MATRIX *from;
     MATRIX *to;
@@ -189,38 +214,51 @@ s32 func_80179F50(AnimPlayer *a) {
     s32 t, frame, n, count;
     u32 next;
 
-    if (animRuns(a)) {
+    if (animRuns(a))
+    {
         to = 0;
-        if (animBlends(a)) {
+        if (animBlends(a))
+        {
             a->unk1FC--;
             frame = a->unk1F8 >> 5;
             t = 32 - (a->unk1FC << 5) / a->unk200;
             clip = ((U1C *)a->anim)->clips[a->unk204];
             cur = ((U1C *)a->anim)->clips[a->anim->manual];
-            if (a->unk1F8 & 31) {
+            if (a->unk1F8 & 31)
+            {
                 from = (MATRIX *)a->padC;
-            } else {
+            }
+            else
+            {
                 from = &clip->m[((U1C *)a->anim)->parts * frame];
             }
             to = cur->m;
-            if (a->unk1FC <= 0) {
+            if (a->unk1FC <= 0)
+            {
                 a->unk1F8 = 0;
             }
-        } else {
+        }
+        else
+        {
             clip = ((U1C *)a->anim)->clips[a->anim->manual];
             a->unk1F8 += a->time;
-            if (a->unk1F0 != 0) {
+            if (a->unk1F0 != 0)
+            {
                 s32 end = (clip->length - 2) << 3;
 
-                if (end < a->unk1F8) {
+                if (end < a->unk1F8)
+                {
                     a->unk1F8 = (clip->length - 1) << 3;
                     a->unk1EC = 1;
                     return 1;
                 }
-            } else {
+            }
+            else
+            {
                 s32 end = clip->length << 3;
 
-                if (a->unk1F8 >= end) {
+                if (a->unk1F8 >= end)
+                {
                     a->unk1F8 -= end;
                 }
             }
@@ -228,8 +266,10 @@ s32 func_80179F50(AnimPlayer *a) {
             t = a->unk1F8 & 31;
             from = &clip->m[((U1C *)a->anim)->parts * frame];
             next = frame + 1;
-            if (t != 0) {
-                if (next >= clip->frames) {
+            if (t != 0)
+            {
+                if (next >= clip->frames)
+                {
                     next = 0;
                 }
                 to = &clip->m[((U1C *)a->anim)->parts * next];
@@ -241,20 +281,26 @@ s32 func_80179F50(AnimPlayer *a) {
             p = (s32 *)u->unk14;
             n = u->parts;
         }
-        while (n--) {
+        while (n--)
+        {
             MATRIX *m;
 
             count = *p++;
-            if (t != 0) {
+            if (t != 0)
+            {
                 m = &tmp;
-                if (a->unk1FC == 0) {
+                if (a->unk1FC == 0)
+                {
                     m = &((MATRIX *)a->padC)[((U1C *)a->anim)->parts - n - 1];
                 }
                 func_80179D08(a, m, from, to, t);
-            } else {
+            }
+            else
+            {
                 m = from;
             }
-            while (count--) {
+            while (count--)
+            {
                 SVECTOR *in = &((SVECTOR *)a->unk4)[*(u16 *)p];
                 SVECTOR *out = &((SVECTOR *)a->unk8)[*(u16 *)p];
 
@@ -263,13 +309,16 @@ s32 func_80179F50(AnimPlayer *a) {
                 out->vy = ((in->vx * m->m[0][1] + in->vy * m->m[1][1] + in->vz * m->m[2][1]) >> 12) + m->t[1];
                 out->vz = ((in->vx * m->m[0][2] + in->vy * m->m[1][2] + in->vz * m->m[2][2]) >> 12) + m->t[2];
             }
-            if ((u32)p & 3) {
+            if ((u32)p & 3)
+            {
                 p = (s32 *)((u16 *)p + 1);
             }
             from++;
             to++;
         }
-    } else if (animEnded(a)) {
+    }
+    else if (animEnded(a))
+    {
         return 1;
     }
     return 0;
@@ -278,12 +327,14 @@ s32 func_80179F50(AnimPlayer *a) {
 INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_80179F50);
 #endif
 
-void func_8017A458(AnimPlayer *a, u8 v) {
+void func_8017A458(AnimPlayer *a, u8 v)
+{
     a->unk20C = a->unk1F0;
     a->unk1F0 = v;
 }
 
-void func_8017A470(void) {
+void func_8017A470(void)
+{
     D_801C36E0 = 127;
     D_801C36F8 = 24;
     D_801C36E8 = 24;
@@ -317,7 +368,8 @@ void func_8017A470(void) {
 }
 
 /* stop the sound library */
-void func_8017A54C(void) {
+void func_8017A54C(void)
+{
     SsEnd();
     SsQuit();
 }

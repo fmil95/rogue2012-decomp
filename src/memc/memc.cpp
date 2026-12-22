@@ -2,25 +2,31 @@
 
 /* MEMC.BIN: memory card screens (save, load, delete, format) */
 
-extern "C" {
+extern "C"
+{
 
-static inline s32 WeaponAmmo(Weapons *w, s32 j) {
+static inline s32 WeaponAmmo(Weapons *w, s32 j)
+{
     return w->unk43[j];
 }
 
-static inline s32 WeaponUnk4C(Weapons *w, s32 j) {
+static inline s32 WeaponUnk4C(Weapons *w, s32 j)
+{
     return w->unk4C[j];
 }
 
-static inline s32 GameUnk127E5(Game *game) {
+static inline s32 GameUnk127E5(Game *game)
+{
     return game->unk127E5;
 }
 
-static inline void WeaponSetUnk4C(Weapons *w, s32 j, s32 v) {
+static inline void WeaponSetUnk4C(Weapons *w, s32 j, s32 v)
+{
     w->unk4C[j] = v;
 }
 
-static inline Player *PlayerOf(Game *game, s32 i) {
+static inline Player *PlayerOf(Game *game, s32 i)
+{
     return &game->players[i];
 }
 
@@ -29,9 +35,8 @@ extern const s32 D_801F5410 = 0x10; /* overlay id */
 const char *D_801FA438 = "NIGHTSHADE"; /* save names of the boss variants */
 const char *D_801FA43C = "BIGDADDY";
 const char *D_801FA440[] = {
-    "XLAX",   "DADDYWOOD",  "THE MAUL",     "AREA 51",   "FUNTOPIA",  "NEON NIGHTMARE", "ETERNAL ACRES",
-    "SO CAL", "HELLOSTONE", "QUAKE A RONI", "THE GULCH", "NUKE YORK", 0,
-}; /* save names of the levels */
+    "XLAX", "DADDYWOOD", "THE MAUL", "AREA 51", "FUNTOPIA", "NEON NIGHTMARE", "ETERNAL ACRES",
+    "SO CAL", "HELLOSTONE", "QUAKE A RONI", "THE GULCH", "NUKE YORK", 0}; /* save names of the levels */
 s32 D_801FA474 = 0;
 s32 D_801FA478 = 0;
 s32 D_801FA47C = 0;
@@ -42,27 +47,33 @@ s32 D_801FA4D0; /* unreferenced */
 s32 D_801FA4D4; /* unreferenced */
 void *D_801FA4D8[31]; /* images of MEMCARD.TMS (the screens read two more, past the overlay) */
 
-void *func_801F5794(void *self) {
+void *func_801F5794(void *self)
+{
     func_801F57E4(self);
     return self;
 }
 
-void func_801F57BC(void *self, s32 flags) {
-    if (flags & 1) {
+void func_801F57BC(void *self, s32 flags)
+{
+    if (flags & 1)
+    {
         func_8015F9BC(self);
     }
 }
 
-void func_801F57E4(void *self) {
+void func_801F57E4(void *self)
+{
     func_801F5804(self);
 }
 
-void func_801F5804(void *self) {
+void func_801F5804(void *self)
+{
     func_8017DF34(0);
     func_8017DF80();
 }
 
-void func_801F582C(void *self) {
+void func_801F582C(void *self)
+{
     func_8017DFD0();
     func_8017DF60();
     func_8017F07C(0, 0, 0);
@@ -75,12 +86,16 @@ extern const char D_801F54D8[] = "BASLUS-00643";
 extern const char D_801F54E8[] = "    ";
 
 /* the title of a saved game: how many play, the level and the name of the save */
-static inline void saveTitle(char *buf, void *self, Game *game, const char *name) {
+static inline void saveTitle(char *buf, void *self, Game *game, const char *name)
+{
     const char *players;
 
-    if (game->unk7D8 == 3) {
+    if (game->unk7D8 == 3)
+    {
         players = "2P";
-    } else {
+    }
+    else
+    {
         players = "1P";
     }
     sprintf(buf, "RT %s %s %s", players, func_801F9894(self), name);
@@ -91,7 +106,8 @@ static inline void saveTitle(char *buf, void *self, Game *game, const char *name
  * (states 24 and 35), and the shared tails of states 12 and 22 are merged differently */
 #ifdef NON_MATCHING
 /* the save screen */
-s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
+s32 func_801F5864(Cards *cards, Game *game, s32 buttons)
+{
     s32 open[2];          /* the card's directory has been read */
     s32 blank[2];         /* the card's picture is hidden */
     s32 fresh[2];         /* the card's directory must be read again */
@@ -161,11 +177,13 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
     blank[1] = 1;
     func_80138370(0, D_801FA4D8[6], 0, 0);
     func_80138370(1, D_801FA4D8[6], 0, 0);
-    while (!done) {
+    while (!done)
+    {
         s32 c, i, n, k, ok, load;
 
         func_8015C008(0);
-        if (timer != 0) {
+        if (timer != 0)
+        {
             timer--;
         }
         show[0] = 0;
@@ -180,151 +198,204 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
         func_8015C838(&D_801B2EF4[db]);
         func_80138370(db, D_801FA4D8[6], 0, 0);
         func_80138370(db, D_801FA4D8[15], 0x70, 0x10);
-        if (!open[0]) {
+        if (!open[0])
+        {
             func_80138370(db, D_801FA4D8[16], 0x25, 0x20);
         }
-        if (!blank[0]) {
+        if (!blank[0])
+        {
             func_80138370(db, D_801FA4D8[31], 0x25, 0x20);
         }
-        if (!open[1]) {
+        if (!open[1])
+        {
             func_80138370(db, D_801FA4D8[17], 0xB6, 0x1F);
         }
-        if (!blank[1]) {
+        if (!blank[1])
+        {
             func_80138370(db, D_801FA4D8[32], 0xB6, 0x1F);
         }
         func_80139FC4(db);
         busy[0] = 0;
         busy[1] = 0;
-        if (open[0] && next[0] < count[0]) {
+        if (open[0] && next[0] < count[0])
+        {
             busy[0] = 1;
         }
-        if (open[1] && next[1] < count[1]) {
+        if (open[1] && next[1] < count[1])
+        {
             busy[1] = 1;
         }
-        if (!open[0] && !busy[0] && !open[1] && !busy[1] && !first) {
+        if (!open[0] && !busy[0] && !open[1] && !busy[1] && !first)
+        {
             label = 0x16;
-            if (timer == 0) {
+            if (timer == 0)
+            {
                 msg[0] = 0;
             }
         }
-        if (state == 0 && timer == 0) {
-            if (func_8016B6DC(0x10, pad)) {
+        if (state == 0 && timer == 0)
+        {
+            if (func_8016B6DC(0x10, pad))
+            {
                 func_8013AF34(0x2D);
                 break;
             }
             func_801FA3C4(cards, card, slot, 0);
-            if (open[card] && !busy[card]) {
-                if (func_8016B6DC(0x2000, pad)) {
+            if (open[card] && !busy[card])
+            {
+                if (func_8016B6DC(0x2000, pad))
+                {
                     slot = func_801FA244(cards, &card, slot);
-                } else if (func_8016B6DC(0x8000, pad)) {
+                }
+                else if (func_8016B6DC(0x8000, pad))
+                {
                     slot = func_801F9FC8(cards, &card, slot);
-                } else if (func_8016B6DC(0x1000, pad)) {
+                }
+                else if (func_8016B6DC(0x1000, pad))
+                {
                     slot = func_801F9E8C(cards, &card, slot);
-                } else if (func_8016B6DC(0x4000, pad)) {
+                }
+                else if (func_8016B6DC(0x4000, pad))
+                {
                     slot = func_801FA108(cards, &card, slot);
                 }
-                if (slot >= 15) {
+                if (slot >= 15)
+                {
                     slot = 0;
                 }
-                if (slot < 0) {
+                if (slot < 0)
+                {
                     slot = 14;
                 }
-                if (!open[card] || busy[card]) {
+                if (!open[card] || busy[card])
+                {
                     card ^= 1;
                 }
                 func_801FA3C4(cards, card, slot, 1);
-                if (cards->slot[card][slot].save != 0) {
+                if (cards->slot[card][slot].save != 0)
+                {
                     func_8013B8AC(msg, cards->slot[card][slot].save->hdr.title);
-                } else if (!fresh[card]) {
-                    if (state == 0) {
+                }
+                else if (!fresh[card])
+                {
+                    if (state == 0)
+                    {
                         strcpy(msg, "Empty");
                     }
                 }
-                if (state == 0) {
+                if (state == 0)
+                {
                     ok = 0;
-                    if (func_8016B6DC(0x40, pad) && open[card]) {
+                    if (func_8016B6DC(0x40, pad) && open[card])
+                    {
                         ok = cards->slot[card][slot].file == 0 || IS_GAME_FILE(cards->slot[card][slot].file);
                     }
-                    if (ok) {
+                    if (ok)
+                    {
                         func_8013AF34(0x2D);
                         strcpy(name, "    ");
                         state = 10;
-                    } else {
+                    }
+                    else
+                    {
                         load = 0;
-                        if (func_8016B6DC(0x20, pad) && count[card]) {
+                        if (func_8016B6DC(0x20, pad) && count[card])
+                        {
                             load = cards->slot[card][slot].save != 0;
                         }
-                        if (load) {
+                        if (load)
+                        {
                             func_8013AF34(0x2D);
                             state = 20;
                         }
                     }
                 }
-            } else if (state == 0 && !busy[card] && !fresh[card]) {
+            }
+            else if (state == 0 && !busy[card] && !fresh[card])
+            {
                 card ^= 1;
             }
-            if ((open[0] && !busy[0]) || (open[1] && !busy[1])) {
-                if (cards->slot[card][slot].file == 0 || IS_GAME_FILE(cards->slot[card][slot].file)) {
+            if ((open[0] && !busy[0]) || (open[1] && !busy[1]))
+            {
+                if (cards->slot[card][slot].file == 0 || IS_GAME_FILE(cards->slot[card][slot].file))
+                {
                     show[4] = 1;
                 }
-                if (cards->slot[card][slot].save != 0) {
+                if (cards->slot[card][slot].save != 0)
+                {
                     show[0] = 1;
                 }
-                if (state == 0) {
+                if (state == 0)
+                {
                     label = 10;
                 }
             }
             show[2] = 1;
-        } else {
+        }
+        else
+        {
             show[5] = 1;
-            if (prompt) {
+            if (prompt)
+            {
                 label = -2;
             }
         }
-        if (prompt) {
+        if (prompt)
+        {
             show[4] = 0;
             show[5] = 0;
         }
-        if ((busy[0] || busy[1]) && state == 0) {
+        if ((busy[0] || busy[1]) && state == 0)
+        {
             label = 0x17;
         }
-        switch (func_8017F07C(1, &ev, &err)) {
+        switch (func_8017F07C(1, &ev, &err))
+        {
         case 0:
             break;
-        case -1: {
+        case -1:
+        {
             s32 c;
 
             c = port >> 4;
             if (open[c] && !reading && next[c] < count[c] && cards->slot[c][next[c]].file != 0 && !prompt &&
-                !(state >= 20 && state < 30) && !(state >= 10 && state < 20) && timer == 0) {
+                !(state >= 20 && state < 30) && !(state >= 10 && state < 20) && timer == 0)
+            {
                 func_8017EA0C(port, &dir[c][next[c]], ICON_BUF[c * 15 + next[c]], 0, 0x200);
                 reading = 1;
                 break;
             }
-            switch (state) {
+            switch (state)
+            {
             default:
-                if (timer == 0) {
+                if (timer == 0)
+                {
                     port ^= 0x10;
                     func_8017E018(port);
                 }
                 break;
             case 10:
-                if (cards->slot[card][slot].save == 0) {
+                if (cards->slot[card][slot].save == 0)
+                {
                     menu = 1;
                     show[1] = 1;
                     func_80138370(db, D_801FA4D8[14], 0x8B, 0x24);
                     label = -2;
                     k = func_801F8874(cards, (u8 *)name, pad);
-                    if (k == 0) {
+                    if (k == 0)
+                    {
                         saveTitle(msg, cards, game, name);
                         break;
                     }
-                    if (k == 2) {
+                    if (k == 2)
+                    {
                         state = 0;
                         break;
                     }
                     sprintf(file, "%s%s", "BASLUS-00643", name);
-                } else {
+                }
+                else
+                {
                     func_80154A8C(file, cards->slot[card][slot].file->name);
                 }
                 state = 11;
@@ -332,7 +403,8 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                 break;
             case 12:
                 k = func_8017F18C(port, file, 1);
-                switch (k) {
+                switch (k)
+                {
                 case 0:
                     state += 3;
                     break;
@@ -349,14 +421,19 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                 break;
             case 14:
                 menu = 1;
-                if (!func_801F8708(cards, pad, &sel)) {
-                    if (sel == 0) {
+                if (!func_801F8708(cards, pad, &sel))
+                {
+                    if (sel == 0)
+                    {
                         label = 0xD;
                     }
-                    if (sel == 1) {
+                    if (sel == 1)
+                    {
                         label = 0xC;
                     }
-                } else if (sel == 1) {
+                }
+                else if (sel == 1)
+                {
                     label = 0xC;
                     state++;
                     name[0] = file[12]; /* the name follows the game code in the file name */
@@ -364,7 +441,9 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                     name[2] = file[14];
                     name[3] = file[15];
                     name[4] = 0;
-                } else {
+                }
+                else
+                {
                     label = 0xD;
                     state = 0;
                 }
@@ -375,7 +454,8 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                 memset(LOAD_BUF, 0, 0x33C);
                 func_8017EC34(port, file, LOAD_BUF, 0, 0x380);
                 break;
-            case 18: {
+            case 18:
+            {
                 const char *players;
 
                 func_801F8BF8(cards, game, LOAD_BUF, msg, name);
@@ -386,7 +466,8 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
             }
             case 19:
                 sprintf(msg, "Save completed successfully.");
-                if (timer == 0) {
+                if (timer == 0)
+                {
                     func_8013AF34(0x2D);
                     result = 1;
                     done = 1;
@@ -406,19 +487,26 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
             case 22:
                 label = 9;
                 menu = 1;
-                if (!func_801F8708(cards, pad, &sel)) {
-                    if (sel == 1) {
+                if (!func_801F8708(cards, pad, &sel))
+                {
+                    if (sel == 1)
+                    {
                         label = 8;
                     }
-                } else if (sel == 1) {
+                }
+                else if (sel == 1)
+                {
                     label = 8;
                     state++;
-                } else {
+                }
+                else
+                {
                     state = 0;
                 }
                 break;
             case 24:
-                if (func_8017F2F8(card << 4, file)) {
+                if (func_8017F2F8(card << 4, file))
+                {
                     strcpy(msg, "Delete failed.");
                     timer = 60;
                     func_8013AF34(0x30);
@@ -444,47 +532,64 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                 func_8017E018(port);
                 state++;
                 break;
-            case 32: {
+            case 32:
+            {
                 s32 c;
 
                 first = 0;
                 c = port >> 4;
-                if (!prompt) {
+                if (!prompt)
+                {
                     blank[c] = 0;
                     func_8013AF34(0x30);
                 }
                 prompt = 1;
                 sprintf(msg, "Card %d is unformatted", c + 1);
                 label = 0x19;
-                if (c) {
+                if (c)
+                {
                     label = 0x1B;
                 }
                 show[5] = 1;
-                if (!func_801F8708(cards, pad, &sel)) {
-                    if (c) {
-                        if (sel == 0) {
+                if (!func_801F8708(cards, pad, &sel))
+                {
+                    if (c)
+                    {
+                        if (sel == 0)
+                        {
                             label = 0x1B;
                         }
-                        if (sel == 1) {
+                        if (sel == 1)
+                        {
                             label = 0x1A;
                         }
-                    } else {
-                        if (sel == 0) {
+                    }
+                    else
+                    {
+                        if (sel == 0)
+                        {
                             label = 0x19;
                         }
-                        if (sel == 1) {
+                        if (sel == 1)
+                        {
                             label = 0x18;
                         }
                     }
-                } else if (sel == 1) {
+                }
+                else if (sel == 1)
+                {
                     label = 0x18;
-                    if (c) {
+                    if (c)
+                    {
                         label = 0x1A;
                     }
                     state++;
-                } else {
+                }
+                else
+                {
                     label = 0x19;
-                    if (c) {
+                    if (c)
+                    {
                         label = 0x1B;
                     }
                     state = 0;
@@ -496,11 +601,13 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                 sprintf(msg, "Formatting card %d...", (port >> 4) + 1);
                 state++;
                 break;
-            case 35: {
+            case 35:
+            {
                 s32 c;
 
                 c = port >> 4;
-                if (func_8017F414(port)) {
+                if (func_8017F414(port))
+                {
                     sprintf(msg, "Error formatting card %d", c + 1);
                     func_8013AF34(0x30);
                     timer = 60;
@@ -520,14 +627,18 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
             break;
         }
         case 1:
-            switch (ev) {
+            switch (ev)
+            {
             case 1:
-                switch (err) {
-                case 0: {
+                switch (err)
+                {
+                case 0:
+                {
                     s32 c;
 
                     c = port >> 4;
-                    if (!open[c] || fresh[c]) {
+                    if (!open[c] || fresh[c])
+                    {
                         func_8017E234(port);
                     }
                     break;
@@ -536,17 +647,21 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                     state = 0;
                     func_8017E234(port);
                     break;
-                default: {
+                default:
+                {
                     s32 c;
 
                     c = port >> 4;
-                    if (open[c]) {
+                    if (open[c])
+                    {
                         func_8013AF34(0x2D);
                     }
-                    if (card == c && open[c]) {
+                    if (card == c && open[c])
+                    {
                         card = c ^ 1;
                         slot = slot / 3 * 3;
-                        if (card == 0) {
+                        if (card == 0)
+                        {
                             slot += 2;
                         }
                     }
@@ -562,13 +677,16 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                 }
                 break;
             case 2:
-                switch (err) {
+                switch (err)
+                {
                 case 0:
-                case 3: {
+                case 3:
+                {
                     s32 c;
 
                     c = port >> 4;
-                    if (fresh[c] || !open[c]) {
+                    if (fresh[c] || !open[c])
+                    {
                         func_8013AF34(0x2C);
                         func_8017EE5C(port, "*", dir[c], &count[c], 0, 15);
                         func_801F9250(cards, cards->slot[c], dir[c], count[c]);
@@ -579,15 +697,18 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                     break;
                 }
                 case 4:
-                    if (blank[port >> 4] && !(state >= 30 && state < 40)) {
+                    if (blank[port >> 4] && !(state >= 30 && state < 40))
+                    {
                         state = 30;
                     }
                     break;
-                default: {
+                default:
+                {
                     s32 c;
 
                     c = port >> 4;
-                    if (open[c]) {
+                    if (open[c])
+                    {
                         func_8013AF34(0x2D);
                     }
                     reading = 0;
@@ -602,9 +723,11 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                 break;
             case 4:
                 first = 0;
-                if (err) {
+                if (err)
+                {
                     func_8013AF34(0x30);
-                    switch (err) {
+                    switch (err)
+                    {
                     case 1:
                         sprintf(msg, "Save failed.  Card removed.");
                         state = 0;
@@ -622,27 +745,34 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                     reading = 0;
                     prompt = 0;
                     timer = 60;
-                } else {
+                }
+                else
+                {
                     state++;
                 }
                 break;
             case 3:
                 first = 0;
-                switch (err) {
+                switch (err)
+                {
                 case 0:
-                    if (reading) {
+                    if (reading)
+                    {
                         s32 c = port >> 4;
                         u8 *buf = ICON_BUF[c * 15 + next[c]];
                         s32 k;
 
-                        for (k = 0; k < dir[c][next[c]].size / 8192; k++) {
+                        for (k = 0; k < dir[c][next[c]].size / 8192; k++)
+                        {
                             func_801F9364(cards, (SaveFile *)buf, &cards->slot[c][used[c]]);
                             cards->slot[c][used[c]].save = (SaveFile *)buf;
                             used[c]++;
                         }
                         reading = 0;
                         next[c]++;
-                    } else {
+                    }
+                    else
+                    {
                         state = 0;
                     }
                     break;
@@ -652,7 +782,8 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
                     reading = 0;
                     break;
                 case 1:
-                case 2: {
+                case 2:
+                {
                     s32 c;
 
                     reading = 0;
@@ -679,36 +810,50 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
             break;
         }
         n = 0;
-        if (open[0]) {
+        if (open[0])
+        {
             n++;
         }
-        if (open[1]) {
+        if (open[1])
+        {
             n++;
         }
-        if (n == 0) {
+        if (n == 0)
+        {
             card = 0;
             slot = 0;
         }
-        for (c = 0; c < 2; c++) {
-            if (open[c]) {
-                for (i = 0; i < 15; i++) {
+        for (c = 0; c < 2; c++)
+        {
+            if (open[c])
+            {
+                for (i = 0; i < 15; i++)
+                {
                     s32 x, y, t;
 
-                    if (func_801FA38C(cards, c, i) && !busy[c] && !fresh[c]) {
+                    if (func_801FA38C(cards, c, i) && !busy[c] && !fresh[c])
+                    {
                         t = i % 3 * 28;
-                        if (c) {
+                        if (c)
+                        {
                             x = t + 0xBD;
-                        } else {
+                        }
+                        else
+                        {
                             x = t + 0x32;
                         }
                         y = i / 3 * 27 + 0x30;
-                        if (func_801F976C(cards, c, i) && c == card && i == slot) {
+                        if (func_801F976C(cards, c, i) && c == card && i == slot)
+                        {
                             func_80138370(db, D_801FA4D8[28], x, y);
-                        } else {
+                        }
+                        else
+                        {
                             func_80138370(db, D_801FA4D8[2], x, y);
                         }
                     }
-                    if (cards->slot[c][i].save != 0) {
+                    if (cards->slot[c][i].save != 0)
+                    {
                         func_801F9438(cards, cards->slot[c][i].save, &cards->slot[c][i]);
                     }
                 }
@@ -716,7 +861,8 @@ s32 func_801F5864(Cards *cards, Game *game, s32 buttons) {
         }
         func_80167208(1, 2);
         func_80167228(1, 0x31, 0xC8, msg);
-        if (label > -1) {
+        if (label > -1)
+        {
             func_80138370(db, D_801FA4D8[label], 0x8B, 0x24);
         }
         func_801F96E8(cards, db, show);
@@ -750,7 +896,8 @@ INCLUDE_ASM("asm/memc/nonmatchings/memc", func_801F5864);
  * earlier than in the original; everything else matches */
 #ifdef NON_MATCHING
 /* the load screen */
-s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
+s32 func_801F725C(Cards *cards, Game *game, s32 buttons)
+{
     s32 open[2];          /* the card's directory has been read */
     s32 blank[2];         /* the card's picture is hidden */
     DIRENTRY dir[2][15];
@@ -814,11 +961,13 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
     blank[1] = 1;
     func_80138370(0, D_801FA4D8[6], 0, 0);
     func_80138370(1, D_801FA4D8[6], 0, 0);
-    while (!done) {
+    while (!done)
+    {
         s32 c, i, n, k, ok, load;
 
         func_8015C008(0);
-        if (timer != 0) {
+        if (timer != 0)
+        {
             timer--;
         }
         show[0] = 0;
@@ -832,115 +981,156 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
         db ^= 1;
         func_8015C838(&D_801B2EF4[db]);
         func_80138370(db, D_801FA4D8[6], 0, 0);
-        if (!open[0]) {
+        if (!open[0])
+        {
             func_80138370(db, D_801FA4D8[16], 0x25, 0x20);
         }
-        if (!blank[0]) {
+        if (!blank[0])
+        {
             func_80138370(db, D_801FA4D8[31], 0x25, 0x20);
         }
-        if (!open[1]) {
+        if (!open[1])
+        {
             func_80138370(db, D_801FA4D8[17], 0xB6, 0x1F);
         }
-        if (!blank[1]) {
+        if (!blank[1])
+        {
             func_80138370(db, D_801FA4D8[32], 0xB6, 0x1F);
         }
         func_80139FC4(db);
         busy[0] = 0;
         busy[1] = 0;
-        if (open[0] && next[0] < count[0]) {
+        if (open[0] && next[0] < count[0])
+        {
             busy[0] = 1;
         }
-        if (open[1] && next[1] < count[1]) {
+        if (open[1] && next[1] < count[1])
+        {
             busy[1] = 1;
         }
-        if (!open[0] && !busy[0] && !open[1] && !busy[1] && !first) {
+        if (!open[0] && !busy[0] && !open[1] && !busy[1] && !first)
+        {
             label = 0x16;
-            if (timer == 0) {
+            if (timer == 0)
+            {
                 msg[0] = 0;
             }
         }
-        if (!prompt && !loading && timer == 0) {
-            if (func_8016B6DC(0x10, pad)) {
+        if (!prompt && !loading && timer == 0)
+        {
+            if (func_8016B6DC(0x10, pad))
+            {
                 func_8013AF34(0x2D);
                 break;
             }
             func_801FA3C4(cards, card, slot, 0);
-            if (open[card] && !busy[card]) {
-                if (state == 0) {
-                    if (func_8016B6DC(0x2000, pad)) {
+            if (open[card] && !busy[card])
+            {
+                if (state == 0)
+                {
+                    if (func_8016B6DC(0x2000, pad))
+                    {
                         slot = func_801FA244(cards, &card, slot);
-                    } else if (func_8016B6DC(0x8000, pad)) {
+                    }
+                    else if (func_8016B6DC(0x8000, pad))
+                    {
                         slot = func_801F9FC8(cards, &card, slot);
-                    } else if (func_8016B6DC(0x1000, pad)) {
+                    }
+                    else if (func_8016B6DC(0x1000, pad))
+                    {
                         slot = func_801F9E8C(cards, &card, slot);
-                    } else if (func_8016B6DC(0x4000, pad)) {
+                    }
+                    else if (func_8016B6DC(0x4000, pad))
+                    {
                         slot = func_801FA108(cards, &card, slot);
                     }
                 }
-                if (!open[card] || busy[card]) {
+                if (!open[card] || busy[card])
+                {
                     card ^= 1;
                 }
-                if (slot >= 15) {
+                if (slot >= 15)
+                {
                     slot = 0;
                 }
-                if (slot < 0) {
+                if (slot < 0)
+                {
                     slot = 14;
                 }
                 func_801FA3C4(cards, card, slot, 1);
-                if (cards->slot[card][slot].save != 0) {
+                if (cards->slot[card][slot].save != 0)
+                {
                     func_8013B8AC(msg, cards->slot[card][slot].save->hdr.title);
-                } else if (state == 0) {
+                }
+                else if (state == 0)
+                {
                     strcpy(msg, "Empty");
                 }
-                if (state == 0) {
+                if (state == 0)
+                {
                     load = 0;
-                    if (func_8016B6DC(0x40, pad) && count[card]) {
-                        if (cards->slot[card][slot].file != 0) {
+                    if (func_8016B6DC(0x40, pad) && count[card])
+                    {
+                        if (cards->slot[card][slot].file != 0)
+                        {
                             load = func_80154A9C(cards->slot[card][slot].file->name, "BASLUS-00643") != 0;
                         }
                     }
-                    if (load) {
+                    if (load)
+                    {
                         func_8013AF34(0x2D);
                         state = 10;
                         result = 0;
                     }
                 }
-            } else {
+            }
+            else
+            {
                 card ^= 1;
             }
-            if ((open[0] && !busy[0]) || (open[1] && !busy[1])) {
+            if ((open[0] && !busy[0]) || (open[1] && !busy[1]))
+            {
                 ok = 0;
-                if (cards->slot[card][slot].file != 0) {
+                if (cards->slot[card][slot].file != 0)
+                {
                     ok = func_80154A9C(cards->slot[card][slot].file->name, "BASLUS-00643") != 0;
                 }
-                if (ok) {
+                if (ok)
+                {
                     show[5] = 1;
                 }
-                if (state == 0) {
+                if (state == 0)
+                {
                     label = 10;
                 }
             }
             show[2] = 1;
         }
-        if (busy[0] || busy[1]) {
+        if (busy[0] || busy[1])
+        {
             label = 0x17;
         }
-        switch (func_8017F07C(1, &ev, &err)) {
+        switch (func_8017F07C(1, &ev, &err))
+        {
         case 0:
             break;
-        case -1: {
+        case -1:
+        {
             s32 c;
 
             c = port >> 4;
             if (open[c] && !reading && next[c] < count[c] && cards->slot[c][next[c]].file != 0 && !loading &&
-                !(state >= 10 && state < 20) && timer == 0) {
+                !(state >= 10 && state < 20) && timer == 0)
+            {
                 func_8017EA0C(port, &dir[c][next[c]], ICON_BUF[c * 15 + next[c]], 0, 0x200);
                 reading = 1;
                 break;
             }
-            switch (state) {
+            switch (state)
+            {
             default:
-                if (timer == 0) {
+                if (timer == 0)
+                {
                     port ^= 0x10;
                     func_8017E018(port);
                 }
@@ -954,10 +1144,13 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
                 LOAD_BUF->size = 0;
                 break;
             case 11:
-                if (cards->slot[card][slot].file != 0) {
+                if (cards->slot[card][slot].file != 0)
+                {
                     func_8017EA0C(port, cards->slot[card][slot].file, LOAD_BUF, 0,
-                                  cards->slot[card][slot].file->size);
-                } else {
+                        cards->slot[card][slot].file->size);
+                }
+                else
+                {
                     loading = 0;
                     state = 0;
                 }
@@ -970,48 +1163,66 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
                 func_8017E018(port);
                 state++;
                 break;
-            case 32: {
+            case 32:
+            {
                 s32 c;
 
                 first = 0;
                 c = port >> 4;
-                if (!prompt) {
+                if (!prompt)
+                {
                     func_8013AF34(0x30);
                     blank[c] = 0;
                 }
                 sprintf(msg, "Card %d is unformatted", c + 1);
                 label = 0x19;
-                if (c) {
+                if (c)
+                {
                     label = 0x1B;
                 }
                 prompt = 1;
                 show[5] = 1;
-                if (!func_801F8708(cards, pad, &sel)) {
-                    if (c) {
-                        if (sel == 0) {
+                if (!func_801F8708(cards, pad, &sel))
+                {
+                    if (c)
+                    {
+                        if (sel == 0)
+                        {
                             label = 0x1B;
                         }
-                        if (sel == 1) {
+                        if (sel == 1)
+                        {
                             label = 0x1A;
                         }
-                    } else {
-                        if (sel == 0) {
+                    }
+                    else
+                    {
+                        if (sel == 0)
+                        {
                             label = 0x19;
                         }
-                        if (sel == 1) {
+                        if (sel == 1)
+                        {
                             label = 0x18;
                         }
                     }
-                } else {
-                    if (sel == 1) {
+                }
+                else
+                {
+                    if (sel == 1)
+                    {
                         label = 0x18;
-                        if (c) {
+                        if (c)
+                        {
                             label = 0x1A;
                         }
                         state++;
-                    } else {
+                    }
+                    else
+                    {
                         label = 0x19;
-                        if (c) {
+                        if (c)
+                        {
                             label = 0x1B;
                         }
                         state = 0;
@@ -1024,11 +1235,13 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
                 sprintf(msg, "Formatting card %d...", (port >> 4) + 1);
                 state++;
                 break;
-            case 35: {
+            case 35:
+            {
                 s32 c;
 
                 c = port >> 4;
-                if (func_8017F414(port)) {
+                if (func_8017F414(port))
+                {
                     sprintf(msg, "Error formatting card %d", c + 1);
                     func_8013AF34(0x30);
                     timer = 60;
@@ -1046,11 +1259,14 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
             break;
         }
         case 1:
-            switch (ev) {
+            switch (ev)
+            {
             case 1:
-                switch (err) {
+                switch (err)
+                {
                 case 0:
-                    if (!open[port >> 4]) {
+                    if (!open[port >> 4])
+                    {
                         func_8017E234(port);
                     }
                     break;
@@ -1058,17 +1274,21 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
                     func_8017E234(port);
                     state = 0;
                     break;
-                default: {
+                default:
+                {
                     s32 c;
 
                     c = port >> 4;
-                    if (open[c]) {
+                    if (open[c])
+                    {
                         func_8013AF34(0x2D);
                     }
-                    if (card == c && open[c]) {
+                    if (card == c && open[c])
+                    {
                         card = c ^ 1;
                         slot = slot / 3 * 3;
-                        if (card == 0) {
+                        if (card == 0)
+                        {
                             slot += 2;
                         }
                     }
@@ -1085,13 +1305,16 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
                 }
                 break;
             case 2:
-                switch (err) {
+                switch (err)
+                {
                 case 0:
-                case 3: {
+                case 3:
+                {
                     s32 c;
 
                     c = port >> 4;
-                    if (!open[c]) {
+                    if (!open[c])
+                    {
                         func_8013AF34(0x2C);
                         func_8017EE5C(port, "*", dir[c], &count[c], 0, 15);
                         func_801F9250(cards, cards->slot[c], dir[c], count[c]);
@@ -1101,15 +1324,18 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
                     break;
                 }
                 case 4:
-                    if (blank[port >> 4] && !(state >= 30 && state < 40)) {
+                    if (blank[port >> 4] && !(state >= 30 && state < 40))
+                    {
                         state = 30;
                     }
                     break;
-                default: {
+                default:
+                {
                     s32 c;
 
                     c = port >> 4;
-                    if (open[c]) {
+                    if (open[c])
+                    {
                         func_8013AF34(0x2D);
                     }
                     reading = 0;
@@ -1125,27 +1351,35 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
                 break;
             case 3:
                 first = 0;
-                switch (err) {
+                switch (err)
+                {
                 case 0:
-                    if (reading) {
+                    if (reading)
+                    {
                         s32 c = port >> 4;
                         u8 *buf = ICON_BUF[c * 15 + next[c]];
                         s32 k;
 
-                        for (k = 0; k < dir[c][next[c]].size / 8192; k++) {
+                        for (k = 0; k < dir[c][next[c]].size / 8192; k++)
+                        {
                             func_801F9364(cards, (SaveFile *)buf, &cards->slot[c][used[c]]);
                             cards->slot[c][used[c]].save = (SaveFile *)buf;
                             used[c]++;
                         }
                         reading = 0;
                         next[c]++;
-                    } else {
-                        if (func_801F991C(cards, LOAD_BUF)) {
+                    }
+                    else
+                    {
+                        if (func_801F991C(cards, LOAD_BUF))
+                        {
                             func_801F8F18(cards, game, LOAD_BUF);
                             result = 1;
                             done = 1;
                             show[1] = 0;
-                        } else {
+                        }
+                        else
+                        {
                             sprintf(msg, "Load failed.  Not a RT file.");
                             func_8013AF34(0x30);
                             timer = 60;
@@ -1161,14 +1395,19 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
                     state = 0;
                     break;
                 case 1:
-                case 2: {
+                case 2:
+                {
                     s32 c;
 
                     c = port >> 4;
-                    if (state >= 10 && state < 20) {
-                        if (err == 1) {
+                    if (state >= 10 && state < 20)
+                    {
+                        if (err == 1)
+                        {
                             sprintf(msg, "Load failed.  Card %d removed.", c + 1);
-                        } else {
+                        }
+                        else
+                        {
                             sprintf(msg, "Load failed.  Card %d invalid.", c + 1);
                         }
                         timer = 60;
@@ -1184,9 +1423,12 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
                     break;
                 }
                 default:
-                    if (state >= 10 && state < 20) {
+                    if (state >= 10 && state < 20)
+                    {
                         sprintf(msg, "Load failed.");
-                    } else {
+                    }
+                    else
+                    {
                         sprintf(msg, "Read failed.");
                     }
                     func_8013AF34(0x30);
@@ -1201,36 +1443,50 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
             break;
         }
         n = 0;
-        if (open[0]) {
+        if (open[0])
+        {
             n++;
         }
-        if (open[1]) {
+        if (open[1])
+        {
             n++;
         }
-        if (n == 0) {
+        if (n == 0)
+        {
             card = 0;
             slot = 0;
         }
-        for (c = 0; c < 2; c++) {
-            if (open[c]) {
-                for (i = 0; i < 15; i++) {
+        for (c = 0; c < 2; c++)
+        {
+            if (open[c])
+            {
+                for (i = 0; i < 15; i++)
+                {
                     s32 x, y, t;
 
-                    if (func_801FA38C(cards, c, i) && !busy[c]) {
+                    if (func_801FA38C(cards, c, i) && !busy[c])
+                    {
                         t = i % 3 * 28;
-                        if (c) {
+                        if (c)
+                        {
                             x = t + 0xBD;
-                        } else {
+                        }
+                        else
+                        {
                             x = t + 0x32;
                         }
                         y = i / 3 * 27 + 0x30;
-                        if (func_801F976C(cards, c, i) && c == card && i == slot) {
+                        if (func_801F976C(cards, c, i) && c == card && i == slot)
+                        {
                             func_80138370(db, D_801FA4D8[29], x, y);
-                        } else {
+                        }
+                        else
+                        {
                             func_80138370(db, D_801FA4D8[30], x, y);
                         }
                     }
-                    if (cards->slot[c][i].save != 0) {
+                    if (cards->slot[c][i].save != 0)
+                    {
                         func_801F9438(cards, cards->slot[c][i].save, &cards->slot[c][i]);
                     }
                 }
@@ -1238,7 +1494,8 @@ s32 func_801F725C(Cards *cards, Game *game, s32 buttons) {
         }
         func_80167208(1, 2);
         func_80167228(1, 0x31, 0xC8, msg);
-        if (label > -1) {
+        if (label > -1)
+        {
             func_80138370(db, D_801FA4D8[label], 0x8B, 0x24);
         }
         func_801F96E8(cards, db, show);
@@ -1258,31 +1515,38 @@ extern const char D_801F571C[] = "Load failed.";
 INCLUDE_ASM("asm/memc/nonmatchings/memc", func_801F725C);
 #endif
 
-s32 func_801F8708(void *self, s32 pad, s32 *sel) {
+s32 func_801F8708(void *self, s32 pad, s32 *sel)
+{
     bool moved;
 
-    if (D_801FA474 == 0) {
+    if (D_801FA474 == 0)
+    {
         D_801FA474 = 1;
         *sel = 0;
     }
-    if (func_8016B6DC(0x40, pad)) {
+    if (func_8016B6DC(0x40, pad))
+    {
         func_8013AF34(0x2D);
         D_801FA474 = 0;
         return 1;
     }
     moved = func_8016B6DC(0x8000, pad) || func_8016B6DC(0x1000, pad) || func_8016B6DC(0x4000, pad) || func_8016B6DC(0x2000, pad);
-    if (moved) {
+    if (moved)
+    {
         *sel ^= 1;
         func_8013AF34(0x2E);
     }
     return 0;
 }
 
-s32 func_801F87FC(void *self, s32 n, DIRENTRY *dir, const char *name) {
+s32 func_801F87FC(void *self, s32 n, DIRENTRY *dir, const char *name)
+{
     s32 i;
 
-    for (i = 0; i < n; i++) {
-        if (func_80154A7C(&dir[i], name) == 0) {
+    for (i = 0; i < n; i++)
+    {
+        if (func_80154A7C(&dir[i], name) == 0)
+        {
             return 1;
         }
     }
@@ -1290,73 +1554,98 @@ s32 func_801F87FC(void *self, s32 n, DIRENTRY *dir, const char *name) {
 }
 
 /* edits the 4-letter name of a save: 1 when done, 2 when cancelled */
-s32 func_801F8874(void *self, u8 *name, s32 pad) {
+s32 func_801F8874(void *self, u8 *name, s32 pad)
+{
     u8 old;
     s32 i;
 
-    if (D_801FA478 == 0) {
+    if (D_801FA478 == 0)
+    {
         D_801FA478 = 1;
         D_801FA47C = 0;
     }
-    if (func_8016B6DC(0x40, pad)) {
+    if (func_8016B6DC(0x40, pad))
+    {
         func_8013AF34(0x2D);
         D_801FA478 = 0;
         return 1;
     }
-    if (func_8016B6DC(0x80, pad)) {
+    if (func_8016B6DC(0x80, pad))
+    {
         func_8013AF34(0x2D);
         D_801FA478 = 0;
         return 2;
     }
     old = name[D_801FA47C];
-    if (func_8016B6DC(0x8000, pad)) {
+    if (func_8016B6DC(0x8000, pad))
+    {
         func_8013AF34(0x2F);
         D_801FA480 = 0;
         D_801FA484 = 0x1F;
         D_801FA47C--;
-    } else if (func_8016B6DC(0x2000, pad)) {
+    }
+    else if (func_8016B6DC(0x2000, pad))
+    {
         func_8013AF34(0x2F);
         D_801FA480 = 0;
         D_801FA484 = 0x1F;
         D_801FA47C++;
     }
-    if (D_801FA47C < 0) {
+    if (D_801FA47C < 0)
+    {
         D_801FA47C = 3;
     }
-    if (D_801FA47C >= 4) {
+    if (D_801FA47C >= 4)
+    {
         D_801FA47C = 0;
     }
-    if (func_8016B6DC(0x1000, pad)) {
+    if (func_8016B6DC(0x1000, pad))
+    {
         func_8013AF34(0x2C);
         name[D_801FA47C]++;
     }
-    if (func_8016B6DC(0x4000, pad)) {
+    if (func_8016B6DC(0x4000, pad))
+    {
         func_8013AF34(0x2C);
         name[D_801FA47C]--;
     }
-    if (old != name[D_801FA47C]) {
+    if (old != name[D_801FA47C])
+    {
         u8 *c = &name[D_801FA47C];
 
-        if (*c > 'Z') {
+        if (*c > 'Z')
+        {
             *c = '0';
-        } else if (*c < ' ') {
+        }
+        else if (*c < ' ')
+        {
             *c = '9';
-        } else if (*c >= '!' && *c <= '/') {
-            if (old == '0') {
+        }
+        else if (*c >= '!' && *c <= '/')
+        {
+            if (old == '0')
+            {
                 *c = 'Z';
-            } else {
+            }
+            else
+            {
                 *c = 'A';
             }
-        } else if (*c >= ':' && *c <= '@') {
+        }
+        else if (*c >= ':' && *c <= '@')
+        {
             *c = ' ';
         }
     }
-    if (!(D_801FA484 & 0x1F)) {
+    if (!(D_801FA484 & 0x1F))
+    {
         D_801FA480 ^= 1;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         func_80167088(1, 0x15, 0x32, 0xF);
-        if (i == D_801FA47C && D_801FA480 != 0) {
+        if (i == D_801FA47C && D_801FA480 != 0)
+        {
             TILE t;
 
             setTile(&t);
@@ -1373,7 +1662,8 @@ s32 func_801F8874(void *self, u8 *name, s32 pad) {
     return 0;
 }
 
-void func_801F8BF8(void *self, Game *game, SaveFile *save, char *buf, const char *name) {
+void func_801F8BF8(void *self, Game *game, SaveFile *save, char *buf, const char *name)
+{
     Player *pl;
     s32 i;
     s32 j;
@@ -1384,7 +1674,8 @@ void func_801F8BF8(void *self, Game *game, SaveFile *save, char *buf, const char
     save->hdr.magic[1] = 'C';
     save->hdr.blocks = 1;
     func_801F9958(self, &save->hdr);
-    if (name != 0) {
+    if (name != 0)
+    {
         saveTitle(buf, self, game, name);
     }
     func_8013B7F8(save->hdr.title, buf);
@@ -1396,20 +1687,26 @@ void func_801F8BF8(void *self, Game *game, SaveFile *save, char *buf, const char
     memcpy(&save->extra, &D_801B399C, sizeof(Extra));
     save->unk2F0 = func_80120170(game, 0);
     save->unk2F4 = func_80120170(game, 1);
-    if (PlayerOf(game, 0) != 0) {
+    if (PlayerOf(game, 0) != 0)
+    {
         save->score[0] = PlayerOf(game, 0)->score;
     }
-    if (PlayerOf(game, 1) != 0) {
+    if (PlayerOf(game, 1) != 0)
+    {
         save->score[1] = PlayerOf(game, 1)->score;
     }
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++)
+    {
         save->pads[i] = func_8016C0F0(i);
-        if (save->pads[i] != 0) {
-            for (j = 0; j < 9; j++) {
+        if (save->pads[i] != 0)
+        {
+            for (j = 0; j < 9; j++)
+            {
                 save->buttons[i][j] = func_8016C0A4(i, j);
             }
         }
-        for (k = 0; k < 9; k++) {
+        for (k = 0; k < 9; k++)
+        {
             save->ammo[i][k] = WeaponAmmo(&game->players[i].weapons, k);
             save->unk31F[i][k] = WeaponUnk4C(&game->players[i].weapons, k);
         }
@@ -1417,7 +1714,8 @@ void func_801F8BF8(void *self, Game *game, SaveFile *save, char *buf, const char
     save->size = sizeof(SaveFile);
 }
 
-void func_801F8F18(void *self, Game *game, SaveFile *save) {
+void func_801F8F18(void *self, Game *game, SaveFile *save)
+{
     s32 i;
     s32 j;
     s32 k;
@@ -1426,9 +1724,12 @@ void func_801F8F18(void *self, Game *game, SaveFile *save) {
     game->unk7D8 = save->mode;
     memcpy(&D_801B3960, &save->setup, sizeof(Setup));
     memcpy(&D_801B399C, &save->extra, sizeof(Extra));
-    if (save->unk301) {
+    if (save->unk301)
+    {
         game->unk127E5 = 1;
-    } else {
+    }
+    else
+    {
         game->unk127E5 = 0;
     }
     level = save->setup.level;
@@ -1441,62 +1742,78 @@ void func_801F8F18(void *self, Game *game, SaveFile *save) {
     D_801B393C[0] = 0;
     D_801B38E4[0] = D_801B3960.unk14;
     D_801B38E4[1] = D_801B3960.unk16;
-    if (D_801B38E4[0] == D_801B38E4[1]) {
+    if (D_801B38E4[0] == D_801B38E4[1])
+    {
         D_801B38F4[D_801B38E4[0]] = 1;
         D_801B393C[1] = 1;
     }
     func_80120064(game, 0, save->unk2F0);
     func_80120064(game, 1, save->unk2F4);
-    if (PlayerOf(game, 0) != 0) {
+    if (PlayerOf(game, 0) != 0)
+    {
         PlayerOf(game, 0)->score = save->score[0];
     }
-    if (PlayerOf(game, 1) != 0) {
+    if (PlayerOf(game, 1) != 0)
+    {
         PlayerOf(game, 1)->score = save->score[1];
     }
-    for (i = 0; i < 2; i++) {
-        if (save->pads[i] != 0) {
+    for (i = 0; i < 2; i++)
+    {
+        if (save->pads[i] != 0)
+        {
             func_8016C070(1, i);
-            for (j = 0; j < 9; j++) {
+            for (j = 0; j < 9; j++)
+            {
                 func_8016C0CC(i, j, save->buttons[i][j]);
             }
-        } else {
+        }
+        else
+        {
             func_8016C070(0, i);
         }
         game->unk127AE[i] = 0;
-        for (k = 0; k < 9; k++) {
+        for (k = 0; k < 9; k++)
+        {
             func_8012BD20(&game->players[i].weapons, k, save->ammo[i][k]);
             WeaponSetUnk4C(&game->players[i].weapons, k, save->unk31F[i][k]);
         }
     }
 }
 
-void func_801F9250(void *self, Slot *slots, DIRENTRY *dir, s32 n) {
+void func_801F9250(void *self, Slot *slots, DIRENTRY *dir, s32 n)
+{
     s32 i;
     s32 f;
     s32 k;
     s32 j;
 
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < 15; i++)
+    {
         slots[i].file = 0;
         slots[i].save = 0;
         slots[i].marked = 0;
         slots[i].timer = rand() % 3;
     }
-    for (f = 0, k = 0; f < n; f++) {
+    for (f = 0, k = 0; f < n; f++)
+    {
         s32 blocks = dir[f].size / 0x2000;
 
-        for (j = 0; j < blocks; j++) {
+        for (j = 0; j < blocks; j++)
+        {
             slots[k + j].file = &dir[f];
         }
         k += blocks;
     }
 }
 
-void func_801F9364(void *self, SaveFile *save, Slot *s) {
+void func_801F9364(void *self, SaveFile *save, Slot *s)
+{
     s32 i;
 
-    if (save != 0) {
-        for (i = 0; i < (save->hdr.type & 0xF); i++) {
+    if (save != 0)
+    {
+        for (i = 0; i < (save->hdr.type & 0xF); i++)
+        {
             RECT r;
 
             r.x = s->tx + i * 4;
@@ -1512,12 +1829,15 @@ void func_801F9364(void *self, SaveFile *save, Slot *s) {
     }
 }
 
-void func_801F9438(void *self, SaveFile *save, Slot *s) {
+void func_801F9438(void *self, SaveFile *save, Slot *s)
+{
     u32 f;
 
-    if (save != 0 && save->hdr.magic[0] == 'S') {
+    if (save != 0 && save->hdr.magic[0] == 'S')
+    {
         f = s->frame;
-        if (!(s->timer & 7)) {
+        if (!(s->timer & 7))
+        {
             f = (f + 1) % (save->hdr.type & 0xF);
         }
         s->icon.u0 = f * 16;
@@ -1530,16 +1850,19 @@ void func_801F9438(void *self, SaveFile *save, Slot *s) {
     s->timer++;
 }
 
-void func_801F94E4(Cards *cards) {
+void func_801F94E4(Cards *cards)
+{
     func_801F9518(cards, 0);
     func_801F9518(cards, 1);
 }
 
-void func_801F9518(Cards *cards, s32 card) {
+void func_801F9518(Cards *cards, s32 card)
+{
     s32 i;
     s32 port = card;
 
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < 15; i++)
+    {
         Slot *s = &cards->slot[port][i];
         s32 r;
         u16 tp;
@@ -1566,32 +1889,39 @@ void func_801F9518(Cards *cards, s32 card) {
     }
 }
 
-void func_801F96E8(void *self, s32 db, u8 *show) {
+void func_801F96E8(void *self, s32 db, u8 *show)
+{
     s32 i;
 
-    for (i = 0; i < 6; i++) {
-        if (show[i]) {
+    for (i = 0; i < 6; i++)
+    {
+        if (show[i])
+        {
             func_80138370(db, *D_801FA488[i].image, D_801FA488[i].x, D_801FA488[i].y);
         }
     }
 }
 
-bool func_801F976C(Cards *cards, s32 card, s32 i) {
+bool func_801F976C(Cards *cards, s32 card, s32 i)
+{
     s32 next;
     s32 prev;
 
     next = 0;
-    if (i + 1 < 15) {
+    if (i + 1 < 15)
+    {
         next = i + 1;
     }
     prev = i - 1;
-    if (prev < 0) {
+    if (prev < 0)
+    {
         prev = 14;
     }
     return cards->slot[card][i].file == cards->slot[card][next].file || cards->slot[card][i].file == cards->slot[card][prev].file;
 }
 
-void func_801F9810(void *self) {
+void func_801F9810(void *self)
+{
     D_801FA488[0].x = 0x2E;
     D_801FA488[0].y = 0xD6;
     D_801FA488[0].image = &D_801FA4D8[0];
@@ -1612,15 +1942,19 @@ void func_801F9810(void *self) {
     D_801FA488[5].image = &D_801FA4D8[21];
 }
 
-const char *func_801F9894(void *self) {
-    switch (D_801B3960.level) {
+const char *func_801F9894(void *self)
+{
+    switch (D_801B3960.level)
+    {
     case 5:
-        if (D_801B3960.boss[0]) {
+        if (D_801B3960.boss[0])
+        {
             return D_801FA438;
         }
         break;
     case 11:
-        if (D_801B3960.boss[1]) {
+        if (D_801B3960.boss[1])
+        {
             return D_801FA43C;
         }
         break;
@@ -1628,18 +1962,22 @@ const char *func_801F9894(void *self) {
     return D_801FA440[D_801B3960.level];
 }
 
-bool func_801F991C(void *self, SaveFile *save) {
+bool func_801F991C(void *self, SaveFile *save)
+{
     bool ok = 0;
 
-    if (save->size == 0x33C) {
-        if (save->hdr.magic[0] == 'S') {
+    if (save->size == 0x33C)
+    {
+        if (save->hdr.magic[0] == 'S')
+        {
             ok = save->hdr.magic[1] == 'C';
         }
     }
     return ok;
 }
 
-void func_801F9958(void *self, SaveHeader *save) {
+void func_801F9958(void *self, SaveHeader *save)
+{
     GsIMAGE im;
     s16 map[16];
 
@@ -1651,23 +1989,30 @@ void func_801F9958(void *self, SaveHeader *save) {
     func_8015C008(0);
     func_801593DC((u32 *)D_801FA4D8[4] + 1, &im);
     memcpy(save->icon[1], im.pixel, sizeof(Icon));
-    for (s32 i = 0; i < 16; i++) {
+    for (s32 i = 0; i < 16; i++)
+    {
         s32 k;
 
         map[i] = -1;
-        if (((u16 *)im.clut)[i] != save->clut[i]) {
-            for (k = 0; k < 16; k++) {
-                if (i != k && ((u16 *)im.clut)[i] == save->clut[k]) {
+        if (((u16 *)im.clut)[i] != save->clut[i])
+        {
+            for (k = 0; k < 16; k++)
+            {
+                if (i != k && ((u16 *)im.clut)[i] == save->clut[k])
+                {
                     map[i] = k;
                 }
             }
         }
     }
-    for (s32 i = 0; i < 16; i++) {
-        for (s32 j = 0; j < 16; j++) {
+    for (s32 i = 0; i < 16; i++)
+    {
+        for (s32 j = 0; j < 16; j++)
+        {
             s32 c = (save->icon[1][i * 8 + j / 2] >> ((j & 1) * 4)) & 0xF;
 
-            if (map[c] != -1) {
+            if (map[c] != -1)
+            {
                 save->icon[1][i * 8 + j / 2] ^= c << ((j & 1) * 4);
                 save->icon[1][i * 8 + j / 2] |= map[c] << ((j & 1) * 4);
             }
@@ -1676,23 +2021,30 @@ void func_801F9958(void *self, SaveHeader *save) {
     func_8015C008(0);
     func_801593DC((u32 *)D_801FA4D8[5] + 1, &im);
     memcpy(save->icon[2], im.pixel, sizeof(Icon));
-    for (s32 i = 0; i < 16; i++) {
+    for (s32 i = 0; i < 16; i++)
+    {
         s32 k;
 
         map[i] = -1;
-        if (((u16 *)im.clut)[i] != save->clut[i]) {
-            for (k = 0; k < 16; k++) {
-                if (i != k && ((u16 *)im.clut)[i] == save->clut[k]) {
+        if (((u16 *)im.clut)[i] != save->clut[i])
+        {
+            for (k = 0; k < 16; k++)
+            {
+                if (i != k && ((u16 *)im.clut)[i] == save->clut[k])
+                {
                     map[i] = k;
                 }
             }
         }
     }
-    for (s32 i = 0; i < 16; i++) {
-        for (s32 j = 0; j < 16; j++) {
+    for (s32 i = 0; i < 16; i++)
+    {
+        for (s32 j = 0; j < 16; j++)
+        {
             s32 c = (save->icon[2][i * 8 + j / 2] >> ((j & 1) * 4)) & 0xF;
 
-            if (map[c] != -1) {
+            if (map[c] != -1)
+            {
                 save->icon[2][i * 8 + j / 2] ^= c << ((j & 1) * 4);
                 save->icon[2][i * 8 + j / 2] |= map[c] << ((j & 1) * 4);
             }
@@ -1701,22 +2053,29 @@ void func_801F9958(void *self, SaveHeader *save) {
 }
 
 /* the slot above i, wrapping to the bottom row */
-static inline s32 UpSlot(s32 i) {
+static inline s32 UpSlot(s32 i)
+{
     s32 up = i - 3;
 
-    if (up < 0) {
+    if (up < 0)
+    {
         up = i % 3 + 12;
     }
     return up;
 }
 
-s32 func_801F9E8C(Cards *cards, s32 *card, s32 i) {
+s32 func_801F9E8C(Cards *cards, s32 *card, s32 i)
+{
     s32 prev;
 
-    if (cards->slot[*card][i].file == 0) {
+    if (cards->slot[*card][i].file == 0)
+    {
         i = UpSlot(i);
-    } else {
-        do {
+    }
+    else
+    {
+        do
+        {
             prev = i;
             i = UpSlot(prev);
         } while (cards->slot[*card][prev].file == cards->slot[*card][i].file);
@@ -1726,28 +2085,36 @@ s32 func_801F9E8C(Cards *cards, s32 *card, s32 i) {
 }
 
 /* the slot before i, wrapping to the last */
-static inline s32 PrevSlot(s32 i) {
+static inline s32 PrevSlot(s32 i)
+{
     s32 prev = i - 1;
 
-    if (prev < 0) {
+    if (prev < 0)
+    {
         prev = 14;
     }
     return prev;
 }
 
-s32 func_801F9FC8(Cards *cards, s32 *card, s32 i) {
+s32 func_801F9FC8(Cards *cards, s32 *card, s32 i)
+{
     s32 row = i / 3;
     s32 prev;
 
-    if (cards->slot[*card][i].file == 0) {
+    if (cards->slot[*card][i].file == 0)
+    {
         i = PrevSlot(i);
-    } else {
-        do {
+    }
+    else
+    {
+        do
+        {
             prev = i;
             i = PrevSlot(prev);
         } while (cards->slot[*card][prev].file == cards->slot[*card][i].file);
     }
-    if (i / 3 != row) {
+    if (i / 3 != row)
+    {
         i = row * 3 + 2;
         *card ^= 1;
     }
@@ -1756,22 +2123,29 @@ s32 func_801F9FC8(Cards *cards, s32 *card, s32 i) {
 }
 
 /* the slot below i, wrapping to the top row */
-static inline s32 DownSlot(s32 i) {
+static inline s32 DownSlot(s32 i)
+{
     s32 down = i + 3;
 
-    if (down >= 16) {
+    if (down >= 16)
+    {
         down = i % 3;
     }
     return down;
 }
 
-s32 func_801FA108(Cards *cards, s32 *card, s32 i) {
+s32 func_801FA108(Cards *cards, s32 *card, s32 i)
+{
     s32 prev;
 
-    if (cards->slot[*card][i].file == 0) {
+    if (cards->slot[*card][i].file == 0)
+    {
         i = DownSlot(i);
-    } else {
-        do {
+    }
+    else
+    {
+        do
+        {
             prev = i;
             i = DownSlot(prev);
         } while (cards->slot[*card][prev].file == cards->slot[*card][i].file);
@@ -1781,28 +2155,36 @@ s32 func_801FA108(Cards *cards, s32 *card, s32 i) {
 }
 
 /* the slot after i, wrapping to the first */
-static inline s32 NextSlot(s32 i) {
+static inline s32 NextSlot(s32 i)
+{
     s32 next = 0;
 
-    if (i + 1 < 16) {
+    if (i + 1 < 16)
+    {
         next = i + 1;
     }
     return next;
 }
 
-s32 func_801FA244(Cards *cards, s32 *card, s32 i) {
+s32 func_801FA244(Cards *cards, s32 *card, s32 i)
+{
     s32 row = i / 3;
     s32 prev;
 
-    if (cards->slot[*card][i].file == 0) {
+    if (cards->slot[*card][i].file == 0)
+    {
         i = NextSlot(i);
-    } else {
-        do {
+    }
+    else
+    {
+        do
+        {
             prev = i;
             i = NextSlot(prev);
         } while (cards->slot[*card][prev].file == cards->slot[*card][i].file);
     }
-    if (i / 3 != row) {
+    if (i / 3 != row)
+    {
         i = row * 3;
         *card ^= 1;
     }
@@ -1810,22 +2192,26 @@ s32 func_801FA244(Cards *cards, s32 *card, s32 i) {
     return i;
 }
 
-bool func_801FA38C(Cards *cards, s32 card, s32 i) {
+bool func_801FA38C(Cards *cards, s32 card, s32 i)
+{
     return cards->slot[card][i].marked == 1;
 }
 
-void func_801FA3C4(Cards *cards, s32 card, s32 i, s32 mark) {
+void func_801FA3C4(Cards *cards, s32 card, s32 i, s32 mark)
+{
     Slot *s = &cards->slot[card][i];
     s32 j;
 
     s->marked = mark;
-    if (s->file != 0) {
-        for (j = 14; j != -1; j--) {
-            if (cards->slot[card][j].file == s->file) {
+    if (s->file != 0)
+    {
+        for (j = 14; j != -1; j--)
+        {
+            if (cards->slot[card][j].file == s->file)
+            {
                 cards->slot[card][j].marked = mark;
             }
         }
     }
 }
-
 }

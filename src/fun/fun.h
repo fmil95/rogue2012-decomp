@@ -6,17 +6,20 @@
 /* FUN.BIN: types, prototypes and external globals */
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 /* a moving ride: speed and the position it drives */
-typedef struct Mover {
+typedef struct Mover
+{
     s32 speed;
     Vec3 *pos;
 } Mover;
 
 /* ride spawn point read from the level */
-typedef struct Spawn {
+typedef struct Spawn
+{
     u8 unk0[2];
     u8 slot;
     u8 unk3;

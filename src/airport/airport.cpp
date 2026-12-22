@@ -2,27 +2,30 @@
 
 /* AIRPORT.BIN: airport level overlay (four racers, a taxiing plane, a breakable tower) */
 
-extern "C" {
+extern "C"
+{
 
 extern const s32 D_801F5410 = 5; /* overlay id */
 
 s32 D_801F9018 = 0; /* doors shot off */
-Engine D_801F901C = { 0 };
-Vec3 D_801F9044 = { 0x26E0, 0x480, 0x1B0 };
-Vec3 D_801F9050 = { 0x26E0, 0x480, 0xD40 };
-Vec3 D_801F905C[4] = { { 0x29C0, 0x320, 0x10 }, { 0x29C0, 0x780, 0x10 }, { 0x29C0, 0xBE0, 0x10 }, { 0, 0x78, 0 } };
-Vec3 D_801F908C = { 0x23C8, 0x678, 0x10 };
+Engine D_801F901C = {0};
+Vec3 D_801F9044 = {0x26E0, 0x480, 0x1B0};
+Vec3 D_801F9050 = {0x26E0, 0x480, 0xD40};
+Vec3 D_801F905C[4] = {{0x29C0, 0x320, 0x10}, {0x29C0, 0x780, 0x10}, {0x29C0, 0xBE0, 0x10}, {0, 0x78, 0}};
+Vec3 D_801F908C = {0x23C8, 0x678, 0x10};
 Racer D_801F9098[4];
 s32 D_801F9D28[4];
 s32 D_801F9D38; /* racers in use */
 Vec3 D_801F9D3C; /* direction to the next waypoint */
 
-static inline void SetSound(s32 id, s32 idx) {
+static inline void SetSound(s32 id, s32 idx)
+{
     D_801C31CC.id = id;
     D_801C31CC.idx = idx;
 }
 
-static inline void SetSoundPos(Vec3 *pos) {
+static inline void SetSoundPos(Vec3 *pos)
+{
     D_801C3100.vx = pos->vx;
     D_801C3100.vy = pos->vy;
     D_801C3100.vz = pos->vz;
@@ -32,47 +35,56 @@ static inline void SetSoundPos(Vec3 *pos) {
 /* the racers */
 
 /* each racer has its own engine sound */
-static inline void EngineSound(Racer *rc, s32 id) {
+static inline void EngineSound(Racer *rc, s32 id)
+{
     D_801C31CC.id = id;
     D_801C31CC.idx = rc->idx + 360;
 }
 
-void func_801F5450(void) {
+void func_801F5450(void)
+{
     s32 i;
 
     D_801F9D38 = 0;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++)
+    {
         func_801F5570(&D_801F9098[i], i);
     }
 }
 
-void func_801F54A4(Obj *obj, s32 arg1) {
+void func_801F54A4(Obj *obj, s32 arg1)
+{
     s32 idx = obj->hdr.f.unk2 - 1;
 
     D_801F9D38++;
     func_801F5580(&D_801F9098[idx], obj, arg1);
 }
 
-void func_801F550C(void) {
+void func_801F550C(void)
+{
     s32 i;
 
-    for (i = 0; i < D_801F9D38; i++) {
+    for (i = 0; i < D_801F9D38; i++)
+    {
         func_801F56A0(&D_801F9098[i]);
     }
 }
 
-void func_801F5570(Racer *rc, s32 idx) {
+void func_801F5570(Racer *rc, s32 idx)
+{
     rc->idx = idx;
     rc->car = 0;
 }
 
-void func_801F5580(Racer *rc, Obj *obj, s32 arg2) {
+void func_801F5580(Racer *rc, Obj *obj, s32 arg2)
+{
     Racer *self;
 
     rc->car = dbInitCsForAModel(obj);
     self = &D_801F9098[rc->idx];
     D_801F9D28[rc->idx] = func_8012A0B8(D_801C34F0, 2, self, &rc->car->pos);
-    switch (rc->idx) {
+    switch (rc->idx)
+    {
     case 0:
         rc->unk31C = 0x15;
         break;
@@ -91,16 +103,20 @@ void func_801F5580(Racer *rc, Obj *obj, s32 arg2) {
     rc->car->unkC = 0;
 }
 
-void func_801F56A0(Racer *rc) {
-    if (rc->timer != 0) {
+void func_801F56A0(Racer *rc)
+{
+    if (rc->timer != 0)
+    {
         rc->timer -= func_80178A1C();
-        if (rc->timer <= 0) {
+        if (rc->timer <= 0)
+        {
             rc->timer = 0;
             func_80116204(rc, rc->car, D_801C34EC->unk3C44, rc->unk2C0, D_801F9D28[rc->idx], rc->unk31C);
         }
         return;
     }
-    if (rc->unk2E0 <= 0) {
+    if (rc->unk2E0 <= 0)
+    {
         EngineSound(rc, 1);
         func_8013BEA8(D_801C34F4);
         return;
@@ -115,11 +131,13 @@ void func_801F56A0(Racer *rc) {
 
 /* the plane */
 
-static inline Lane *LaneOf(s32 i) {
+static inline Lane *LaneOf(s32 i)
+{
     return &D_801C34EC->lanes[i];
 }
 
-void func_801F5840(Plane *p) {
+void func_801F5840(Plane *p)
+{
     p->car = 0;
     p->unkE4 = 0;
     p->door[1] = 0;
@@ -127,8 +145,10 @@ void func_801F5840(Plane *p) {
     p->unk118 = 0;
 }
 
-void func_801F585C(Plane *p, s16 route) {
-    if (p->car != 0) {
+void func_801F585C(Plane *p, s16 route)
+{
+    if (p->car != 0)
+    {
         p->route = route;
         p->hp = 0xA;
         p->state = 0;
@@ -140,7 +160,8 @@ void func_801F585C(Plane *p, s16 route) {
         func_801254DC(&p->vel, 0, 0, 0);
         func_80125518(&p->spin, 0, 0, 0);
         func_8012376C(D_801C34EC, p->car, 1);
-        switch (route) {
+        switch (route)
+        {
         case 0:
             func_801254DC(&p->car->pos, 0x3C18, -0x2F8, 0xA8);
             func_80125518(&p->car->rot, 0, 0, -0x400);
@@ -231,7 +252,8 @@ void func_801F585C(Plane *p, s16 route) {
     }
 }
 
-void func_801F5F18(Plane *p, Car *car) {
+void func_801F5F18(Plane *p, Car *car)
+{
     p->car = car;
     p->car->unkC = 1;
     p->car->unkD = 3;
@@ -239,33 +261,38 @@ void func_801F5F18(Plane *p, Car *car) {
     func_8016D6BC(p->car->obj, 0);
 }
 
-void func_801F5F9C(Plane *p, Car *car) {
+void func_801F5F9C(Plane *p, Car *car)
+{
     p->unkE4 = car;
     p->unkE4->unkC = 1;
     p->unkE4->unkD = 0;
 }
 
-void func_801F5FC0(Plane *p, Car *car) {
+void func_801F5FC0(Plane *p, Car *car)
+{
     p->door[0] = car;
     p->door[0]->unkC = 0;
 }
 
-void func_801F5FD8(Plane *p, Car *car) {
+void func_801F5FD8(Plane *p, Car *car)
+{
     p->door[1] = car;
     p->door[1]->unkC = 0;
 }
 
-void func_801F5FF0(Plane *p, Obj *x) {
+void func_801F5FF0(Plane *p, Obj *x)
+{
     p->unk118 = x;
 }
 
-
 /* heading within a few degrees of the waypoint's (either side of the wrap) */
-static inline bool Aimed(Vec3 *dir, Car *car) {
+static inline bool Aimed(Vec3 *dir, Car *car)
+{
     return ABS(dir->vz - car->rot.vz) < 0x38 || ABS(dir->vz - car->rot.vz) >= 0xFC8;
 }
 
-void func_801F5FFC(Plane *p) {
+void func_801F5FFC(Plane *p)
+{
     Car *car;
     Vec3 *dir;
     s32 turn;
@@ -273,13 +300,19 @@ void func_801F5FFC(Plane *p) {
     bool shadow;
 
     car = p->car;
-    if (car != 0 && p->unk10 <= 0x78) {
-        if (p->state != 0) {
+    if (car != 0 && p->unk10 <= 0x78)
+    {
+        if (p->state != 0)
+        {
             func_801F7984(p);
-        } else {
-            switch (p->wp) {
+        }
+        else
+        {
+            switch (p->wp)
+            {
             case 0:
-                if (LaneOf(p->next)->unkA == 0) {
+                if (LaneOf(p->next)->unkA == 0)
+                {
                     func_801F82CC(&D_801F901C, &car->pos, p->vel.vy, 1);
                     p->unkB = 1;
                     p->vel.vy = func_80176CBC(p->vel.vy, func_80178A1C() * 2340 / 1000, 1);
@@ -287,17 +320,22 @@ void func_801F5FFC(Plane *p) {
                     dir = func_801F7630(p, 0);
                     car->rot.vz += p->spin.vz;
                     p->rot.vz = car->rot.vz;
-                    if (Aimed(dir, car)) {
+                    if (Aimed(dir, car))
+                    {
                         car->rot.vz = func_80176C1C(car->rot.vz, dir->vz, 1);
                         p->spin.vz = 0;
-                    } else {
+                    }
+                    else
+                    {
                         turn = -0xB;
-                        if (p->route & 1) {
+                        if (p->route & 1)
+                        {
                             turn = 0xB;
                         }
                         p->spin.vz = func_80176CBC(p->spin.vz, turn, 1);
                     }
-                    if (func_801250C8(&car->pos, &p->wps[0]) < 200) {
+                    if (func_801250C8(&car->pos, &p->wps[0]) < 200)
+                    {
                         p->wp = 1;
                         p->vel.vy = 0;
                     }
@@ -310,20 +348,25 @@ void func_801F5FFC(Plane *p) {
                 dir = func_801F7630(p, 1);
                 car->rot.vz += p->spin.vz;
                 p->rot.vz = car->rot.vz;
-                if (Aimed(dir, car)) {
+                if (Aimed(dir, car))
+                {
                     p->vel.vy = func_80176CBC(p->vel.vy, func_80178A1C() * 29250 / 1000, 1);
                     car->rot.vz = func_80176C1C(car->rot.vz, dir->vz, 1);
                     p->spin.vz = 0;
-                } else {
+                }
+                else
+                {
                     turn = -0x16;
-                    if (p->route & 1) {
+                    if (p->route & 1)
+                    {
                         turn = 0x16;
                     }
                     p->spin.vz = func_80176CBC(p->spin.vz, turn, 1);
                 }
                 car->rot.vx = func_80176CBC(car->rot.vx, 0, 1);
                 func_80125518(&p->rot, 0, 0, car->rot.vz);
-                if (func_801250C8(&car->pos, &p->wps[1]) < 200) {
+                if (func_801250C8(&car->pos, &p->wps[1]) < 200)
+                {
                     p->wp = 2;
                 }
                 break;
@@ -336,7 +379,8 @@ void func_801F5FFC(Plane *p) {
                 p->rot.vx = car->rot.vx;
                 car->rot.vz = func_80176CBC(car->rot.vz, dir->vz, 1);
                 p->rot.vz = car->rot.vz;
-                if (func_801250C8(&car->pos, &p->wps[2]) < 200) {
+                if (func_801250C8(&car->pos, &p->wps[2]) < 200)
+                {
                     p->wp = 3;
                 }
                 break;
@@ -350,18 +394,24 @@ void func_801F5FFC(Plane *p) {
                 p->rot.vx = car->rot.vx;
                 car->rot.vz += p->spin.vz;
                 p->rot.vz = car->rot.vz;
-                if (Aimed(dir, car)) {
+                if (Aimed(dir, car))
+                {
                     car->rot.vy = func_80176CBC(car->rot.vy, 0, 1);
                     car->rot.vz = func_80176C1C(car->rot.vz, dir->vz, 1);
                     p->spin.vz = 0;
-                } else if (p->route & 1) {
+                }
+                else if (p->route & 1)
+                {
                     car->rot.vy = func_80176CBC(car->rot.vy, -0x2AA, 1);
                     p->spin.vz = func_80176CBC(p->spin.vz, 0xB, 1);
-                } else {
+                }
+                else
+                {
                     car->rot.vy = func_80176CBC(car->rot.vy, 0x2AA, 1);
                     p->spin.vz = func_80176CBC(p->spin.vz, -0xB, 1);
                 }
-                if (func_801250C8(&car->pos, &p->wps[3]) < 200) {
+                if (func_801250C8(&car->pos, &p->wps[3]) < 200)
+                {
                     p->wp = 4;
                     func_801253C8(&car->pos, &p->wps[3]);
                     func_80125518(&car->rot, 0, 0, -0x400);
@@ -371,7 +421,8 @@ void func_801F5FFC(Plane *p) {
                 break;
             case 4:
                 go = LaneOf(p->next)->unkB == 0 && LaneOf(p->next)->unkA == 0;
-                if (go) {
+                if (go)
+                {
                     func_801F82CC(&D_801F901C, &car->pos, p->vel.vy, 1);
                     p->unkA = 1;
                     p->vel.vy = func_80176CBC(p->vel.vy, func_80178A1C() * 29250 / 1000, 1);
@@ -380,7 +431,8 @@ void func_801F5FFC(Plane *p) {
                     p->rot.vx = func_80176CBC(p->rot.vx, dir->vx, 1);
                     car->rot.vx = func_80176CBC(car->rot.vx, -0x71, 1);
                     p->spin.vz = 0;
-                    if (func_801250C8(&car->pos, &p->wps[4]) < 200) {
+                    if (func_801250C8(&car->pos, &p->wps[4]) < 200)
+                    {
                         p->wp = 5;
                         p->rot.vx = 0;
                     }
@@ -388,16 +440,19 @@ void func_801F5FFC(Plane *p) {
                 break;
             case 5:
                 func_801F82CC(&D_801F901C, &car->pos, p->vel.vy, 0);
-                if (func_80178A70() % 5 == 0) {
+                if (func_80178A70() % 5 == 0)
+                {
                     p->vel.vy--;
                 }
-                if (p->vel.vy < func_80178A1C() * 5850 / 1000) {
+                if (p->vel.vy < func_80178A1C() * 5850 / 1000)
+                {
                     p->vel.vy = func_80178A1C() * 5850 / 1000;
                 }
                 func_801F75B8(p);
                 car->rot.vx = func_80176CBC(car->rot.vx, 0, 1);
                 p->rot.vx = 0;
-                if (func_801250C8(&car->pos, &p->wps[5]) < 200) {
+                if (func_801250C8(&car->pos, &p->wps[5]) < 200)
+                {
                     p->wp = 6;
                 }
                 break;
@@ -408,17 +463,22 @@ void func_801F5FFC(Plane *p) {
                 dir = func_801F7630(p, 6);
                 car->rot.vz += p->spin.vz;
                 p->rot.vz = car->rot.vz;
-                if (Aimed(dir, car)) {
+                if (Aimed(dir, car))
+                {
                     car->rot.vz = func_80176C1C(car->rot.vz, dir->vz, 1);
                     p->spin.vz = 0;
-                } else {
+                }
+                else
+                {
                     turn = -0x16;
-                    if (p->route & 1) {
+                    if (p->route & 1)
+                    {
                         turn = 0x16;
                     }
                     p->spin.vz = func_80176CBC(p->spin.vz, turn, 1);
                 }
-                if (func_801250C8(&car->pos, &p->wps[6]) < 200) {
+                if (func_801250C8(&car->pos, &p->wps[6]) < 200)
+                {
                     p->wp = 7;
                 }
                 break;
@@ -429,17 +489,22 @@ void func_801F5FFC(Plane *p) {
                 dir = func_801F7630(p, 7);
                 car->rot.vz += p->spin.vz;
                 p->rot.vz = car->rot.vz;
-                if (Aimed(dir, car)) {
+                if (Aimed(dir, car))
+                {
                     car->rot.vz = func_80176C1C(car->rot.vz, dir->vz, 1);
                     p->spin.vz = 0;
-                } else {
+                }
+                else
+                {
                     turn = -0x16;
-                    if (p->route & 1) {
+                    if (p->route & 1)
+                    {
                         turn = 0x16;
                     }
                     p->spin.vz = func_80176CBC(p->spin.vz, turn, 1);
                 }
-                if (func_801250C8(&car->pos, &p->wps[7]) < 200) {
+                if (func_801250C8(&car->pos, &p->wps[7]) < 200)
+                {
                     p->wp = 8;
                 }
                 break;
@@ -450,24 +515,30 @@ void func_801F5FFC(Plane *p) {
                 dir = func_801F7630(p, 8);
                 car->rot.vz += p->spin.vz;
                 p->rot.vz = car->rot.vz;
-                if (Aimed(dir, car)) {
+                if (Aimed(dir, car))
+                {
                     car->rot.vz = func_80176C1C(car->rot.vz, dir->vz, 1);
                     p->spin.vz = 0;
-                } else {
+                }
+                else
+                {
                     turn = 0x16;
-                    if (p->route & 1) {
+                    if (p->route & 1)
+                    {
                         turn = -0x16;
                     }
                     p->spin.vz = func_80176CBC(p->spin.vz, turn, 1);
                 }
-                if (func_801250C8(&car->pos, &p->wps[8]) < 200) {
+                if (func_801250C8(&car->pos, &p->wps[8]) < 200)
+                {
                     p->wp = 9;
                     p->unkE = 0;
                 }
                 break;
             case 9:
                 func_801F82CC(&D_801F901C, &car->pos, p->vel.vy, 0);
-                if (p->unkE > 300) {
+                if (p->unkE > 300)
+                {
                     p->vel.vy = func_80176CBC(p->vel.vy, -(func_80178A1C() * 2925) / 1000, 1);
                     func_801F75B8(p);
                     dir = func_801F7630(p, 9);
@@ -475,11 +546,14 @@ void func_801F5FFC(Plane *p) {
                     mathBoundAngle(&dir->vz);
                     car->rot.vz = func_80176C1C(car->rot.vz, dir->vz, 1);
                     p->rot.vz = car->rot.vz;
-                    if (func_801250C8(&car->pos, &p->wps[9]) < 200) {
+                    if (func_801250C8(&car->pos, &p->wps[9]) < 200)
+                    {
                         p->wp = 10;
                         p->vel.vy = 0;
                     }
-                } else {
+                }
+                else
+                {
                     p->unkE += func_80178A1C();
                 }
                 break;
@@ -489,18 +563,23 @@ void func_801F5FFC(Plane *p) {
                 dir = func_801F7630(p, 10);
                 car->rot.vz += p->spin.vz;
                 p->rot.vz = car->rot.vz;
-                if (Aimed(dir, car)) {
+                if (Aimed(dir, car))
+                {
                     p->vel.vy = func_80176CBC(p->vel.vy, func_80178A1C() * 5850 / 1000, 1);
                     car->rot.vz = func_80176C1C(car->rot.vz, dir->vz, 1);
                     p->spin.vz = 0;
-                } else {
+                }
+                else
+                {
                     turn = -0xB;
-                    if (p->route & 1) {
+                    if (p->route & 1)
+                    {
                         turn = 0xB;
                     }
                     p->spin.vz = func_80176CBC(p->spin.vz, turn, 1);
                 }
-                if (func_801250C8(&car->pos, &p->wps[10]) < 200) {
+                if (func_801250C8(&car->pos, &p->wps[10]) < 200)
+                {
                     p->wp = 11;
                 }
                 break;
@@ -511,7 +590,8 @@ void func_801F5FFC(Plane *p) {
                 car->rot.vz = func_80176C1C(car->rot.vz, dir->vz, 1);
                 p->spin.vz = 0;
                 p->rot.vz = car->rot.vz;
-                if (func_801250C8(&car->pos, &p->wps[11]) < 200) {
+                if (func_801250C8(&car->pos, &p->wps[11]) < 200)
+                {
                     p->wp = 0;
                 }
                 break;
@@ -520,7 +600,8 @@ void func_801F5FFC(Plane *p) {
             func_8015A05C(&p->rot, &p->mat);
         }
         shadow = car->pos.vz < 0x640 && p->state == 0;
-        if (shadow) {
+        if (shadow)
+        {
             p->unkE4->pos.vx = car->pos.vx;
             p->unkE4->pos.vy = car->pos.vy;
             p->unkE4->pos.vz = 0x18;
@@ -529,13 +610,16 @@ void func_801F5FFC(Plane *p) {
             p->unkE4->rot.vz = car->rot.vz;
             func_8015A05C(&car->rot, &p->unkE4->mat);
             p->unkE4->unkC = 1;
-        } else {
+        }
+        else
+        {
             p->unkE4->unkC = 0;
         }
     }
 }
 
-void func_801F75B8(Plane *p) {
+void func_801F75B8(Plane *p)
+{
     Vec3 d;
 
     func_8016F740(&p->mat, &p->vel, &d);
@@ -544,7 +628,8 @@ void func_801F75B8(Plane *p) {
     p->car->pos.vz += d.vz;
 }
 
-Vec3 *func_801F7630(Plane *p, s8 i) {
+Vec3 *func_801F7630(Plane *p, s8 i)
+{
     Vec3 d;
 
     d.vx = p->wps[i].vx - p->car->pos.vx;
@@ -554,7 +639,8 @@ Vec3 *func_801F7630(Plane *p, s8 i) {
     return &D_801F9D3C;
 }
 
-void func_801F76B8(Plane *p, Vec3 *pos, s32 dmg) {
+void func_801F76B8(Plane *p, Vec3 *pos, s32 dmg)
+{
     SVECTOR ang;
     Focus *focus;
     Player *pl;
@@ -562,31 +648,41 @@ void func_801F76B8(Plane *p, Vec3 *pos, s32 dmg) {
     s32 state;
 
     focus = &D_801C34EC->focus;
-    if (func_80124A94(D_801C34EC, focus->unk18, &id)) {
+    if (func_80124A94(D_801C34EC, focus->unk18, &id))
+    {
         state = D_801C34EC->focus.unk24[id];
-        if (state == 1 && p->hp > 0) {
+        if (state == 1 && p->hp > 0)
+        {
             p->hp -= dmg;
             func_801251C0(pos, &ang);
-            if (p->hp > 0) {
+            if (p->hp > 0)
+            {
                 func_8016D6BC(p->car->obj, 1);
                 return;
             }
             p->state = state;
             D_801F9018++;
             pl = func_801244FC(D_801C34EC, id);
-            if (pl != 0) {
-                if (pl->unk82A) {
+            if (pl != 0)
+            {
+                if (pl->unk82A)
+                {
                     pl->score += 2000;
-                } else {
+                }
+                else
+                {
                     pl->score += 1000;
                 }
                 func_801544FC(D_801C34EC->unk496C, &p->car->pos, &pl->unk1E4);
             }
-            if (ang.vz > 0) {
+            if (ang.vz > 0)
+            {
                 p->shot[0] = 1;
                 p->door[0]->unkC = 1;
                 func_801F7858(p, 0);
-            } else {
+            }
+            else
+            {
                 p->shot[1] = 1;
                 p->door[1]->unkC = 1;
                 func_801F7858(p, 1);
@@ -595,14 +691,18 @@ void func_801F76B8(Plane *p, Vec3 *pos, s32 dmg) {
     }
 }
 
-void func_801F7858(Plane *p, s16 side) {
-    if (side == 0) {
+void func_801F7858(Plane *p, s16 side)
+{
+    if (side == 0)
+    {
         p->doorRot[side].vx = -100;
         p->doorRot[side].vy = -10;
         p->doorRot[side].vz = 0;
         p->vel.vx = -0x38;
         func_8016D6BC(p->car->obj, 3);
-    } else {
+    }
+    else
+    {
         p->doorRot[side].vx = 100;
         p->doorRot[side].vy = 10;
         p->doorRot[side].vz = 0;
@@ -620,8 +720,9 @@ void func_801F7858(Plane *p, s16 side) {
     func_8015A05C(&p->rot, &p->mat);
 }
 
-void func_801F7984(Plane *p) {
-    Vec3 up = { 0, 0, 0x20 };
+void func_801F7984(Plane *p)
+{
+    Vec3 up = {0, 0, 0x20};
     Vec3 v;
     Car *car;
     s32 i;
@@ -630,8 +731,10 @@ void func_801F7984(Plane *p) {
 
     car = p->car;
     gone = p->unk7 != 0 || p->car == 0;
-    if (!gone) {
-        if (car->pos.vz > 0xA8) {
+    if (!gone)
+    {
+        if (car->pos.vz > 0xA8)
+        {
             p->vel.vy = func_80176CBC(p->vel.vy, func_80178A1C() * 48750 / 1000, 1);
             func_801F75B8(p);
             car->rot.vx = func_80176CBC(car->rot.vx, 0x200, 1);
@@ -639,17 +742,22 @@ void func_801F7984(Plane *p) {
             car->rot.vy += 0x1E;
             func_8015A05C(&car->rot, &car->mat);
             func_8015A05C(&p->rot, &p->mat);
-            if (!(rand() & 3)) {
+            if (!(rand() & 3))
+            {
                 func_80124CF4(&v, &p->vel, 0x1F, 0x1F, 0x1F);
                 func_8011BC6C(&car->pos, &v, (rand() & 0x1F) + 0x3C, 0x49, 0, 0);
                 func_8013CAE0(D_801C34F4, 0xF, &car->pos);
             }
-        } else if (p->unk10++ < 0x78) {
+        }
+        else if (p->unk10++ < 0x78)
+        {
             car->pos.vz = func_80176CBC(car->pos.vz, 0x30, 3);
-            if (car->pos.vz < 0x30) {
+            if (car->pos.vz < 0x30)
+            {
                 car->pos.vz = 0x30;
             }
-            if (p->vel.vy > 0) {
+            if (p->vel.vy > 0)
+            {
                 p->vel.vy = func_80176CBC(p->vel.vy, 0, 1);
                 car->rot.vx = func_80176CBC(car->rot.vx, 0, 5);
                 car->rot.vy = func_80176CBC(car->rot.vy, 0, 5);
@@ -657,23 +765,28 @@ void func_801F7984(Plane *p) {
                 func_8015A05C(&car->rot, &car->mat);
                 func_801F75B8(p);
             }
-            if (!(rand() & 3)) {
+            if (!(rand() & 3))
+            {
                 func_80124CF4(&v, &car->pos, 0x1FF, 0x1FF, 0x1F);
                 func_8011BC6C(&v, &up, (rand() & 0x1F) + 0x1E, 0x49, 0, 0);
                 func_8013CAE0(D_801C34F4, 0xE, &car->pos);
             }
             func_801F82CC(&D_801F901C, &car->pos, p->vel.vy, 0);
-        } else {
+        }
+        else
+        {
             func_8013CAE0(D_801C34F4, 0x10, &v);
             func_8011BC6C(&car->pos, &up, 200, 0x47, 0, 0);
             func_8015367C(D_801C34EC->unk496C, &car->pos);
-            for (i = 0; i < 6; i++) {
+            for (i = 0; i < 6; i++)
+            {
                 func_80124CF4(&v, &car->pos, 0x1FF, 0x1FF, 0);
                 v.vz = 0x20;
                 func_8011BC6C(&v, 0, (rand() & 0x1F) + 0xA, 0x18, (rand() & 0x7F) + 0x1E, 1);
                 func_8011BC6C(&v, 0, (rand() & 0x1F) + 0x14, 0x49, 0, 0);
             }
-            if (!func_80133040()) {
+            if (!func_80133040())
+            {
                 func_80164F34(p->unk118, &car->pos, &car->rot, 0x32, 0x28);
             }
             car->unkC = 0;
@@ -682,23 +795,29 @@ void func_801F7984(Plane *p) {
             p->unkA = 0;
             p->unkB = 0;
             p->unk7 = 1;
-            if (p->shot[0] != 0) {
+            if (p->shot[0] != 0)
+            {
                 func_8013CAE0(D_801C34F4, 0xF, &p->door[0]->pos);
                 func_8011BC6C(&p->door[0]->pos, 0, 0x32, 0x49, 0, 0);
                 p->door[0]->unkC = 0;
                 p->door[0]->unkD = 0;
             }
-            if (p->shot[1] != 0) {
+            if (p->shot[1] != 0)
+            {
                 func_8013CAE0(D_801C34F4, 0xF, &p->door[1]->pos);
                 func_8011BC6C(&p->door[1]->pos, 0, 0x32, 0x49, 0, 0);
                 p->door[1]->unkC = 0;
                 p->door[1]->unkD = 0;
             }
-            if (LaneOf(p->next)->unk6 != 0 && D_801F9018 < 11) {
+            if (LaneOf(p->next)->unk6 != 0 && D_801F9018 < 11)
+            {
                 left = p->route == 0 || p->route == 2;
-                if (left) {
+                if (left)
+                {
                     func_801254DC(&car->pos, 0xBB80, -0x2F8, 0x12C0);
-                } else {
+                }
+                else
+                {
                     func_801254DC(&car->pos, 0xBB80, 0xC08, 0x12C0);
                 }
                 func_80125518(&car->rot, 0, 0, -0x400);
@@ -715,47 +834,62 @@ void func_801F7984(Plane *p) {
                 func_8016D6BC(car->obj, 0);
             }
         }
-        if (p->shot[0] != 0 || p->shot[1] != 0) {
+        if (p->shot[0] != 0 || p->shot[1] != 0)
+        {
             func_801F7FF0(p);
         }
     }
 }
 
-void func_801F7FF0(Plane *p) {
+void func_801F7FF0(Plane *p)
+{
     Car *door;
     s32 i;
 
-    for (i = 0; i < 2; i++) {
-        if (p->shot[i] != 0) {
+    for (i = 0; i < 2; i++)
+    {
+        if (p->shot[i] != 0)
+        {
             door = p->door[i];
             door->pos.vx += p->doorVel[i].vx;
             door->pos.vy += p->doorVel[i].vy;
             door->pos.vz += p->doorVel[i].vz;
-            if (door->pos.vz > 0x20) {
+            if (door->pos.vz > 0x20)
+            {
                 door->rot.vx += p->doorRot[i].vx;
                 door->rot.vy += p->doorRot[i].vy;
                 door->rot.vz = 0;
                 p->doorVel[i].vz -= 3;
                 p->doorRot[i].vy = func_80176CBC(p->doorRot[i].vy, 0, 1);
-                if (!(rand() & 3)) {
+                if (!(rand() & 3))
+                {
                     func_8013CAE0(D_801C34F4, 0xE, &door->pos);
                     func_8011BC6C(&door->pos, &p->doorVel[i], 0x32, 0x49, 0, 0);
                 }
-            } else {
-                if (door->pos.vz != 0x20) {
+            }
+            else
+            {
+                if (door->pos.vz != 0x20)
+                {
                     func_8013CAE0(D_801C34F4, 0xE, &door->pos);
                     func_8011BC6C(&door->pos, 0, 100, 0x49, 0, 0);
                     p->doorVel[i].vz = 0;
                 }
                 door->pos.vz = 0x20;
-                if ((door->rot.vx < 0 ? -door->rot.vx : door->rot.vx) > 0x400) {
+                if ((door->rot.vx < 0 ? -door->rot.vx : door->rot.vx) > 0x400)
+                {
                     door->rot.vx = func_80176C1C(door->rot.vx, 0x800, 3);
-                } else {
+                }
+                else
+                {
                     door->rot.vx = func_80176CBC(door->rot.vx, 0, 3);
                 }
-                if ((door->rot.vx < 0 ? -door->rot.vx : door->rot.vx) > 0x400) {
+                if ((door->rot.vx < 0 ? -door->rot.vx : door->rot.vx) > 0x400)
+                {
                     door->rot.vy = func_80176C1C(door->rot.vy, 0x800, 3);
-                } else {
+                }
+                else
+                {
                     door->rot.vy = func_80176CBC(door->rot.vy, 0, 3);
                 }
             }
@@ -766,11 +900,13 @@ void func_801F7FF0(Plane *p) {
     }
 }
 
-void func_801F82CC(Engine *e, Vec3 *pos, s32 speed, s32 horn) {
+void func_801F82CC(Engine *e, Vec3 *pos, s32 speed, s32 horn)
+{
     s32 dist = func_8013C568(D_801C34F4, pos);
     bool nearer = dist < e->dist || e->dist == -1;
 
-    if (nearer) {
+    if (nearer)
+    {
         e->dist = dist;
         e->pos.vx = pos->vx;
         e->pos.vy = pos->vy;
@@ -782,20 +918,25 @@ void func_801F82CC(Engine *e, Vec3 *pos, s32 speed, s32 horn) {
     e->on = 1;
 }
 
-void func_801F8498(Engine *e) {
-    if (e->on != 0) {
+void func_801F8498(Engine *e)
+{
+    if (e->on != 0)
+    {
         SetSound(0x59, 0x59);
         SetSoundPos(&e->pos);
         D_801C31CC.unk14 = e->vol;
         D_801C31CC.unk10 = -1;
         D_801C31CC.unk18 = e->pitch;
         func_8013BDCC(D_801C34F4, 0, 0);
-        if (e->horn != 0) {
+        if (e->horn != 0)
+        {
             SetSound(0x58, 0x58);
             SetSoundPos(&e->pos);
             func_8013BDCC(D_801C34F4, 0, 0);
         }
-    } else {
+    }
+    else
+    {
         SetSound(0x59, 0x59);
         func_8013BEA8(D_801C34F4);
         SetSound(0x58, 0x58);
@@ -808,7 +949,8 @@ void func_801F8498(Engine *e) {
 
 /* the tower */
 
-void func_801F85EC(Tower *t) {
+void func_801F85EC(Tower *t)
+{
     t->hp = 0x28;
     t->state = 0;
     t->timer = 0;
@@ -817,7 +959,8 @@ void func_801F85EC(Tower *t) {
     t->obj = 0;
 }
 
-void func_801F8610(Tower *t, Car *car) {
+void func_801F8610(Tower *t, Car *car)
+{
     t->car = car;
     t->car->unkC = 1;
     t->car->unkD = 3;
@@ -828,7 +971,8 @@ void func_801F8610(Tower *t, Car *car) {
     t->car->obj->hdr.f.unk2 = func_8012A0B8(D_801C34F0, 5, t, &t->car->pos);
 }
 
-void func_801F86C4(Tower *t, Car *car) {
+void func_801F86C4(Tower *t, Car *car)
+{
     t->car2 = car;
     t->car2->unkC = 1;
     t->car2->unkD = 1;
@@ -839,30 +983,40 @@ void func_801F86C4(Tower *t, Car *car) {
     t->car2->obj->hdr.f.unk2 = func_8012A0B8(D_801C34F0, 5, t, &t->car2->pos);
 }
 
-void func_801F8778(Tower *t, Obj *obj) {
+void func_801F8778(Tower *t, Obj *obj)
+{
     t->obj = obj;
 }
 
-void func_801F8784(Tower *t, Vec3 *pos, s32 dmg) {
+void func_801F8784(Tower *t, Vec3 *pos, s32 dmg)
+{
     Focus *focus;
     Player *pl;
     s32 id;
     s32 state;
 
     focus = &D_801C34EC->focus;
-    if (func_80124A94(D_801C34EC, focus->unk18, &id)) {
+    if (func_80124A94(D_801C34EC, focus->unk18, &id))
+    {
         state = D_801C34EC->focus.unk24[id];
-        if (state == 1 && focus->unk10 != 0) {
-            if (t->hp > 0) {
+        if (state == 1 && focus->unk10 != 0)
+        {
+            if (t->hp > 0)
+            {
                 t->hp -= dmg;
-                if (t->hp <= 0) {
+                if (t->hp <= 0)
+                {
                     t->state = state;
                     func_801F88C4(t);
                     pl = func_801244FC(D_801C34EC, id);
-                    if (pl != 0) {
-                        if (pl->unk82A) {
+                    if (pl != 0)
+                    {
+                        if (pl->unk82A)
+                        {
                             pl->score += 1000;
-                        } else {
+                        }
+                        else
+                        {
                             pl->score += 500;
                         }
                         func_801544FC(D_801C34EC->unk496C, &t->car2->pos, &pl->unk1E4);
@@ -873,7 +1027,8 @@ void func_801F8784(Tower *t, Vec3 *pos, s32 dmg) {
     }
 }
 
-void func_801F88C4(Tower *t) {
+void func_801F88C4(Tower *t)
+{
     SVECTOR r;
     Particle *pt;
 
@@ -911,11 +1066,13 @@ void func_801F88C4(Tower *t) {
     pt->unk3C = 0x80;
 }
 
-void func_801F8A28(Tower *t) {
+void func_801F8A28(Tower *t)
+{
     Particle *pt;
 
     t->timer++;
-    switch (t->timer) {
+    switch (t->timer)
+    {
     case 2:
         pt = func_8011D40C(&D_801F9050, 0x28, 0, 0x48);
         pt->rot.vx = 100;
@@ -987,22 +1144,27 @@ void func_801F8A28(Tower *t) {
         pt->unk3C = 0x80;
         break;
     }
-    if (t->car->pos.vz >= -0x2F) {
+    if (t->car->pos.vz >= -0x2F)
+    {
         t->car->pos.vx += t->vel.vx;
         t->car->pos.vy += t->vel.vy;
         t->car->pos.vz += t->vel.vz;
         t->vel.vz -= 2;
         t->car->rot.vx += t->spin.vx;
-        if (t->car->pos.vz < -0x2F) {
+        if (t->car->pos.vz < -0x2F)
+        {
             t->car->pos.vz = -0x30;
             func_8013CAE0(D_801C34F4, 0xF, 0);
             func_8011D5A0(&t->car->pos, 0, 0x3F, 7, 0x28, 0x1F, 0xA, 0xD, 0x80, 0xC);
         }
         func_8015A05C(&t->car->rot, &t->car->mat);
-    } else if (t->car->rot.vx < 0x3CA) {
+    }
+    else if (t->car->rot.vx < 0x3CA)
+    {
         t->spin.vx++;
         t->car->rot.vx += t->spin.vx;
-        if (t->car->rot.vx >= 0x3CA) {
+        if (t->car->rot.vx >= 0x3CA)
+        {
             t->car->unkC = 0;
             t->car2->unkC = 0;
             func_8016D6BC(t->obj, 1);
@@ -1014,12 +1176,14 @@ void func_801F8A28(Tower *t) {
         }
         func_8015A05C(&t->car->rot, &t->car->mat);
     }
-    if (t->car2->pos.vz >= 0x83) {
+    if (t->car2->pos.vz >= 0x83)
+    {
         t->car2->pos.vx += t->vel2.vx;
         t->car2->pos.vy += t->vel2.vy;
         t->car2->pos.vz += t->vel2.vz;
         t->vel2.vz -= 2;
-        if (t->car2->pos.vz < 0x83) {
+        if (t->car2->pos.vz < 0x83)
+        {
             t->car2->pos.vz = 0x82;
             func_8013C9C0(D_801C34F4, 0xB, 0, -1);
             func_8011D5A0(&D_801F908C, 0, 0x3F, 0xF, 0x1E, 0x1F, 0x48, 0x48, 0x100, 0xC);
@@ -1027,5 +1191,4 @@ void func_801F8A28(Tower *t) {
         func_80159CCC(&t->car2->mat, &t->mat2);
     }
 }
-
 }

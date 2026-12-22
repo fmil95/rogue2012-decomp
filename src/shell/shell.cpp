@@ -2,67 +2,72 @@
 
 /* SHELL.BIN: front end (title menus, options, passwords, level select) */
 
-extern "C" {
+extern "C"
+{
 
 extern const s32 D_801F5410 = 0xF; /* overlay id */
 
-const char *D_801F9200[] = { "1 PLAYER", "2-4 PLAYER", "LOAD GAME", "OPTIONS", 0 };
-const char *D_801F9214[] = { "VACATION", "GETAWAY", "CHALLENGE", 0 };
-const char *D_801F9224[] = { "CO-OP VACATION", "2P GETAWAY", "2P CHALLENGE", "LINK GAME", 0 };
-const char *D_801F9238[] = { "DIFFICULTY", "CONTROLLER", "PASSWORD", "VOLUME", "DUAL SHOCK", 0 };
-const char *D_801F9250[] = { "CREDITS", "INTRO", "BRIEF", "MEET TOURISTS", 0 };
+const char *D_801F9200[] = {"1 PLAYER", "2-4 PLAYER", "LOAD GAME", "OPTIONS", 0};
+const char *D_801F9214[] = {"VACATION", "GETAWAY", "CHALLENGE", 0};
+const char *D_801F9224[] = {"CO-OP VACATION", "2P GETAWAY", "2P CHALLENGE", "LINK GAME", 0};
+const char *D_801F9238[] = {"DIFFICULTY", "CONTROLLER", "PASSWORD", "VOLUME", "DUAL SHOCK", 0};
+const char *D_801F9250[] = {"CREDITS", "INTRO", "BRIEF", "MEET TOURISTS", 0};
 const char *D_801F9264[] = {
-    "FIRE WEAPON", "FIRE GUN", "TOGGLE DOWN", "TOGGLE UP", "REAR FIRE", "BRAKE", "TIGHT TURN", "GAS/TURBO", 0,
-};
+    "FIRE WEAPON", "FIRE GUN", "TOGGLE DOWN", "TOGGLE UP", "REAR FIRE", "BRAKE", "TIGHT TURN", "GAS/TURBO", 0};
 const char *D_801F9288[] = {
-    "TRY AGAIN",     "INFINITE JUMP", "INFINITE TURBO", "DOUBLE PICKUPS", "INCREASED ARMOR",
-    "GOLIATH",       "NIGHTSHADE",    "BIG DADDY",      "ALIEN SAUCER",   "HELICOPTER",
-    "FUNTOPIA",      "THE GULCH",     "BATTLE BOSS 1",  "BATTLE BOSS 2",  "BATTLE BIG DADDY",
-    "DUKE DEMO",     "BILLY RAY DUROC", "MISS. VAN KRANK", "LOCHNAR",     "CAPTAIN PROTON",
-    0,
-};
+    "TRY AGAIN", "INFINITE JUMP", "INFINITE TURBO", "DOUBLE PICKUPS", "INCREASED ARMOR",
+    "GOLIATH", "NIGHTSHADE", "BIG DADDY", "ALIEN SAUCER", "HELICOPTER",
+    "FUNTOPIA", "THE GULCH", "BATTLE BOSS 1", "BATTLE BOSS 2", "BATTLE BIG DADDY",
+    "DUKE DEMO", "BILLY RAY DUROC", "MISS. VAN KRANK", "LOCHNAR", "CAPTAIN PROTON",
+    0};
 
 void *D_801F92DC[24]; /* images of the loaded TMS */
 s32 D_801F933C;       /* passwords entered */
 s32 D_801F9340;       /* passwords confirmed */
 
-static inline void SetMusicVolume(s32 v) {
+static inline void SetMusicVolume(s32 v)
+{
     D_801C36C0 = v < D_801C36D8 ? v : D_801C36D8;
     D_801C36C0 = v < D_801C36DC ? D_801C36DC : v;
     func_8015FB80(0, D_801C36C0, D_801C36C0);
 }
 
-static inline void SetSfxVolume(s32 v) {
+static inline void SetSfxVolume(s32 v)
+{
     D_801C36CC = v < D_801C36D8 ? v : D_801C36D8;
     D_801C36CC = v < D_801C36DC ? D_801C36DC : v;
 }
 
-static inline void SetSound(s32 id, s32 idx) {
+static inline void SetSound(s32 id, s32 idx)
+{
     D_801C31CC.id = id;
     D_801C31CC.idx = idx;
 }
 
-static inline void PlaySound(s32 id) {
+static inline void PlaySound(s32 id)
+{
     D_801C31CC.id = id;
     func_8013BDCC(D_801C34F4, 0, 0);
 }
 
-void func_801F59F8(void) {
+void func_801F59F8(void)
+{
     D_801F9340 = 0;
     D_801F933C = 0;
 }
 
 /* options menu */
-s32 func_801F5A0C(void *buf, Options *opt) {
+s32 func_801F5A0C(void *buf, Options *opt)
+{
     s32 done = 0;
     s32 music;
     s32 diff;
     s32 player;
     s32 pad;
-    s32 ys[6] = { 0x1E, 0x3E, 0x5D, 0x7E, 0xA1, 0xC2 };
-    s32 subs[6] = { 2, 2, 2, 3, 2, 2 };
-    s32 imgs[6] = { 5, 0x11, 0, 8, 0, 0x14 };
-    s32 dy[3] = { 0x2D, 0x41, 0x55 };
+    s32 ys[6] = {0x1E, 0x3E, 0x5D, 0x7E, 0xA1, 0xC2};
+    s32 subs[6] = {2, 2, 2, 3, 2, 2};
+    s32 imgs[6] = {5, 0x11, 0, 8, 0, 0x14};
+    s32 dy[3] = {0x2D, 0x41, 0x55};
     s32 ctrl[2];
     s32 idx = -1;
     s32 sel = 0;
@@ -76,8 +81,7 @@ s32 func_801F5A0C(void *buf, Options *opt) {
     char pw[9] = "        ";
     s32 codes[20] = {
         0x0000, 0x642D, 0x28E3, 0x0B8F, 0x2BA3, 0x2CE2, 0x1964, 0x63E3, 0x10DC, 0x54E6,
-        0x165F, 0x06B2, 0x4991, 0x129C, 0x2D7B, 0x031C, 0x07A6, 0x097B, 0x086F, 0x07E9,
-    };
+        0x165F, 0x06B2, 0x4991, 0x129C, 0x2D7B, 0x031C, 0x07A6, 0x097B, 0x086F, 0x07E9};
     s32 n;
 
     ctrl[0] = opt->ctrl[0];
@@ -87,61 +91,83 @@ s32 func_801F5A0C(void *buf, Options *opt) {
     func_8016BB58();
     func_80138370(0, D_801F92DC[0], 0, 0);
     func_80138370(1, D_801F92DC[0], 0, 0);
-    while (done == 0) {
+    while (done == 0)
+    {
         func_8016BB9C();
         func_80139FC4(db);
         db = db == 0;
         func_8015C66C(func_80133934(db));
         func_8015C838(func_80133958(db));
-        for (n = 0; D_801F9238[n] != 0; n++) {
-            if (n == sel) {
-                if (sub != 0) {
+        for (n = 0; D_801F9238[n] != 0; n++)
+        {
+            if (n == sel)
+            {
+                if (sub != 0)
+                {
                     func_80167088(0, 0x64, 0x64, 0x14);
                     func_80167228(0, 0x39, ys[n], D_801F9238[n]);
-                } else {
+                }
+                else
+                {
                     func_80167104(0);
                     func_80167228(0, 0x39, ys[n], D_801F9238[n]);
                 }
-            } else {
+            }
+            else
+            {
                 func_80167228(0, 0x39, ys[n], D_801F9238[n]);
             }
-            if (sel != 4) {
+            if (sel != 4)
+            {
                 func_80138370(db, D_801F92DC[sel + 1], 0xB7, 0x19);
-            } else {
+            }
+            else
+            {
                 func_80138370(db, D_801F92DC[ctrl[player] + 0x15], 0xB7, 0x19);
                 func_80167088(1, 0x15, 0x17, 0x19);
                 func_80167228(1, 0xFB, 0x58, player == 0 ? "1" : "2");
             }
-            switch (sel) {
+            switch (sel)
+            {
             case 0:
                 func_80138370(db, D_801F92DC[imgs[0] + diff], 0xC8, dy[diff]);
                 break;
             case 1:
-                if (sub != 0) {
+                if (sub != 0)
+                {
                     func_80138370(db, D_801F92DC[imgs[1] + pad], 0xC4, dy[pad] - 6);
                 }
                 break;
             case 2:
                 func_80167228(2, 0xC9, 0x3E, pw + 1);
-                if (sub == 7) {
+                if (sub == 7)
+                {
                     s32 i;
                     s32 r = func_801F7004(&idx, pw, codes);
                     func_8013AF34(r == 0 ? 0x30 : 0x2D);
-                    if (idx == 15) {
+                    if (idx == 15)
+                    {
                         func_801F8988();
                         func_8013841C(buf, "SHELL\\OPT.TMS", D_801F92DC);
                         func_80133658();
                         func_80138370(0, D_801F92DC[0], 0, 0);
                         func_80138370(1, D_801F92DC[0], 0, 0);
-                    } else {
-                        for (i = 0; i < 120; i++) {
+                    }
+                    else
+                    {
+                        for (i = 0; i < 120; i++)
+                        {
                             func_80167020(1, 0xE7, 0x54, D_801F9288[idx]);
-                            if (r == 2) {
+                            if (r == 2)
+                            {
                                 func_80167020(1, 0xE7, 0x5E, "ENABLED");
-                                if (idx == 12 || idx == 10 || idx == 11 || idx == 13 || idx == 14) {
+                                if (idx == 12 || idx == 10 || idx == 11 || idx == 13 || idx == 14)
+                                {
                                     func_80167020(1, 0xE7, 0x68, "CHALLENGE ONLY");
                                 }
-                            } else if (r == 1) {
+                            }
+                            else if (r == 1)
+                            {
                                 func_80167020(1, 0xE7, 0x5E, "CLEARED");
                             }
                             func_8015EBDC(0);
@@ -149,26 +175,34 @@ s32 func_801F5A0C(void *buf, Options *opt) {
                         }
                     }
                     pw[0] = ' ';
-                    for (i = 1; i < 7; i++) {
+                    for (i = 1; i < 7; i++)
+                    {
                         pw[i] = ' ';
                     }
                     pw[i] = 0;
                     sub = 0;
-                } else if (sub != 0) {
+                }
+                else if (sub != 0)
+                {
                     func_80167020(1, 0xE7, 0x54, "PRESS START");
                     func_80167020(1, 0xE7, 0x5E, "TO ABORT");
                 }
                 break;
             case 3:
-                if (sub == 1) {
+                if (sub == 1)
+                {
                     func_80138370(db, D_801F92DC[imgs[3] + 1], 0xC8, 0x5D);
-                } else if (sub == 2) {
+                }
+                else if (sub == 2)
+                {
                     func_80138370(db, D_801F92DC[imgs[3] + 2], 0xF0, 0x5D);
                 }
-                for (s32 i = 0, y = 0x52; i < music; y -= 5, i++) {
+                for (s32 i = 0, y = 0x52; i < music; y -= 5, i++)
+                {
                     func_80138370(db, D_801F92DC[imgs[3]], 0xCD, y);
                 }
-                for (s32 i = 0, y = 0x52; i < sfx; y -= 5, i++) {
+                for (s32 i = 0, y = 0x52; i < sfx; y -= 5, i++)
+                {
                     func_80138370(db, D_801F92DC[imgs[3]], 0xF0, y);
                 }
                 break;
@@ -176,124 +210,174 @@ s32 func_801F5A0C(void *buf, Options *opt) {
                 break;
             }
         }
-        if (sel == 2 && sub != 0) {
+        if (sel == 2 && sub != 0)
+        {
             s32 c = func_801F6F20(0);
-            if (c != 0) {
-                if (sub != 7) {
+            if (c != 0)
+            {
+                if (sub != 7)
+                {
                     func_8013AF34(0x2F);
                     pw[sub++] = c + 0x21;
-                    if (sub >= 8) {
+                    if (sub >= 8)
+                    {
                         sub--;
-                    } else if (sub != 7) {
+                    }
+                    else if (sub != 7)
+                    {
                         pw[sub] = '!';
                     }
                 }
-            } else if (func_8016B6DC(0x8000, 0)) {
+            }
+            else if (func_8016B6DC(0x8000, 0))
+            {
                 func_8013AF34(0x2F);
                 pw[sub--] = ' ';
-                if (sub < 0) {
+                if (sub < 0)
+                {
                     sub = 0;
                 }
                 pw[sub] = '!';
-            } else if (func_8016B6DC(0x800, 0)) {
+            }
+            else if (func_8016B6DC(0x800, 0))
+            {
                 s32 i;
 
                 pw[0] = ' ';
-                for (i = 1; i < 7; i++) {
+                for (i = 1; i < 7; i++)
+                {
                     pw[i] = ' ';
                 }
                 pw[i] = 0;
                 sub = 0;
                 func_8013AF34(0x2D);
             }
-            if (sub == 1) {
+            if (sub == 1)
+            {
                 pw[1] = '!';
             }
-        } else if (sel == 1 && sub != 0) {
-            if (func_8016B6DC(0x40, 0)) {
+        }
+        else if (sel == 1 && sub != 0)
+        {
+            if (func_8016B6DC(0x40, 0))
+            {
                 func_8013AF34(0x2D);
                 func_801F74E4((u8 *)buf + 0x61A80, db, pad);
                 func_80138370(0, D_801F92DC[0], 0, 0);
                 func_80138370(1, D_801F92DC[0], 0, 0);
                 sub = 0;
             }
-            if (func_8016B6DC(0x4000, 0)) {
+            if (func_8016B6DC(0x4000, 0))
+            {
                 pad++;
-                if (pad >= 2) {
+                if (pad >= 2)
+                {
                     pad = 0;
                 }
                 func_8013AF34(0x2F);
-            } else if (func_8016B6DC(0x1000, 0)) {
+            }
+            else if (func_8016B6DC(0x1000, 0))
+            {
                 pad--;
-                if (pad < 0) {
+                if (pad < 0)
+                {
                     pad = 1;
                 }
                 func_8013AF34(0x2F);
             }
-            if (pad == 1 && func_8016C10C(1) == 0) {
+            if (pad == 1 && func_8016C10C(1) == 0)
+            {
                 pad = 0;
             }
-            if (func_8016B6DC(0x10, 0)) {
+            if (func_8016B6DC(0x10, 0))
+            {
                 sub = 0;
                 func_8013AF34(0x2D);
             }
-        } else if (sel == 0 && sub != 0) {
-            if (func_8016B6DC(0x4000, 0)) {
+        }
+        else if (sel == 0 && sub != 0)
+        {
+            if (func_8016B6DC(0x4000, 0))
+            {
                 diff++;
-                if (diff >= 3) {
+                if (diff >= 3)
+                {
                     diff = 0;
                 }
                 func_8013AF34(0x2F);
-            } else if (func_8016B6DC(0x1000, 0)) {
+            }
+            else if (func_8016B6DC(0x1000, 0))
+            {
                 diff--;
-                if (diff < 0) {
+                if (diff < 0)
+                {
                     diff = 2;
                 }
                 func_8013AF34(0x2F);
             }
-            if (func_8016B6DC(0x10, 0)) {
+            if (func_8016B6DC(0x10, 0))
+            {
                 sub = 0;
                 func_8013AF34(0x2D);
             }
-        } else if (sel == 4 && sub != 0) {
-            if (func_8016B6DC(0x2000, 0)) {
+        }
+        else if (sel == 4 && sub != 0)
+        {
+            if (func_8016B6DC(0x2000, 0))
+            {
                 ctrl[player]++;
-                if (ctrl[player] >= 2) {
+                if (ctrl[player] >= 2)
+                {
                     ctrl[player] = 0;
                 }
                 func_8013AF34(0x2F);
-            } else if (func_8016B6DC(0x8000, 0)) {
+            }
+            else if (func_8016B6DC(0x8000, 0))
+            {
                 ctrl[player]--;
-                if (ctrl[player] < 0) {
+                if (ctrl[player] < 0)
+                {
                     ctrl[player] = 1;
                 }
                 func_8013AF34(0x2F);
             }
-            if (func_8016B6DC(0x4000, 0)) {
+            if (func_8016B6DC(0x4000, 0))
+            {
                 player++;
-                if (player >= 2) {
+                if (player >= 2)
+                {
                     player = 0;
                 }
                 func_8013AF34(0x2F);
-            } else if (func_8016B6DC(0x1000, 0)) {
+            }
+            else if (func_8016B6DC(0x1000, 0))
+            {
                 player--;
-                if (player < 0) {
+                if (player < 0)
+                {
                     player = 1;
                 }
                 func_8013AF34(0x2F);
             }
-            if (player == 1 && func_8016C10C(1) == 0) {
+            if (player == 1 && func_8016C10C(1) == 0)
+            {
                 player = 0;
             }
-            if (func_8016B6DC(0x10, 0)) {
+            if (func_8016B6DC(0x10, 0))
+            {
                 sub = 0;
                 func_8013AF34(0x2D);
             }
-        } else if (sel == 3 && sub != 0) {
-            if (func_8016B6DC(0x4000, 0)) {
-                if (sub == 1) {
+        }
+        else if (sel == 3 && sub != 0)
+        {
+            if (func_8016B6DC(0x4000, 0))
+            {
+                if (sub == 1)
+                {
                     music--;
-                    if (music < 0) {
+                    if (music < 0)
+                    {
                         music = 0;
                     }
                     SetMusicVolume(music * 127 / 10);
@@ -304,19 +388,26 @@ s32 func_801F5A0C(void *buf, Options *opt) {
                     SetSfxVolume(sfx * 83 / 10);
                     opt->music = music * 127 / 10;
                     func_8013AF34(0x2F);
-                } else if (sub == 2) {
+                }
+                else if (sub == 2)
+                {
                     sfx--;
-                    if (sfx < 0) {
+                    if (sfx < 0)
+                    {
                         sfx = 0;
                     }
                     SetSfxVolume(sfx * 83 / 10);
                     opt->sfx = sfx * 83 / 10;
                     func_8013AF34(0x2F);
                 }
-            } else if (func_8016B6DC(0x1000, 0)) {
-                if (sub == 1) {
+            }
+            else if (func_8016B6DC(0x1000, 0))
+            {
+                if (sub == 1)
+                {
                     music++;
-                    if (music >= 11) {
+                    if (music >= 11)
+                    {
                         music = 10;
                     }
                     SetMusicVolume(music * 127 / 10);
@@ -327,9 +418,12 @@ s32 func_801F5A0C(void *buf, Options *opt) {
                     SetSfxVolume(sfx * 83 / 10);
                     opt->music = music * 127 / 10;
                     func_8013AF34(0x2F);
-                } else if (sub == 2) {
+                }
+                else if (sub == 2)
+                {
                     sfx++;
-                    if (sfx >= 11) {
+                    if (sfx >= 11)
+                    {
                         sfx = 10;
                     }
                     SetSfxVolume(sfx * 83 / 10);
@@ -337,46 +431,60 @@ s32 func_801F5A0C(void *buf, Options *opt) {
                     func_8013AF34(0x2F);
                 }
             }
-            if (func_8016B6DC(0x10, 0)) {
+            if (func_8016B6DC(0x10, 0))
+            {
                 sub = 0;
                 func_8013AF34(0x2D);
             }
-        } else {
-            if (func_8016B6DC(0x4000, 0)) {
+        }
+        else
+        {
+            if (func_8016B6DC(0x4000, 0))
+            {
                 sel++;
-                if (sel == n) {
+                if (sel == n)
+                {
                     sel = 0;
                 }
                 func_8013AF34(0x2C);
                 sub = 0;
-            } else if (func_8016B6DC(0x1000, 0)) {
+            }
+            else if (func_8016B6DC(0x1000, 0))
+            {
                 sel--;
-                if (sel < 0) {
+                if (sel < 0)
+                {
                     sel = n - 1;
                 }
                 func_8013AF34(0x2C);
                 sub = 0;
             }
         }
-        if (sel != 2 || sub == 0) {
-            if (func_8016B6DC(0x40, 0)) {
+        if (sel != 2 || sub == 0)
+        {
+            if (func_8016B6DC(0x40, 0))
+            {
                 sub++;
-                if (sub >= subs[sel]) {
+                if (sub >= subs[sel])
+                {
                     sub = 0;
                 }
                 func_8013AF34(0x2D);
             }
         }
-        if (func_8016B6DC(0x10, 0)) {
+        if (func_8016B6DC(0x10, 0))
+        {
             done = 1;
         }
-        if (func_8016B6DC(0x20, 0)) {
+        if (func_8016B6DC(0x20, 0))
+        {
             func_8013AF34(0x2D);
             func_801F6BCC(db, ys, 0, buf);
             func_80138370(0, D_801F92DC[0], 0, 0);
             func_80138370(1, D_801F92DC[0], 0, 0);
         }
-        if (done == 1) {
+        if (done == 1)
+        {
             func_8013AF34(0x2D);
         }
         func_8017DE0C();
@@ -391,7 +499,8 @@ s32 func_801F5A0C(void *buf, Options *opt) {
 }
 
 /* extras menu */
-void func_801F6BCC(s32 db, s32 *ys, s32 pad, void *buf) {
+void func_801F6BCC(s32 db, s32 *ys, s32 pad, void *buf)
+{
     s32 sel;
     s32 n;
     s32 done;
@@ -400,25 +509,32 @@ void func_801F6BCC(s32 db, s32 *ys, s32 pad, void *buf) {
     done = 0;
     func_80138370(0, D_801F92DC[0], 0, 0);
     func_80138370(1, D_801F92DC[0], 0, 0);
-    do {
+    do
+    {
         n = 0;
         func_8016BB9C();
         func_80139FC4(db);
         db = db == 0;
         func_8015C66C(func_80133934(db));
         func_8015C838(func_80133958(db));
-        for (n = 0; D_801F9250[n] != 0; n++) {
-            if (n == sel) {
+        for (n = 0; D_801F9250[n] != 0; n++)
+        {
+            if (n == sel)
+            {
                 func_80167104(0);
                 func_80167228(0, 0x39, ys[sel], D_801F9250[sel]);
-            } else {
+            }
+            else
+            {
                 func_80167228(0, 0x39, ys[n], D_801F9250[n]);
             }
         }
         func_80138370(db, D_801F92DC[sel + 12], 0xB7, 0x19);
-        if (func_8016B6DC(0x40, pad)) {
+        if (func_8016B6DC(0x40, pad))
+        {
             func_8013AF34(0x2D);
-            switch (sel) {
+            switch (sel)
+            {
             case 0:
                 func_801F7B34(db, buf, pad);
                 break;
@@ -443,19 +559,25 @@ void func_801F6BCC(s32 db, s32 *ys, s32 pad, void *buf) {
             func_80138370(0, D_801F92DC[0], 0, 0);
             func_80138370(1, D_801F92DC[0], 0, 0);
         }
-        if (func_8016B6DC(0x10, pad) || func_8016B6DC(0x20, pad)) {
+        if (func_8016B6DC(0x10, pad) || func_8016B6DC(0x20, pad))
+        {
             done = 1;
             func_8013AF34(0x2D);
         }
-        if (func_8016B6DC(0x4000, pad)) {
+        if (func_8016B6DC(0x4000, pad))
+        {
             sel++;
-            if (sel == n) {
+            if (sel == n)
+            {
                 sel = 0;
             }
             func_8013AF34(0x2C);
-        } else if (func_8016B6DC(0x1000, pad)) {
+        }
+        else if (func_8016B6DC(0x1000, pad))
+        {
             sel--;
-            if (sel < 0) {
+            if (sel < 0)
+            {
                 sel = n - 1;
             }
             func_8013AF34(0x2C);
@@ -465,135 +587,180 @@ void func_801F6BCC(s32 db, s32 *ys, s32 pad, void *buf) {
 }
 
 /* button pressed on pad, as a password character */
-s32 func_801F6F20(s32 pad) {
-    if (func_8016B6DC(0x80, pad)) {
+s32 func_801F6F20(s32 pad)
+{
+    if (func_8016B6DC(0x80, pad))
+    {
         return 1;
     }
-    if (func_8016B6DC(0x10, pad)) {
+    if (func_8016B6DC(0x10, pad))
+    {
         return 2;
     }
-    if (func_8016B6DC(0x20, pad)) {
+    if (func_8016B6DC(0x20, pad))
+    {
         return 3;
     }
-    if (func_8016B6DC(0x40, pad)) {
+    if (func_8016B6DC(0x40, pad))
+    {
         return 4;
     }
-    if (func_8016B6DC(4, pad)) {
+    if (func_8016B6DC(4, pad))
+    {
         return 5;
     }
-    if (func_8016B6DC(1, pad)) {
+    if (func_8016B6DC(1, pad))
+    {
         return 6;
     }
-    if (func_8016B6DC(8, pad)) {
+    if (func_8016B6DC(8, pad))
+    {
         return 7;
     }
-    if (func_8016B6DC(2, pad)) {
+    if (func_8016B6DC(2, pad))
+    {
         return 8;
     }
     return 0;
 }
 
 /* checks a password: 0 unknown, 1 entered twice (turned off), 2 accepted */
-s32 func_801F7004(s32 *idx, char *pw, s32 *codes) {
+s32 func_801F7004(s32 *idx, char *pw, s32 *codes)
+{
     s32 sum = 0;
-    u8 w[7] = { 0x00, 0x25, 0x0B, 0x83, 0x0D, 0x13, 0x43 };
+    u8 w[7] = {0x00, 0x25, 0x0B, 0x83, 0x0D, 0x13, 0x43};
     s32 i;
 
-    for (i = 1; i < 7; i++) {
+    for (i = 1; i < 7; i++)
+    {
         sum += w[i] << (pw[i] - 0x22);
     }
     *idx = 0;
-    for (i = 1; codes[i] != 0; i++) {
-        if (sum == codes[i]) {
+    for (i = 1; codes[i] != 0; i++)
+    {
+        if (sum == codes[i])
+        {
             D_801F933C |= 1 << i;
             *idx = i;
         }
     }
-    if (*idx == 0) {
+    if (*idx == 0)
+    {
         return 0;
     }
-    if (((D_801F933C >> *idx) & 1) && ((D_801F9340 >> *idx) & 1)) {
+    if (((D_801F933C >> *idx) & 1) && ((D_801F9340 >> *idx) & 1))
+    {
         D_801F933C &= ~(1 << *idx);
         D_801F9340 &= ~(1 << *idx);
         return 1;
     }
-    if ((D_801F933C >> *idx) & 1) {
+    if ((D_801F933C >> *idx) & 1)
+    {
         D_801F9340 |= 1 << *idx;
     }
     return 2;
 }
 
 /* applies the passwords */
-void func_801F7190(Options *opt) {
+void func_801F7190(Options *opt)
+{
     s32 i;
 
-    for (i = 0; i < 2; i++) {
-        if (((D_801F933C >> (i + 10)) & 1) && ((D_801F9340 >> (i + 10)) & 1)) {
+    for (i = 0; i < 2; i++)
+    {
+        if (((D_801F933C >> (i + 10)) & 1) && ((D_801F9340 >> (i + 10)) & 1))
+        {
             opt->bonus[i] = 1;
-        } else {
+        }
+        else
+        {
             opt->bonus[i] = 0;
         }
     }
-    for (i = 0; i < 5; i++) {
-        if (((D_801F933C >> (i + 5)) & 1) && ((D_801F9340 >> (i + 5)) & 1)) {
+    for (i = 0; i < 5; i++)
+    {
+        if (((D_801F933C >> (i + 5)) & 1) && ((D_801F9340 >> (i + 5)) & 1))
+        {
             opt->cars[i] = 1;
-        } else {
+        }
+        else
+        {
             opt->cars[i] = 0;
         }
     }
-    if ((D_801F933C & 2) && (D_801F9340 & 2)) {
+    if ((D_801F933C & 2) && (D_801F9340 & 2))
+    {
         opt->cheat[0] = 1;
-    } else {
+    }
+    else
+    {
         opt->cheat[0] = 0;
     }
-    if ((D_801F933C & 4) && (D_801F9340 & 4)) {
+    if ((D_801F933C & 4) && (D_801F9340 & 4))
+    {
         opt->cheat[1] = 1;
-    } else {
+    }
+    else
+    {
         opt->cheat[1] = 0;
     }
-    if ((D_801F933C & 8) && (D_801F9340 & 8)) {
+    if ((D_801F933C & 8) && (D_801F9340 & 8))
+    {
         opt->cheat[2] = 1;
-    } else {
+    }
+    else
+    {
         opt->cheat[2] = 0;
     }
-    if ((D_801F933C & 0x10) && (D_801F9340 & 0x10)) {
+    if ((D_801F933C & 0x10) && (D_801F9340 & 0x10))
+    {
         opt->cheat[3] = 1;
-    } else {
+    }
+    else
+    {
         opt->cheat[3] = 0;
     }
-    if ((D_801F933C & 0x4000) && (D_801F9340 & 0x4000)) {
+    if ((D_801F933C & 0x4000) && (D_801F9340 & 0x4000))
+    {
         D_801B3960.car[0] = 1;
         D_801B3960.car[1] = 0;
         D_801B3960.car[2] = 0;
     }
-    if ((D_801F933C & 0x1000) && (D_801F9340 & 0x1000)) {
+    if ((D_801F933C & 0x1000) && (D_801F9340 & 0x1000))
+    {
         D_801B3960.car[1] = 1;
         D_801B3960.car[0] = 0;
         D_801B3960.car[2] = 0;
     }
-    if ((D_801F933C & 0x2000) && (D_801F9340 & 0x2000)) {
+    if ((D_801F933C & 0x2000) && (D_801F9340 & 0x2000))
+    {
         D_801B3960.car[2] = 1;
         D_801B3960.car[0] = 0;
         D_801B3960.car[1] = 0;
     }
-    if ((D_801F933C & 0x10000) && (D_801F9340 & 0x10000)) {
+    if ((D_801F933C & 0x10000) && (D_801F9340 & 0x10000))
+    {
         D_801B3960.boss = 1;
     }
-    if ((D_801F933C & 0x20000) && (D_801F9340 & 0x20000)) {
+    if ((D_801F933C & 0x20000) && (D_801F9340 & 0x20000))
+    {
         D_801B3960.boss = 2;
     }
-    if ((D_801F933C & 0x40000) && (D_801F9340 & 0x40000)) {
+    if ((D_801F933C & 0x40000) && (D_801F9340 & 0x40000))
+    {
         D_801B3960.boss = 3;
     }
-    if ((D_801F933C & 0x80000) && (D_801F9340 & 0x80000)) {
+    if ((D_801F933C & 0x80000) && (D_801F9340 & 0x80000))
+    {
         D_801B3960.boss = 4;
     }
 }
 
 /* controller configuration */
-void func_801F74E4(void *buf, s32 db, s32 pad) {
-    s32 xs[8] = { 0x87, 0xCB, 0x87, 0xCB, 0xCB, 0xCB, 0xCB, 0xCB };
-    s32 ys[8] = { 0x14, 0x22, 0x54, 0x3D, 0x65, 0x73, 0x83, 0x91 };
+void func_801F74E4(void *buf, s32 db, s32 pad)
+{
+    s32 xs[8] = {0x87, 0xCB, 0x87, 0xCB, 0xCB, 0xCB, 0xCB, 0xCB};
+    s32 ys[8] = {0x14, 0x22, 0x54, 0x3D, 0x65, 0x73, 0x83, 0x91};
     s32 sel;
     s32 pick;
     s32 done;
@@ -604,14 +771,18 @@ void func_801F74E4(void *buf, s32 db, s32 pad) {
     sel = 0;
     pick = 0;
     done = 0;
-    if (func_8016BDC0(pad) == 5 || func_8016BDC0(pad) == 7) {
+    if (func_8016BDC0(pad) == 5 || func_8016BDC0(pad) == 7)
+    {
         func_80166D2C(buf, "SHELL\\CONALOG.TIM");
-    } else {
+    }
+    else
+    {
         func_80166D2C(buf, "SHELL\\CONTROL.TIM");
     }
     func_8016BB58();
     map = func_8016C088(pad);
-    while (done == 0) {
+    while (done == 0)
+    {
         s32 n;
         func_8016BB9C();
         func_80139FC4(db);
@@ -622,56 +793,77 @@ void func_801F74E4(void *buf, s32 db, s32 pad) {
         func_8015C838(func_80133958(db));
         func_80138370(db, buf, 0, 0);
         func_80138370(db, D_801F92DC[pad + 19], 0x2F, 0x12);
-        for (n = 0; D_801F9264[n] != 0; n++) {
-            if (n == sel) {
+        for (n = 0; D_801F9264[n] != 0; n++)
+        {
+            if (n == sel)
+            {
                 func_80167088(1, 0x8C, 0x8C, 0xB4);
                 func_80167228(1, xs[sel], ys[sel], D_801F9264[map[pick]]);
-            } else {
+            }
+            else
+            {
                 func_80167088(1, 0x15, 0x12, 4);
                 func_80167228(1, xs[n], ys[n], D_801F9264[map[n]]);
             }
         }
-        if (func_8016B6DC(0x4000, pad)) {
+        if (func_8016B6DC(0x4000, pad))
+        {
             sel++;
-            if (sel == n) {
+            if (sel == n)
+            {
                 sel = 0;
             }
             pick = sel;
             func_8013AF34(0x2C);
-        } else if (func_8016B6DC(0x1000, pad)) {
+        }
+        else if (func_8016B6DC(0x1000, pad))
+        {
             sel--;
-            if (sel < 0) {
+            if (sel < 0)
+            {
                 sel = n - 1;
             }
             pick = sel;
             func_8013AF34(0x2C);
-        } else if (func_8016B6DC(0x8000, pad)) {
+        }
+        else if (func_8016B6DC(0x8000, pad))
+        {
             pick--;
-            if (pick < 0) {
+            if (pick < 0)
+            {
                 pick = n - 1;
             }
             func_8013AF34(0x2C);
-        } else if (func_8016B6DC(0x2000, pad)) {
+        }
+        else if (func_8016B6DC(0x2000, pad))
+        {
             pick++;
-            if (pick == n) {
+            if (pick == n)
+            {
                 pick = 0;
             }
             func_8013AF34(0x2C);
-        } else if (func_8016B6DC(0x40, pad)) {
+        }
+        else if (func_8016B6DC(0x40, pad))
+        {
             t = map[pick];
             map[pick] = map[sel];
             map[sel] = t;
             pick = sel;
             func_8016C070(1, pad);
             func_8013AF34(0x2D);
-        } else if (func_8016B6DC(0x20, pad)) {
-            for (i = 0; D_801F9264[i] != 0; i++) {
+        }
+        else if (func_8016B6DC(0x20, pad))
+        {
+            for (i = 0; D_801F9264[i] != 0; i++)
+            {
                 map[i] = i;
             }
             func_8016C070(0, pad);
             func_8013AF34(0x2D);
         }
-        if (func_8016B6DC(0x10, pad)) {
+        if (func_8016B6DC(0x10, pad))
+        {
             done = 1;
             func_8013AF34(0x2D);
         }
@@ -680,7 +872,8 @@ void func_801F74E4(void *buf, s32 db, s32 pad) {
 }
 
 /* meet the tourists */
-void func_801F7994(s32 db, void *buf, s32 pad) {
+void func_801F7994(s32 db, void *buf, s32 pad)
+{
     s32 page;
     s32 done;
     s32 left;
@@ -691,14 +884,17 @@ void func_801F7994(s32 db, void *buf, s32 pad) {
     right = 0;
     left = 0;
     func_8013841C(buf, "SHELL\\MT.TMS", D_801F92DC);
-    do {
+    do
+    {
         func_8016BB9C();
         func_80139FC4(db);
-        if (left > 0) {
+        if (left > 0)
+        {
             func_80138370(db, D_801F92DC[4], 0x2C, 0xD8);
             left--;
         }
-        if (right > 0) {
+        if (right > 0)
+        {
             func_80138370(db, D_801F92DC[5], 0x107, 0xD6);
             right--;
         }
@@ -707,21 +903,27 @@ void func_801F7994(s32 db, void *buf, s32 pad) {
         func_8015C838(func_80133958(db));
         func_8015C008(0);
         func_80138370(db, D_801F92DC[page], 0, 0);
-        if (func_8016B6DC(0x10, pad)) {
+        if (func_8016B6DC(0x10, pad))
+        {
             done = 1;
             func_8013AF34(0x2D);
         }
-        if (func_8016B6DC(0x2000, pad)) {
+        if (func_8016B6DC(0x2000, pad))
+        {
             page++;
             right = 6;
-            if (page == 4) {
+            if (page == 4)
+            {
                 page = 0;
             }
             func_8013AF34(0x2C);
-        } else if (func_8016B6DC(0x8000, pad)) {
+        }
+        else if (func_8016B6DC(0x8000, pad))
+        {
             page--;
             left = 6;
-            if (page < 0) {
+            if (page < 0)
+            {
                 page = 3;
             }
             func_8013AF34(0x2C);
@@ -731,7 +933,8 @@ void func_801F7994(s32 db, void *buf, s32 pad) {
 }
 
 /* credits */
-void func_801F7B34(s32 db, void *buf, s32 pad) {
+void func_801F7B34(s32 db, void *buf, s32 pad)
+{
     char name[40];
     s32 *larrow;
     s32 *rarrow;
@@ -754,42 +957,52 @@ void func_801F7B34(s32 db, void *buf, s32 pad) {
     size = func_80166D2C(larrow, "SHELL\\CR\\CREDLLT.TIM");
     rarrow = larrow + (size / 4 + 3);
     size = func_80166D2C(rarrow, "SHELL\\CR\\CREDRLT.TIM");
-    do {
+    do
+    {
         db = db == 0;
         func_8016BB9C();
         func_8015C66C(func_80133934(db));
         func_8015C838(func_80133958(db));
         func_8015C008(0);
         func_80138370(db, buf, 0, 0);
-        if (load && left <= 0 && right <= 0) {
+        if (load && left <= 0 && right <= 0)
+        {
             sprintf(name, "SHELL\\CR\\CROPT%d.TIM", page + 1);
             func_80166D2C(buf, name);
             load = 0;
         }
-        if (left > 0) {
+        if (left > 0)
+        {
             func_80138370(db, larrow, 0x2C, 0xD8);
             left--;
         }
-        if (right > 0) {
+        if (right > 0)
+        {
             func_80138370(db, rarrow, 0x107, 0xD6);
             right--;
         }
-        if (func_8016B6DC(0x10, pad)) {
+        if (func_8016B6DC(0x10, pad))
+        {
             done = 1;
             func_8013AF34(0x2D);
         }
-        if (func_8016B6DC(0x2000, pad)) {
+        if (func_8016B6DC(0x2000, pad))
+        {
             page++;
             right = 4;
-            if (page == 8) {
+            if (page == 8)
+            {
                 page = 0;
             }
             func_8013AF34(0x2C);
             load = 1;
-        } else if (func_8016B6DC(0x8000, pad)) {
+        }
+        else if (func_8016B6DC(0x8000, pad))
+        {
             page--;
             left = 4;
-            if (page < 0) {
+            if (page < 0)
+            {
                 page = 7;
             }
             func_8013AF34(0x2C);
@@ -800,9 +1013,10 @@ void func_801F7B34(s32 db, void *buf, s32 pad) {
 }
 
 /* title menu */
-s32 func_801F7D80(s32 pad) {
-    s32 py[4] = { 0x10, 0x33, 0x94, 0xB8 };
-    s32 ys[4] = { 0x1C, 0x3E, 0x9E, 0xC3 };
+s32 func_801F7D80(s32 pad)
+{
+    s32 py[4] = {0x10, 0x33, 0x94, 0xB8};
+    s32 ys[4] = {0x1C, 0x3E, 0x9E, 0xC3};
     s32 sel;
     s32 done;
     s32 idle;
@@ -816,53 +1030,72 @@ s32 func_801F7D80(s32 pad) {
     func_8016BB58();
     func_80138370(0, D_801B39B0[0], 0x20, 0);
     func_80138370(1, D_801B39B0[0], 0x20, 0);
-    do {
+    do
+    {
         idle--;
         func_8016BB9C();
         func_80139FC4(1);
-        for (i = 0; D_801F9200[i] != 0; i++) {
-            if (i == 1) {
+        for (i = 0; D_801F9200[i] != 0; i++)
+        {
+            if (i == 1)
+            {
                 x = 0x64;
-            } else {
+            }
+            else
+            {
                 x = 0x70;
             }
-            if (i == sel) {
+            if (i == sel)
+            {
                 func_80167104(0);
                 func_80167228(0, x, ys[sel], D_801F9200[sel]);
-            } else {
+            }
+            else
+            {
                 func_80167228(0, x, ys[i], D_801F9200[i]);
             }
         }
-        if (func_8016B6DC(0x4000, pad)) {
+        if (func_8016B6DC(0x4000, pad))
+        {
             sel++;
-            if (sel == i) {
+            if (sel == i)
+            {
                 sel = 0;
             }
             func_8013AF34(0x2C);
         }
-        if (func_8016B6DC(0x1000, pad)) {
+        if (func_8016B6DC(0x1000, pad))
+        {
             sel--;
-            if (sel < 0) {
+            if (sel < 0)
+            {
                 sel = i - 1;
             }
             func_8013AF34(0x2C);
         }
-        if (func_8016B6DC(0x40, pad)) {
+        if (func_8016B6DC(0x40, pad))
+        {
             done = 1;
         }
-        if (func_8016B6DC(0x800, pad)) {
+        if (func_8016B6DC(0x800, pad))
+        {
             done = 1;
         }
-        if (func_8016BF3C(0)) {
+        if (func_8016BF3C(0))
+        {
             idle = 1800;
         }
-        if (done == 1) {
+        if (done == 1)
+        {
             func_8013AF34(0x2D);
-            for (i = 0; i < 30; i++) {
+            for (i = 0; i < 30; i++)
+            {
                 func_8015EBDC(0);
                 func_80138370(1, D_801B39B0[1], 0x84, py[sel]);
             }
-        } else if (idle <= -1) {
+        }
+        else if (idle <= -1)
+        {
             done = 1;
             sel = 15;
         }
@@ -872,9 +1105,10 @@ s32 func_801F7D80(s32 pad) {
 }
 
 /* one player game type */
-s32 func_801F804C(s32 pad) {
-    s32 py[3] = { 0x67, 0x90, 0xB5 };
-    s32 ys[3] = { 0x71, 0x9A, 0xBF };
+s32 func_801F804C(s32 pad)
+{
+    s32 py[3] = {0x67, 0x90, 0xB5};
+    s32 ys[3] = {0x71, 0x9A, 0xBF};
     s32 sel;
     s32 done;
     s32 i;
@@ -884,46 +1118,60 @@ s32 func_801F804C(s32 pad) {
     func_80133658();
     func_8016BB58();
     func_80138370(1, D_801B39B0[0], 0x20, 0);
-    do {
+    do
+    {
         i = 0;
         func_8016BB9C();
         func_80139FC4(1);
-        for (i = 0; D_801F9214[i] != 0; i++) {
-            if (i == sel) {
+        for (i = 0; D_801F9214[i] != 0; i++)
+        {
+            if (i == sel)
+            {
                 func_80167104(0);
                 func_80167228(0, 0x70, ys[sel], D_801F9214[sel]);
-            } else {
+            }
+            else
+            {
                 func_80167228(0, 0x70, ys[i], D_801F9214[i]);
             }
         }
-        if (func_8016B6DC(0x4000, pad)) {
+        if (func_8016B6DC(0x4000, pad))
+        {
             sel++;
-            if (sel == i) {
+            if (sel == i)
+            {
                 sel = 0;
             }
             func_8013AF34(0x2C);
         }
-        if (func_8016B6DC(0x1000, pad)) {
+        if (func_8016B6DC(0x1000, pad))
+        {
             sel--;
-            if (sel < 0) {
+            if (sel < 0)
+            {
                 sel = i - 1;
             }
             func_8013AF34(0x2C);
         }
-        if (func_8016B6DC(0x40, pad)) {
+        if (func_8016B6DC(0x40, pad))
+        {
             done = 1;
         }
-        if (func_8016B6DC(0x800, pad)) {
+        if (func_8016B6DC(0x800, pad))
+        {
             done = 1;
         }
-        if (done == 1) {
+        if (done == 1)
+        {
             func_8013AF34(0x2D);
-            for (i = 0; i < 30; i++) {
+            for (i = 0; i < 30; i++)
+            {
                 func_8015EBDC(0);
                 func_80138370(1, D_801B39B0[1], 0x84, py[sel]);
             }
         }
-        if (func_8016B6DC(0x10, pad)) {
+        if (func_8016B6DC(0x10, pad))
+        {
             done = 1;
             sel = 0x10;
             func_8013AF34(0x2D);
@@ -933,7 +1181,8 @@ s32 func_801F804C(s32 pad) {
     return sel;
 }
 
-s32 func_801F82C0(u32 *sel, void *buf, Options *opt) {
+s32 func_801F82C0(u32 *sel, void *buf, Options *opt)
+{
     func_8013841C(buf, "SHELL\\ONEP.TMS", D_801B39B0);
     func_8016BD94(0, 0);
     func_8016BD94(1, 1);
@@ -941,7 +1190,8 @@ s32 func_801F82C0(u32 *sel, void *buf, Options *opt) {
     D_801B3960.unk6 = 1;
     D_801B3960.unk5 = 1;
     func_80136840();
-    switch (*sel) {
+    switch (*sel)
+    {
     case 0:
         D_801C34EC->unk7D8 = 1;
         opt->unk3 = 1;
@@ -969,7 +1219,8 @@ s32 func_801F82C0(u32 *sel, void *buf, Options *opt) {
 }
 
 /* generic menu */
-s32 func_801F8420(s32 pad, s32 *py, s32 *ys, const char **items) {
+s32 func_801F8420(s32 pad, s32 *py, s32 *ys, const char **items)
+{
     s32 sel;
     s32 done;
     s32 i;
@@ -979,45 +1230,59 @@ s32 func_801F8420(s32 pad, s32 *py, s32 *ys, const char **items) {
     func_80133658();
     func_8016BB58();
     func_80138370(1, D_801B39B0[0], 0x20, 0);
-    do {
+    do
+    {
         func_8016BB9C();
         func_80139FC4(1);
-        for (i = 0; items[i] != 0; i++) {
-            if (i == sel) {
+        for (i = 0; items[i] != 0; i++)
+        {
+            if (i == sel)
+            {
                 func_80167104(0);
                 func_80167228(0, 0x54, ys[sel], items[sel]);
-            } else {
+            }
+            else
+            {
                 func_80167228(0, 0x54, ys[i], items[i]);
             }
         }
-        if (func_8016B6DC(0x4000, pad)) {
+        if (func_8016B6DC(0x4000, pad))
+        {
             sel++;
-            if (sel == i) {
+            if (sel == i)
+            {
                 sel = 0;
             }
             func_8013AF34(0x2C);
         }
-        if (func_8016B6DC(0x1000, pad)) {
+        if (func_8016B6DC(0x1000, pad))
+        {
             sel--;
-            if (sel < 0) {
+            if (sel < 0)
+            {
                 sel = i - 1;
             }
             func_8013AF34(0x2C);
         }
-        if (func_8016B6DC(0x40, pad)) {
+        if (func_8016B6DC(0x40, pad))
+        {
             done = 1;
         }
-        if (func_8016B6DC(0x800, pad)) {
+        if (func_8016B6DC(0x800, pad))
+        {
             done = 1;
         }
-        if (done == 1) {
+        if (done == 1)
+        {
             func_8013AF34(0x2D);
-            for (i = 0; i < 30; i++) {
+            for (i = 0; i < 30; i++)
+            {
                 func_8015EBDC(0);
                 func_80138370(1, D_801B39B0[1], 0x86, py[sel]);
             }
         }
-        if (func_8016B6DC(0x10, pad)) {
+        if (func_8016B6DC(0x10, pad))
+        {
             done = 1;
             sel = 0x10;
             func_8013AF34(0x2D);
@@ -1028,9 +1293,10 @@ s32 func_801F8420(s32 pad, s32 *py, s32 *ys, const char **items) {
 }
 
 /* multiplayer game type */
-s32 func_801F8658(u32 *sel, void *buf, Options *opt) {
-    s32 py[4] = { 0x3D, 0x5E, 0x7F, 0xA0 };
-    s32 ys[4] = { 0x4A, 0x69, 0x8A, 0xAA };
+s32 func_801F8658(u32 *sel, void *buf, Options *opt)
+{
+    s32 py[4] = {0x3D, 0x5E, 0x7F, 0xA0};
+    s32 ys[4] = {0x4A, 0x69, 0x8A, 0xAA};
     s32 next = 7;
 
     func_8013841C(buf, "SHELL\\MP.TMS", D_801B39B0);
@@ -1043,7 +1309,8 @@ s32 func_801F8658(u32 *sel, void *buf, Options *opt) {
     D_801B3960.unk6 = 2;
     func_8016BD94(0, 0);
     func_8016BD94(1, 1);
-    switch (*sel) {
+    switch (*sel)
+    {
     case 0:
         D_801C34EC->unk7D8 = 3;
         opt->unk3 = 1;
@@ -1074,7 +1341,8 @@ s32 func_801F8658(u32 *sel, void *buf, Options *opt) {
 }
 
 /* restores the volumes after a movie */
-void func_801F8858(void) {
+void func_801F8858(void)
+{
     SetMusicVolume(func_8013B594());
     SetSfxVolume(D_801C36C0);
     SetSound(0x31, 0x31);
@@ -1084,7 +1352,8 @@ void func_801F8858(void) {
 }
 
 /* Duke Nukem demo screen */
-void func_801F8988(void) {
+void func_801F8988(void)
+{
     s32 skip;
     s32 t;
 
@@ -1093,17 +1362,22 @@ void func_801F8988(void) {
     func_80133658();
     func_80166D2C((void *)0x800201D0, "SHELL\\DUKE.TIM");
     func_80138370(1, (void *)0x800201D0, 0, 0);
-    do {
+    do
+    {
         func_8016BB9C();
-        if (func_8016B6DC(0x40, 0)) {
+        if (func_8016B6DC(0x40, 0))
+        {
             func_8013AF34(0x2D);
             skip = 1;
-        } else {
+        }
+        else
+        {
             t++;
         }
         func_8017DE0C();
     } while (t < 240 && skip == 0);
-    if (skip == 0) {
+    if (skip == 0)
+    {
         func_8013BED8(D_801C34F4, 0);
         D_801C3508 = 1;
         func_8013B28C("\\\\MOVIES\\DUKE.STR;1", 0x8C6, 1, &D_8013B1FC);
@@ -1112,7 +1386,8 @@ void func_801F8988(void) {
 }
 
 /* copyright screen */
-void func_801F8A78(void *buf) {
+void func_801F8A78(void *buf)
+{
     s32 db;
     s32 i;
     s32 fade;
@@ -1124,7 +1399,8 @@ void func_801F8A78(void *buf) {
     func_8013C120(D_801C34F4, 0x1D, "");
     func_80166D2C(buf, "SHELL\\COPYRT.TIM");
     PlaySound(0x6C);
-    for (; i < 80; i++) {
+    for (; i < 80; i++)
+    {
         func_8015C008(0);
         func_8015EBDC(0);
         func_8015C66C(func_80133934(db));
@@ -1132,7 +1408,8 @@ void func_801F8A78(void *buf) {
         func_8015C838(func_80133958(db));
         func_80138370(db, buf, 0, 0);
         func_80133808(240 - i * 3);
-        if (i == 2) {
+        if (i == 2)
+        {
             func_8015BF70(1);
         }
     }
@@ -1140,10 +1417,12 @@ void func_801F8A78(void *buf) {
     func_8015EBDC(0);
     func_80138370(0, buf, 0, 0);
     func_80138370(1, buf, 0, 0);
-    for (i = 0; i < 150; i++) {
+    for (i = 0; i < 150; i++)
+    {
         func_8015EBDC(0);
     }
-    for (i = 0; i < 80; i++) {
+    for (i = 0; i < 80; i++)
+    {
         func_8015C008(0);
         func_8015EBDC(0);
         func_8015C66C(func_80133934(db));
@@ -1156,7 +1435,8 @@ void func_801F8A78(void *buf) {
 }
 
 /* level select */
-s32 func_801F8C50(s32 n, s32 pad) {
+s32 func_801F8C50(s32 n, s32 pad)
+{
     s32 sel;
     s32 done;
     s32 db;
@@ -1169,7 +1449,8 @@ s32 func_801F8C50(s32 n, s32 pad) {
     left = 0;
     func_8016BB58();
     right = 0;
-    do {
+    do
+    {
         func_8015C008(0);
         db = db == 0;
         func_8016BB9C();
@@ -1178,50 +1459,65 @@ s32 func_801F8C50(s32 n, s32 pad) {
         func_80138370(db, D_801F92DC[0], 0, 0);
         func_80138370(db, D_801F92DC[sel + 4], 0x45, 0x1F);
         func_80139FC4(db);
-        if (left > 0) {
+        if (left > 0)
+        {
             func_80138370(db, D_801F92DC[3], 0x2C, 0xD8);
             left--;
         }
-        if (right > 0) {
+        if (right > 0)
+        {
             func_80138370(db, D_801F92DC[2], 0x107, 0xD6);
             right--;
         }
-        if (func_8016B6DC(0x2000, pad)) {
+        if (func_8016B6DC(0x2000, pad))
+        {
             func_8013AF34(0x2E);
             right = 6;
             sel++;
-            if (sel == n) {
+            if (sel == n)
+            {
                 sel = 0;
-            } else if (D_801F92DC[sel + 4] == 0) {
+            }
+            else if (D_801F92DC[sel + 4] == 0)
+            {
                 sel++;
             }
         }
-        if (func_8016B6DC(0x8000, pad)) {
+        if (func_8016B6DC(0x8000, pad))
+        {
             func_8013AF34(0x2E);
             sel--;
             left = 6;
-            if (sel < 0) {
+            if (sel < 0)
+            {
                 sel = n - 1;
-            } else if (D_801F92DC[sel + 4] == 0) {
+            }
+            else if (D_801F92DC[sel + 4] == 0)
+            {
                 sel--;
             }
         }
-        if (func_8016B6DC(0x1000, pad) || func_8016B6DC(0x4000, pad)) {
+        if (func_8016B6DC(0x1000, pad) || func_8016B6DC(0x4000, pad))
+        {
             func_8013AF34(0x2C);
-            do {
+            do
+            {
                 sel = rand() % (n - 1);
             } while (D_801F92DC[sel + 4] == 0);
         }
-        if (func_8016B6DC(0x40, pad) || func_8016B6DC(0x800, pad)) {
+        if (func_8016B6DC(0x40, pad) || func_8016B6DC(0x800, pad))
+        {
             done = 1;
             func_8013AF34(0x2D);
         }
-        if (func_8016B6DC(0x10, pad)) {
+        if (func_8016B6DC(0x10, pad))
+        {
             done = 1;
             sel = 0x10;
             func_8013AF34(0x2D);
         }
-        if (func_8016B6DC(0x80, pad)) {
+        if (func_8016B6DC(0x80, pad))
+        {
             done = 1;
             sel = 0x11;
             func_8013AF34(0x2D);
@@ -1231,58 +1527,72 @@ s32 func_801F8C50(s32 n, s32 pad) {
     return sel;
 }
 
-s32 func_801F8F70(s32 first, void *buf, Options *opt) {
+s32 func_801F8F70(s32 first, void *buf, Options *opt)
+{
     void *bonus[4];
     LinkMsg msg;
     void *buf2;
 
     buf2 = func_80132F8C();
     func_80133658();
-    if (first) {
+    if (first)
+    {
         func_8013841C(buf, "SHELL\\LVLSEL.TMS", D_801F92DC);
         D_801F92DC[8] = 0;
         D_801F92DC[14] = 0;
-        if (opt->unk3 == 0) {
-            if (opt->bonus[0] || opt->bonus[1]) {
+        if (opt->unk3 == 0)
+        {
+            if (opt->bonus[0] || opt->bonus[1])
+            {
                 func_8013841C(buf2, "SHELL\\BLVLSEL.TMS", bonus);
-                if (opt->bonus[0]) {
+                if (opt->bonus[0])
+                {
                     D_801F92DC[8] = bonus[0];
                 }
-                if (opt->bonus[1]) {
+                if (opt->bonus[1])
+                {
                     D_801F92DC[14] = bonus[1];
                 }
             }
         }
-        if (D_801C34EC->unk7D8 >= 3) {
+        if (D_801C34EC->unk7D8 >= 3)
+        {
             D_801C3470 = func_801F8C50(D_801C3504, 5);
-        } else {
+        }
+        else
+        {
             D_801C3470 = func_801F8C50(D_801C3504, 0);
         }
     }
-    switch (D_801C3470) {
+    switch (D_801C3470)
+    {
     case 0 ... 11:
         D_801C34EC->unk12688 = D_801C3470;
         break;
     case 0x10:
-        if (D_801B3960.link == 1) {
+        if (D_801B3960.link == 1)
+        {
             func_801351F4(0);
         }
         D_801C34FC--;
         return D_801B394C[D_801C34FC];
     case 0x11:
-        if (D_801B3960.link == 1) {
+        if (D_801B3960.link == 1)
+        {
             func_801351F4(1);
         }
         D_801C34FC = 0;
         return 1;
     }
     D_801B3960.level = D_801C3470;
-    if (D_801B3960.link == 1) {
+    if (D_801B3960.link == 1)
+    {
         msg.type = 2;
         msg.level = D_801C3470;
         func_8012D1AC(&msg, 4);
     }
-    if (first) {
+    if (first)
+    {
         D_801B394C[D_801C34FC++] = 7;
     }
     return 8;
@@ -1290,5 +1600,4 @@ s32 func_801F8F70(s32 first, void *buf, Options *opt) {
 
 /* two stray bytes ("c ") that pad .rodata out to .text in the original */
 extern const u16 D_801F59F6 = 0x2063; /* "c " */
-
 }

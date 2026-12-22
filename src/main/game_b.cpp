@@ -1,11 +1,25 @@
-#include "main.h"
+#include "game_b.h"
+#include "engine_anim.h"
+#include "engine_interp.h"
+#include "game_a.h"
+#include "game_c.h"
+#include "game_mode.h"
+#include "hud.h"
+#include "path.h"
+#include "player.h"
+#include "timer.h"
+#include "trails.h"
+#include "world.h"
 
-extern "C" {
+extern "C"
+{
 
 u8 D_801C3354[6] = {0, 1, 255, 255, 255, 255};
 
-void func_8012EEA0(Player *p) {
-    if (func_8016BDA8(p->unk7D0)) {
+void func_8012EEA0(Player *p)
+{
+    if (func_8016BDA8(p->unk7D0))
+    {
         p->unk8A8 = 5;
         p->unk8A0 = 0;
         p->unk8A4 = 0;
@@ -14,21 +28,28 @@ void func_8012EEA0(Player *p) {
     }
 }
 
-void func_8012EEE8(Player *p, u8 a, u8 b, s32 t) {
+void func_8012EEE8(Player *p, u8 a, u8 b, s32 t)
+{
     s32 ok = func_8016BDA8(p->unk7D0) && p->unk8B5 != 0;
 
-    if (ok && D_801C34EC->unk7D8 != 0) {
-        if (t == 0) {
+    if (ok && D_801C34EC->unk7D8 != 0)
+    {
+        if (t == 0)
+        {
             p->unk8AC[0] = a;
             p->unk8AC[1] = b;
             p->unk8A0 = 0;
             p->unk8A4 = 0;
-        } else if (p->unk82F == 0) {
-            if (a) {
+        }
+        else if (p->unk82F == 0)
+        {
+            if (a)
+            {
                 p->unk8AC[0] = a;
                 p->unk8A0 = t;
             }
-            if (b) {
+            if (b)
+            {
                 p->unk8AC[1] = b;
                 p->unk8A4 = t;
             }
@@ -36,49 +57,64 @@ void func_8012EEE8(Player *p, u8 a, u8 b, s32 t) {
     }
 }
 
-void func_8012EFE4(Player *p) {
+void func_8012EFE4(Player *p)
+{
     s32 port;
 
-    if (func_8016BDA8(p->unk7D0)) {
-        if (p->unk8A8) {
+    if (func_8016BDA8(p->unk7D0))
+    {
+        if (p->unk8A8)
+        {
             p->unk8A8--;
             port = (func_8016BE60(p->unk7D0) != 0) << 4;
             PadSetActAlign(port, D_801C3354);
             PadSetAct(port, p->unk8AC, 2);
             return;
         }
-        if (p->unk8A0 > 0) {
+        if (p->unk8A0 > 0)
+        {
             p->unk8A0 -= p->unk7D4;
-            if (p->unk8A0 <= 0) {
+            if (p->unk8A0 <= 0)
+            {
                 p->unk8AC[0] = 0;
             }
         }
-        if (p->unk8A4 > 0) {
+        if (p->unk8A4 > 0)
+        {
             p->unk8A4 -= p->unk7D4;
-            if (p->unk8A4 <= 0) {
+            if (p->unk8A4 <= 0)
+            {
                 p->unk8AC[1] = 0;
             }
         }
     }
 }
 
-void func_8012F0EC(UDEC *p, s32 node) {
+void func_8012F0EC(UDEC *p, s32 node)
+{
     s32 i;
     GamePathPt *pt;
     Vec3 d;
 
-    if (node != -1) {
+    if (node != -1)
+    {
         p->unk62 = node;
-    } else {
+    }
+    else
+    {
         p->unk62 = func_80120FE0((u8 *)D_801C34EC);
-        if (D_801C34EC->unk12688 == 3) {
+        if (D_801C34EC->unk12688 == 3)
+        {
             i = 0;
-            while (1) {
-                if (!(i < 100)) {
+            while (1)
+            {
+                if (!(i < 100))
+                {
                     break;
                 }
                 pt = p->unk44->pts + p->unk62;
-                if (pt->pos.vz < 8000) {
+                if (pt->pos.vz < 8000)
+                {
                     break;
                 }
                 i++;
@@ -86,18 +122,22 @@ void func_8012F0EC(UDEC *p, s32 node) {
             }
         }
     }
-    if (p->unk62 >= 0) {
+    if (p->unk62 >= 0)
+    {
         pt = p->unk44->pts + p->unk62;
         func_801253C8(&p->unk1E4, &pt->pos);
         p->unk1E4.vz -= p->unk16C;
         func_80125050(&p->unk1E4, &(p->unk44->pts + pt->link[rand() % pt->unk1E])->pos, &d);
-        if (d.vy == 0) {
+        if (d.vy == 0)
+        {
             d.vy = 1;
         }
         p->unk1F0 = 0;
         p->unk1F4 = 0;
         p->unk1F8 = ratan2(d.vx, d.vy);
-    } else {
+    }
+    else
+    {
         func_801254DC(&p->unk1E4, 1600, 1600, -1120);
         p->unk1F0 = 0;
         p->unk1F4 = 0;
@@ -110,23 +150,27 @@ void func_8012F0EC(UDEC *p, s32 node) {
     p->unk77C = 420;
 }
 
-static inline void play_sound(s32 left, s32 right) {
+static inline void play_sound(s32 left, s32 right)
+{
     D_801C31CC.id = left;
     D_801C31CC.idx = right;
     ((void (*)(void *, s32, s32))func_8013BDCC)((void *)D_801C34F4, 0, 0);
 }
 
-static inline s32 l2_armed(Player *c) {
+static inline s32 l2_armed(Player *c)
+{
     s32 ok1 = 0;
 
-    if (c->unkB8) {
+    if (c->unkB8)
+    {
         Weapons *s = &c->weapons;
         ok1 = s->unk33 != 0;
     }
     return ok1;
 }
 
-void func_8012F320(Player *c) {
+void func_8012F320(Player *c)
+{
     s32 pad;
     s32 t;
     s32 ok4;
@@ -149,41 +193,55 @@ void func_8012F320(Player *c) {
 
     pad = c->unk750;
     t = func_8016BDC0(pad);
-    if (t != c->unk7B4) {
+    if (t != c->unk7B4)
+    {
         func_8012EEA0(c);
         c->unk7B4 = t;
     }
     c->unkB6 = func_8016B6DC(8, pad);
     c->unkB7 = func_8016B6DC(4, pad);
     c->unkB8 = func_8016B6DC(1, pad);
-    if (l2_armed(c)) {
+    if (l2_armed(c))
+    {
         c->unkBA = func_8016B6DC(0x10, pad);
-    } else {
+    }
+    else
+    {
         c->unkBA = 0;
     }
-    if (l2_armed(c)) {
+    if (l2_armed(c))
+    {
         s = &c->weapons;
         s->unk42 = 50;
-        if (func_8012BD30(s) == 0 && ((Bank *)D_801C34F4)->busy[pad] == 0) {
+        if (func_8012BD30(s) == 0 && ((Bank *)D_801C34F4)->busy[pad] == 0)
+        {
             play_sound(29, 34);
         }
     }
     c->unkB9 = func_8016B6DC(2, pad);
-    if (c->unk95) {
-        if (c->unk81 == 0) {
-            if (func_8016B6DC(4, pad) && func_8016B6DC(8, pad) != 0) {
-                if (c->weapons.unk28 >= 167 || c->unk19A) {
+    if (c->unk95)
+    {
+        if (c->unk81 == 0)
+        {
+            if (func_8016B6DC(4, pad) && func_8016B6DC(8, pad) != 0)
+            {
+                if (c->weapons.unk28 >= 167 || c->unk19A)
+                {
                     ((void (*)(void *, s32))func_80148A00)(c, 1);
                     func_8012EEE8(c, 1, 0, 15);
                     c->weapons.unk28 -= 166;
-                    if (c->weapons.unk28 < 0) {
+                    if (c->weapons.unk28 < 0)
+                    {
                         c->weapons.unk28 = 0;
                     }
                 }
             }
         }
-    } else if (c->unk81 == 0) {
-        if (!func_8016B6DC(4, pad) || !func_8016B6DC(8, pad)) {
+    }
+    else if (c->unk81 == 0)
+    {
+        if (!func_8016B6DC(4, pad) || !func_8016B6DC(8, pad))
+        {
             c->unk95 = 1;
         }
     }
@@ -191,37 +249,53 @@ void func_8012F320(Player *c) {
     func_80130430(c);
     c->unkA7 = func_8016B6DC(0x800, pad);
     c->unkA8 = func_8016B6DC(0x100, pad);
-    if (c->unkA8 == 0) {
+    if (c->unkA8 == 0)
+    {
         c->unkA9 = func_8016B6DC(0x40, pad);
-        if (c->unk7B4 == 5 || c->unk7B4 == 7) {
+        if (c->unk7B4 == 5 || c->unk7B4 == 7)
+        {
             ax = ((s32 (*)(s32, s32))func_80124DAC)(2, pad);
-            if (ax > 0) {
+            if (ax > 0)
+            {
                 c->unkAE = ax;
                 goto clear_r;
             }
-            if (ax >= 0) {
+            if (ax >= 0)
+            {
                 goto clear_lr;
             }
             c->unkAF = -ax;
             c->unkAE = 0;
-        } else {
+        }
+        else
+        {
             c->unkAF = func_8016B6DC(0x2000, pad);
             c->unkAE = func_8016B6DC(0x8000, pad);
         }
-    } else {
-        if (func_80133040()) {
+    }
+    else
+    {
+        if (func_80133040())
+        {
             ok7 = 0;
-            if (func_8016B6DC(0x8000, pad)) {
-                ok7 = 1;
-            } else if (func_8016B6DC(0x2000, pad)) {
+            if (func_8016B6DC(0x8000, pad))
+            {
                 ok7 = 1;
             }
-            if (c->unk94) {
-                if (ok7 && c->unkA8 && func_8016BDA8(c->unk7D0) != 0) {
+            else if (func_8016B6DC(0x2000, pad))
+            {
+                ok7 = 1;
+            }
+            if (c->unk94)
+            {
+                if (ok7 && c->unkA8 && func_8016BDA8(c->unk7D0) != 0)
+                {
                     ((void (*)(void *))func_8010B71C)(&D_801C34EC->unk6220);
                     c->unk94 = 0;
                 }
-            } else if (!ok7) {
+            }
+            else if (!ok7)
+            {
                 c->unk94 = 1;
             }
         }
@@ -230,175 +304,241 @@ void func_8012F320(Player *c) {
     clear_r:
         c->unkAF = 0;
     }
-    if (c->unk7B4 == 5 || c->unk7B4 == 7) {
-        if (c->unkF4 == 0) {
+    if (c->unk7B4 == 5 || c->unk7B4 == 7)
+    {
+        if (c->unkF4 == 0)
+        {
             ax = ((s32 (*)(s32, s32))func_80124DAC)(3, pad);
-            if (ax > 0) {
+            if (ax > 0)
+            {
                 c->unkB1 = ax;
                 c->unkB0 = 0;
-            } else if (ax < 0) {
+            }
+            else if (ax < 0)
+            {
                 c->unkB0 = -ax;
                 c->unkB1 = 0;
-            } else {
+            }
+            else
+            {
                 c->unkB1 = 0;
                 c->unkB0 = 0;
             }
         }
-    } else {
+    }
+    else
+    {
         c->unkB0 = 0;
         c->unkB1 = 0;
-        if (c->unkF4 == 0) {
+        if (c->unkF4 == 0)
+        {
             c->unkB0 = func_8016B6DC(0x4000, pad);
             c->unkB1 = func_8016B6DC(0x1000, pad);
         }
     }
-    if (c->unk8E) {
+    if (c->unk8E)
+    {
         func_80130B54(c);
     }
     c->unkAD = func_8016B6DC(0x20, pad);
     func_8012FF6C(c);
-    if (c->unkAD) {
+    if (c->unkAD)
+    {
         c->unkAC = 0;
         c->unkAA = 0;
         c->unkAB = 0;
-        if (c->unkA9) {
+        if (c->unkA9)
+        {
             c->unk84 = 1;
         }
-        if (c->unk260) {
+        if (c->unk260)
+        {
             c->unk260 = func_80176CBC(c->unk260, 0, 9);
         }
-    } else {
+    }
+    else
+    {
         c->unkAC = func_801302A4(c);
         {
             s32 w = 0;
-            if (c->unkAC) {
+            if (c->unkAC)
+            {
                 w = c->unk7D == 0;
             }
-            if (w && c->unk199 == 0) {
+            if (w && c->unk199 == 0)
+            {
                 c->weapons.unk28 -= 20;
-                if (c->weapons.unk28 < 5) {
+                if (c->weapons.unk28 < 5)
+                {
                     c->weapons.unk28 = 0;
                     c->unkAC = 0;
                 }
             }
         }
-        if (c->unkAC) {
+        if (c->unkAC)
+        {
             func_8012EEE8(c, 1, 0, 7);
         }
-        if (c->unk7B4 == 5 || c->unk7B4 == 7) {
+        if (c->unk7B4 == 5 || c->unk7B4 == 7)
+        {
             ax = ((s32 (*)(s32, s32))func_80124DAC)(1, pad);
-            if (ax > 0) {
+            if (ax > 0)
+            {
                 c->unkAA = ax;
                 c->unkAB = 0;
-            } else if (ax < 0) {
+            }
+            else if (ax < 0)
+            {
                 c->unkAA = 0;
                 c->unkAB = -ax;
-            } else {
+            }
+            else
+            {
                 c->unkAA = 0;
                 c->unkAB = 0;
             }
-        } else {
+        }
+        else
+        {
             s32 w;
             c->unkAA = func_8016B6DC(0x80, pad);
-            if (c->unkAA == 0 && c->unkA8 == 0 && c->unkF4 != 0) {
+            if (c->unkAA == 0 && c->unkA8 == 0 && c->unkF4 != 0)
+            {
                 c->unkAA = func_8016B6DC(0x1000, pad);
             }
             ok8 = 0;
-            if (c->unkF4) {
-                if (func_8016B6DC(0x4000, pad)) {
-                    if (c->unkA7 == 0) {
+            if (c->unkF4)
+            {
+                if (func_8016B6DC(0x4000, pad))
+                {
+                    if (c->unkA7 == 0)
+                    {
                         ok8 = c->unkA8 == 0;
                     }
                 }
                 c->unkAB = ok8;
             }
         }
-        if (c->unk6BC) {
+        if (c->unk6BC)
+        {
             c->unkAA = 0;
             c->unkAC = 0;
         }
-        if (c->unkAC) {
+        if (c->unkAC)
+        {
             c->unkAA = 1;
         }
         c->unk84 = 0;
-        if (c->unkAB) {
-            if (c->unkAA && c->unkAC == 0) {
+        if (c->unkAB)
+        {
+            if (c->unkAA && c->unkAC == 0)
+            {
                 c->unkAA = 0;
                 c->unkAD = 1;
             }
-            if (c->unkAC) {
+            if (c->unkAC)
+            {
                 c->unkAC = 2;
             }
         }
-        if (c->unkF4) {
+        if (c->unkF4)
+        {
             a2 = c->unk1F0;
-            if (a2 < 0) {
+            if (a2 < 0)
+            {
                 a2 = -a2;
             }
             a1 = 0;
-            if (a2 >= 102) {
-                if (c->unk1F0 >= 683) {
+            if (a2 >= 102)
+            {
+                if (c->unk1F0 >= 683)
+                {
                     a1 = c->unkD0;
-                } else if (c->unk1F0 < -682) {
+                }
+                else if (c->unk1F0 < -682)
+                {
                     a1 = -c->unkD0;
-                } else {
+                }
+                else
+                {
                     a1 = c->unk1F0 * c->unkD0 / 682;
                 }
             }
-            if (c->unkAA || c->unkAB) {
+            if (c->unkAA || c->unkAB)
+            {
                 a1 >>= 1;
             }
             c->unk260 = func_80176CBC(c->unk260, a1, 1);
-        } else {
+        }
+        else
+        {
             c->unk260 = 0;
         }
     }
-    if (func_80133040() == 0) {
+    if (func_80133040() == 0)
+    {
         v3_ = func_8016B6DC(0x4000, pad);
-        if (c->unk92) {
-            if (v3_ && c->unkA8 && func_8016BDA8(c->unk7D0) != 0) {
+        if (c->unk92)
+        {
+            if (v3_ && c->unkA8 && func_8016BDA8(c->unk7D0) != 0)
+            {
                 ((void (*)(void *, s32))func_801033D8)(&D_801C34EC->unk6220, c->unk7CC);
                 ((Hud *)&D_801C34EC->unk6220)->unk3E8[pad] = 0;
                 c->unk92 = 0;
             }
-        } else if (!v3_) {
+        }
+        else if (!v3_)
+        {
             c->unk92 = 1;
         }
     }
     v4_ = func_8016B6DC(0x1000, pad);
-    if (c->unk93) {
-        if (v4_ && c->unkA8 && func_8016BDA8(c->unk7D0) != 0) {
+    if (c->unk93)
+    {
+        if (v4_ && c->unkA8 && func_8016BDA8(c->unk7D0) != 0)
+        {
             ((void (*)(void *, s32))func_801035E4)(&D_801C34EC->unk6220, c->unk7CC);
             c->unk93 = 0;
         }
-    } else if (!v4_) {
+    }
+    else if (!v4_)
+    {
         c->unk93 = 1;
     }
     q = (Codes *)&c->unk830;
-    if (q->tutorial) {
+    if (q->tutorial)
+    {
         v5_ = c->unkA9 && !c->unkB8 && c->unkB9 && c->unkB6 && c->unkB7 && !c->unkAA && !c->unkAD;
-        if (v5_ && c->unkAB) {
-            if (!c->weapons.unk3E) {
+        if (v5_ && c->unkAB)
+        {
+            if (!c->weapons.unk3E)
+            {
                 c->weapons.unk3E = 1;
                 c->weapons.unk40 = 2;
                 func_8010B62C(&D_801C34EC->unk6220, 0x69, 0);
             }
         }
         v6_ = c->unkBA && c->unkB8 && !c->unkB9 && c->unkB6 && c->unkB7 && !c->unkAA && !c->unkAD && !c->unkA9 && c->weapons.unk41 == 1;
-        if (v6_ && c->unkAE) {
-            if (!c->weapons.unk3F) {
+        if (v6_ && c->unkAE)
+        {
+            if (!c->weapons.unk3F)
+            {
                 c->weapons.unk3F = 1;
-                if (c->weapons.unk43[1] > 0) {
+                if (c->weapons.unk43[1] > 0)
+                {
                     c->weapons.unk43[1] += 10;
                 }
                 func_8010B62C(&D_801C34EC->unk6220, 0x6A, 0);
             }
         }
         v7_ = c->unkBA && c->unkB8 && !c->unkB9 && c->unkB6 && c->unkB7 && !c->unkAA && !c->unkAD && !c->unkA9 && c->weapons.unk41 == 5;
-        if (v7_ && c->unkAF) {
-            if (!c->weapons.unk3D) {
+        if (v7_ && c->unkAF)
+        {
+            if (!c->weapons.unk3D)
+            {
                 c->weapons.unk3D = 1;
-                if (c->weapons.unk43[5] > 0) {
+                if (c->weapons.unk43[5] > 0)
+                {
                     c->weapons.unk43[5] += 10;
                 }
                 func_8010B62C(&D_801C34EC->unk6220, 0x6B, 0);
@@ -407,193 +547,263 @@ void func_8012F320(Player *c) {
     }
 }
 
-static inline s32 playerHasSticks(Player *p) {
+static inline s32 playerHasSticks(Player *p)
+{
     return p->unk7B4 == 5 || p->unk7B4 == 7;
 }
 
-static inline s32 playerSlowed(Weapons *w, Player *p) {
+static inline s32 playerSlowed(Weapons *w, Player *p)
+{
     return w->unk28 < 5 && p->unk199 == 0;
 }
 
-void func_8012FF6C(Player *p) {
+void func_8012FF6C(Player *p)
+{
     s8 on;
 
-    if (playerHasSticks(p)) {
+    if (playerHasSticks(p))
+    {
         s32 y = 127 - func_8016BE78(1, p->unk750);
 
         on = 1;
-        if (y >= -120) {
+        if (y >= -120)
+        {
             on = 0;
             p->unkA6 = 0;
         }
-    } else {
+    }
+    else
+    {
         on = func_8016B6DC(0x20, p->unk750);
         p->unkA6 = 0;
     }
-    if (on) {
+    if (on)
+    {
         func_80130198(p, &p->unk884, &p->unk888, &p->unk8B1, &p->unk8B2);
-    } else {
-        if (p->unk8B3 != 0) {
+    }
+    else
+    {
+        if (p->unk8B3 != 0)
+        {
             p->unk8B2 = 0;
             p->unk8B3 = 0;
             p->unkA6 = 0;
         }
         func_80130218(p, &p->unk884, &p->unk888, &p->unk8B1, &p->unk8B2);
     }
-    if (p->unk8B2 != 0) {
+    if (p->unk8B2 != 0)
+    {
         s32 start = p->unk7F == 0 && on && p->unk7A4 > p->unkC8;
 
-        if (start) {
+        if (start)
+        {
             p->unk7F = 1;
         }
-        if (playerSlowed(&p->weapons, p)) {
+        if (playerSlowed(&p->weapons, p))
+        {
             p->unkA6 = 0;
-            if (p->unk208.vy < 0) {
+            if (p->unk208.vy < 0)
+            {
                 p->unk8B1 = 0;
                 p->unk8B2 = 0;
             }
-        } else if (on) {
+        }
+        else if (on)
+        {
             p->unkA6 = 1;
         }
-        if (p->unk7F != 0) {
+        if (p->unk7F != 0)
+        {
             p->unk8B3 = 1;
-            if (playerHasSticks(p)) {
-                if (p->unk208.vy < 0) {
+            if (playerHasSticks(p))
+            {
+                if (p->unk208.vy < 0)
+                {
                     p->unk7F = 0;
                 }
             }
         }
-    } else {
+    }
+    else
+    {
         p->unk7F = 0;
     }
-    if (p->unk7F != 0 && p->unk7A4 < p->unkC4) {
+    if (p->unk7F != 0 && p->unk7A4 < p->unkC4)
+    {
         p->unk7F = 0;
     }
 }
 
-void func_80130198(Player *p, s32 *a, s32 *b, u8 *c, u8 *d) {
+void func_80130198(Player *p, s32 *a, s32 *b, u8 *c, u8 *d)
+{
     *b = 0;
     *a = *a + p->unk7D4;
-    if (*a < 20) {
+    if (*a < 20)
+    {
         s32 r = 0;
 
-        if (!*c) {
+        if (!*c)
+        {
             r = *d == 0;
         }
-        if (r) {
+        if (r)
+        {
             *c = 1;
         }
-    } else if (!*d) {
+    }
+    else if (!*d)
+    {
         *c = 0;
         *d = 0;
     }
 }
 
-void func_80130218(Player *p, s32 *a, s32 *b, u8 *c, u8 *d) {
+void func_80130218(Player *p, s32 *a, s32 *b, u8 *c, u8 *d)
+{
     *a = 0;
     *b = *b + p->unk7D4;
-    if (*b > 20) {
+    if (*b > 20)
+    {
         s32 r = 0;
 
-        if (*c) {
-            r = 1;
-        } else if (*d) {
+        if (*c)
+        {
             r = 1;
         }
-        if (r) {
+        else if (*d)
+        {
+            r = 1;
+        }
+        if (r)
+        {
             *c = 0;
             *d = 0;
         }
-    } else if (*c) {
+    }
+    else if (*c)
+    {
         *c = 0;
         *d = 1;
     }
 }
 
-static inline void playSound(s32 id) {
+static inline void playSound(s32 id)
+{
     D_801C31CC.id = id;
-    func_8013BDCC(D_801C34F4, 0, 0);
+    func_8013BDCC((s32 *)D_801C34F4, 0, 0);
 }
 
-s32 func_801302A4(Player *p) {
+s32 func_801302A4(Player *p)
+{
     s8 on;
     s32 r;
 
-    if (playerHasSticks(p)) {
+    if (playerHasSticks(p))
+    {
         on = 127 - func_8016BE78(1, p->unk750) >= 101;
-        if (p->unkA6 != 0) {
+        if (p->unkA6 != 0)
+        {
             on = 1;
             p->unk8AF = on;
         }
-    } else {
+    }
+    else
+    {
         on = func_8016B6DC(0x80, p->unk750);
     }
-    if (on) {
+    if (on)
+    {
         func_80130198(p, &p->unk87C, &p->unk880, &p->unk8AE, &p->unk8AF);
-    } else {
-        if (p->unk8B0 != 0) {
+    }
+    else
+    {
+        if (p->unk8B0 != 0)
+        {
             p->unk8AF = 0;
             p->unk8B0 = 0;
         }
         func_80130218(p, &p->unk87C, &p->unk880, &p->unk8AE, &p->unk8AF);
     }
-    if (p->unk8AF != 0) {
+    if (p->unk8AF != 0)
+    {
         r = on;
-        if (r) {
+        if (r)
+        {
             p->unk8B0 = 1;
-            if (playerSlowed(&p->weapons, p)) {
+            if (playerSlowed(&p->weapons, p))
+            {
                 playSound(7);
                 p->unk8AE = 0;
                 p->unk8AF = 0;
             }
         }
-    } else {
+    }
+    else
+    {
         r = 0;
     }
     return r;
 }
 
-static inline void codes0(Player *c, U1122D0 *q, s32 code) {
-    if (code != -1) {
-        if (code == 0) {
+static inline void codes0(Player *c, U1122D0 *q, s32 code)
+{
+    if (code != -1)
+    {
+        if (code == 0)
+        {
             Weapons *w = &c->weapons;
-            if (w->unk28 >= 334) {
+            if (w->unk28 >= 334)
+            {
                 c->unk8B = 1;
                 c->unk192 = 240;
                 w->unk42 = 51;
                 c->unkB8 = 1;
                 func_801122A0(q);
             }
-        } else if (code == 1) {
+        }
+        else if (code == 1)
+        {
             Weapons *w = &c->weapons;
             w->unk42 = 52;
             c->unkB8 = 1;
             func_801122A0(q);
-        } else if (code == 2) {
+        }
+        else if (code == 2)
+        {
             Weapons *w = &c->weapons;
             w->unk42 = 53;
             c->unkB8 = 1;
             func_801122A0(q);
-        } else if (code == 3) {
+        }
+        else if (code == 3)
+        {
             Weapons *w = &c->weapons;
             w->unk42 = 53;
             c->unkB8 = 1;
             c->unkBA = 1;
             func_801122A0(q);
-        } else if (code == 4) {
+        }
+        else if (code == 4)
+        {
             Weapons *w = &c->weapons;
             w->unk42 = 54;
             c->unkB8 = 1;
             func_801122A0(q);
-        } else if (code == 5) {
-            if (c->unk91 == 0) {
+        }
+        else if (code == 5)
+        {
+            if (c->unk91 == 0)
+            {
                 c->unk97 = 1;
                 c->unk99 = 1;
             }
             func_801122A0(q);
             code = 0;
-        } else if (code == 6) {
-            if (c->unk91 == 0) {
+        }
+        else if (code == 6)
+        {
+            if (c->unk91 == 0)
+            {
                 c->unk97 = 1;
                 c->unk99 = 0;
             }
@@ -602,12 +812,17 @@ static inline void codes0(Player *c, U1122D0 *q, s32 code) {
     }
 }
 
-static inline void codes2(Player *c, s32 code) {
-    if (code != -1) {
-        if (code == 0) {
+static inline void codes2(Player *c, s32 code)
+{
+    if (code != -1)
+    {
+        if (code == 0)
+        {
             c->unk10C = c->unk110;
             code = 0;
-        } else if (code == 1) {
+        }
+        else if (code == 1)
+        {
             c->score += 10000;
             func_8010B62C(&D_801C34EC->unk6220, 59, 1);
         }
@@ -616,13 +831,16 @@ static inline void codes2(Player *c, s32 code) {
     }
 }
 
-static inline void codes3(Player *c, Stats *q, s32 code) {
+static inline void codes3(Player *c, Stats *q, s32 code)
+{
     s32 p;
     Game *g;
     u8 t;
 
-    if (code != -1) {
-        if (code == 1) {
+    if (code != -1)
+    {
+        if (code == 1)
+        {
             c->unk1A0 ^= 1;
             func_80112338((U1122D0 *)q);
             g = D_801C34EC;
@@ -632,11 +850,16 @@ static inline void codes3(Player *c, Stats *q, s32 code) {
             (g->players + p)->unk1A0 = t;
             func_80130C14(c);
             code = 0;
-        } else if (code == 0) {
-            if (c->unk1A2) {
+        }
+        else if (code == 0)
+        {
+            if (c->unk1A2)
+            {
                 c->unk1A2 = 0;
                 c->unk1A3 = 0;
-            } else {
+            }
+            else
+            {
                 c->unk1A2 = 33;
                 c->unk1A3 = 1;
             }
@@ -648,7 +871,8 @@ static inline void codes3(Player *c, Stats *q, s32 code) {
     }
 }
 
-void func_80130430(Player *c) {
+void func_80130430(Player *c)
+{
     Codes *q;
     Stats *q1;
     Codes *q2;
@@ -665,14 +889,18 @@ void func_80130430(Player *c) {
     q1 = (Stats *)((u8 *)c + 0x830);
     t1 = q1->vals[1];
     code = t1;
-    if (code != -1) {
-        if (code == 3) {
+    if (code != -1)
+    {
+        if (code == 3)
+        {
             c->unk19D ^= 1;
             func_801122D0((U1122D0 *)q1);
             func_8011FE34(D_801C34EC, c->unk7D0, c->unk19D);
             m = c->unk19D ? 55 : 60;
             func_8010B62C(&D_801C34EC->unk6220, m, 1);
-        } else if (code == 0) {
+        }
+        else if (code == 0)
+        {
             c->unk19E ^= 1;
             func_801122D0((U1122D0 *)q1);
             {
@@ -688,12 +916,17 @@ void func_80130430(Player *c) {
             m = c->unk19E ? 61 : 56;
             func_8010B62C(&D_801C34EC->unk6220, m, 1);
             func_80130C14(c);
-        } else if (code == 1) {
+        }
+        else if (code == 1)
+        {
             c->unk19F ^= 1;
-            if (c->unk19F) {
+            if (c->unk19F)
+            {
                 func_8012BCB0(&c->weapons, -1);
                 code = 57;
-            } else {
+            }
+            else
+            {
                 func_8012BFD0(&c->weapons);
                 code = 62;
             }
@@ -711,7 +944,9 @@ void func_80130430(Player *c) {
                 (g->players + p)->unk19F = t;
             }
             func_80130C14(c);
-        } else if (code == 2) {
+        }
+        else if (code == 2)
+        {
             c->unk1A1 ^= 1;
             m = c->unk1A1 ? 58 : 63;
             q1 = &D_801C34EC->unk6220;
@@ -739,21 +974,25 @@ void func_80130430(Player *c) {
 
 static inline s32 StatsVal(Stats *s, s32 i) { return s->vals[i]; }
 
-void func_80130984(Player *p, s32 *t) {
+void func_80130984(Player *p, s32 *t)
+{
     p->unk82F = 1;
     func_8012EEE8(p, 0, 0, 0);
     func_80147764(p, 1800);
-    if (p->unk7B8 == 1 && func_8016BDA8(p->unk7D0) != 0) {
+    if (p->unk7B8 == 1 && func_8016BDA8(p->unk7D0) != 0)
+    {
         p->unk894 = StatsVal(&D_801C34EC->unk6220, func_8016BE60(p->unk750));
         func_801011E4((Hud *)D_801C34EC->unk6220.vals, func_8016BE60(p->unk750), 5, (Car *)t[5]);
     }
     p->unk890 = t;
 }
 
-void func_80130A58(Player *p) {
+void func_80130A58(Player *p)
+{
     Weapons *w;
 
-    if (p->unk82F != 0) {
+    if (p->unk82F != 0)
+    {
         p->unk82F = 0;
         func_800FE250(p, 0);
         p->unk154 = 0;
@@ -761,7 +1000,8 @@ void func_80130A58(Player *p) {
         p->weapons.unk33 = 0;
         p->weapons.unk4 = 0;
         p->unkB8 = func_8016B6DC(1, p->unk750);
-        if (p->unk7B8 == 1 && func_8016BDA8(p->unk7D0) != 0) {
+        if (p->unk7B8 == 1 && func_8016BDA8(p->unk7D0) != 0)
+        {
             s32 k = 15;
 
             ((Hud *)&D_801C34EC->unk6220)->unk3D0[func_8016BE60(p->unk750)] = k;
@@ -775,21 +1015,26 @@ void func_80130A58(Player *p) {
     }
 }
 
-void func_80130B54(Player *p) {
+void func_80130B54(Player *p)
+{
     s32 a = p->unk73C;
 
-    if (p->unk73C != 0) {
-        if (func_80144EE8(p, p->unk73C, (s16)timerGetFrameTicks() * 17550 / 1000, 1024) == 0) {
+    if (p->unk73C != 0)
+    {
+        if (func_80144EE8(p, p->unk73C, (s16)timerGetFrameTicks() * 17550 / 1000, 1024) == 0)
+        {
             p->unk73C = 0;
         }
     }
     p->unkF0 -= p->unk7D4;
-    if (p->unkF0 < 0) {
+    if (p->unkF0 < 0)
+    {
         p->unk8E = 0;
     }
 }
 
-void func_80130C14(Player *p) {
+void func_80130C14(Player *p)
+{
     s32 id = 30;
     Vec3 *pos;
 
@@ -800,7 +1045,7 @@ void func_80130C14(Player *p) {
     D_801C3100.vy = pos->vy;
     D_801C3100.vz = pos->vz;
     D_801C31CC.pos = &D_801C3100;
-    func_8013BDCC(D_801C34F4, 0, 0);
+    func_8013BDCC((s32 *)D_801C34F4, 0, 0);
 }
 
 } /* extern "C" */

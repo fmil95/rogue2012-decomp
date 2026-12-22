@@ -6,18 +6,21 @@
 /* AIRPORT.BIN: types, prototypes and external globals */
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 /* path-following state at the start of a driven object */
-struct Driver {
+struct Driver
+{
     u8 pad0[0x38];
     Car *car;
     u8 pad3C[0x74 - 0x3C];
 };
 
 /* racer driving the airport circuit */
-struct Racer : Driver, Listener {
+struct Racer : Driver, Listener
+{
     u8 pad78[0x268 - 0x78];
     s32 unk268;
     u8 pad26C[0x278 - 0x26C];
@@ -35,7 +38,8 @@ struct Racer : Driver, Listener {
 };
 
 /* the plane that taxis a loop of twelve waypoints */
-struct Plane : Listener {
+struct Plane : Listener
+{
     s8 route;
     s8 hp;
     s8 state;
@@ -61,7 +65,8 @@ struct Plane : Listener {
 };
 
 /* the tower that topples when shot */
-struct Tower : Listener {
+struct Tower : Listener
+{
     s8 hp;
     s8 state;
     s16 timer;
@@ -77,7 +82,8 @@ struct Tower : Listener {
 };
 
 /* engine sound shared by the planes: the nearest one wins */
-typedef struct Engine {
+typedef struct Engine
+{
     s32 unk0;
     Vec3 pos;
     s32 dist;

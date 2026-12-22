@@ -6,18 +6,21 @@
 /* SOCAL.BIN: types, prototypes and external globals */
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 /* path-following state at the start of a driven object */
-struct Driver {
+struct Driver
+{
     u8 pad0[0x38];
     Car *car;
     u8 pad3C[0x74 - 0x3C];
 };
 
 /* racer driving the beach circuit */
-struct Racer : Driver, Listener {
+struct Racer : Driver, Listener
+{
     u8 pad78[0x2C0 - 0x78];
     s32 unk2C0;
     u8 pad2C4[0x318 - 0x2C4];
@@ -27,7 +30,8 @@ struct Racer : Driver, Listener {
 };
 
 /* the blimp, flying between two waypoints */
-struct Blimp : Listener {
+struct Blimp : Listener
+{
     s8 state; /* shot down, falling */
     s8 hits;
     s8 wp;
@@ -39,7 +43,8 @@ struct Blimp : Listener {
 };
 
 /* the speedboat, circling four waypoints and leaping at players */
-struct Boat : Listener {
+struct Boat : Listener
+{
     s8 active;
     s8 state; /* blown up, sinking */
     s8 jump;
@@ -56,7 +61,8 @@ struct Boat : Listener {
 };
 
 /* the pier building */
-struct Pier : Listener {
+struct Pier : Listener
+{
     s8 hp;
     s8 state;
     s16 timer;
@@ -64,7 +70,8 @@ struct Pier : Listener {
 };
 
 /* a sign that falls off its pole when shot */
-struct Sign : Listener {
+struct Sign : Listener
+{
     s8 hp;
     s8 state;
     s8 swing;
@@ -83,13 +90,15 @@ struct Sign : Listener {
 };
 
 /* a vertex colour, copied as a word */
-typedef union Color {
+typedef union Color
+{
     u32 word;
     CVECTOR c;
 } Color;
 
 /* the water mesh: its vertex colours mark which tide band they belong to */
-struct Mesh {
+struct Mesh
+{
     u8 pad0[2];
     u8 dirty;
     u8 pad3[0xC - 0x3];
@@ -99,10 +108,13 @@ struct Mesh {
 };
 
 /* a map object the tide moves: its position follows the header */
-typedef struct Prop {
-    union {
+typedef struct Prop
+{
+    union
+    {
         u32 word;
-        struct {
+        struct
+        {
             u16 kind : 4;
             u16 type : 12;
             u8 unk2;

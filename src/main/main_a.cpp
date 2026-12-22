@@ -1,47 +1,21 @@
-#include "common.h"
-
-#ifdef NON_MATCHING
+#include "main_a.h"
 #include "render.h"
-#endif
 
-extern "C" {
+extern "C"
+{
 
 #ifdef NON_MATCHING
-typedef struct PrimCtx {
-    u32 *ot;
-    s32 unk4;
-    u32 *next;  /* where the next packet goes */
-    u32 *end;
-} PrimCtx;
 
-/* a primitive in world coordinates, filled in by funcs_a */
-typedef struct WorldPrim {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ Vec3 pos[4]; /* a sprite's or a beam's second one is its size */
-    /* 0x34 */ u32 color;
-    /* 0x38 */ u32 extra[1]; /* three words of uvs, then the other corners' colors */
-} WorldPrim;
-
-/* the part of the scratchpad that holds for every primitive */
-typedef struct PrimSpad {
-    /* 0x3B0 */ s32 sxy;
-    /* 0x3B4 */ Vec3 ofs;
-    /* 0x3C0 */ s32 shift;
-    /* 0x3C4 */ u32 tpage[2]; /* DR_TPAGE for the semi-transparent ones */
-} PrimSpad;
-#define PSPAD ((PrimSpad *)0x1F8003B0)
-
-static inline void setVert(SVECTOR *v, Vec3 *pos) {
+static inline void setVert(SVECTOR *v, Vec3 *pos)
+{
     v->vx = pos->vx + PSPAD->ofs.vx;
     v->vy = pos->vy + PSPAD->ofs.vy;
     v->vz = pos->vz + PSPAD->ofs.vz;
 }
 
-/* the original doesn't cut x to 16 bits: left of the screen it spills over y */
-#define BEAM_XY(x, y) ((x) | ((y) << 16))
-
 /* draws one primitive */
-void func_800EFA28(PrimCtx *ctx, WorldPrim *prim) {
+void func_800EFA28(PrimCtx *ctx, WorldPrim *prim)
+{
     SVECTOR v[4];
     s32 z[3];
     u32 flags = prim->flags;
@@ -54,13 +28,16 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim) {
     s32 otz;
     s32 screen;
 
-    if (ctx->end < p) {
+    if (ctx->end < p)
+    {
         return;
     }
     setVert(&v[0], &prim->pos[0]);
     setVert(&v[1], &prim->pos[1]);
-    switch (PRIM_KIND(flags)) {
-    case KIND_QUAD: {
+    switch (PRIM_KIND(flags))
+    {
+    case KIND_QUAD:
+    {
         Point s[4];
         s32 w, h, mac;
 
@@ -75,14 +52,16 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim) {
         gte_nclip();
         gte_stopz(&mac);
         otz = max3(z[0], z[1], z[2]);
-        if (otz <= 0 || (!PRIM_TWO_SIDED(flags) && mac < 0)) {
+        if (otz <= 0 || (!PRIM_TWO_SIDED(flags) && mac < 0))
+        {
             return;
         }
         gte_ldv0(&v[3]);
         gte_rtps();
         gte_stsxy(&s[3]);
         screenSize(&w, &h);
-        if (max2(max3(s[0].c.x, s[1].c.x, s[2].c.x), s[3].c.x) < 0 || min2(min3(s[0].c.x, s[1].c.x, s[2].c.x), s[3].c.x) > w) {
+        if (max2(max3(s[0].c.x, s[1].c.x, s[2].c.x), s[3].c.x) < 0 || min2(min3(s[0].c.x, s[1].c.x, s[2].c.x), s[3].c.x) > w)
+        {
             return;
         }
         xy[0] = s[0].xy;
@@ -92,7 +71,8 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim) {
         otz = otIndex(otz >> PSPAD->shift, flags);
         break;
     }
-    case KIND_SPRITE: {
+    case KIND_SPRITE:
+    {
         s32 w, h, x, y;
         Point s;
 
@@ -101,7 +81,8 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim) {
         gte_rtps();
         gte_stsz(&z[0]);
         gte_stsxy(&s);
-        if (z[0] <= 0) {
+        if (z[0] <= 0)
+        {
             return;
         }
         otz = otIndex(z[0] >> PSPAD->shift, flags);
@@ -115,7 +96,8 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim) {
         setXY0((POLY_F3 *)(xy + stride * 3 - 2), x + w * 2, y + h * 2);
         break;
     }
-    case KIND_BEAM: {
+    case KIND_BEAM:
+    {
         Point s[2];
         s32 size = prim->pos[1].vx;
         s32 r = prim->pos[1].vy;
@@ -134,7 +116,8 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim) {
         gte_rtpt();
         gte_stsz3(&z[0], &z[1], &z[2]);
         gte_stsxy01(&s[0], &s[1]);
-        if (z[0] <= 0) {
+        if (z[0] <= 0)
+        {
             return;
         }
         otz = otIndex(z[0] >> PSPAD->shift, flags);
@@ -148,7 +131,8 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim) {
         xy[stride * 3] = BEAM_XY(s[1].c.x - dx, s[1].c.y + dy);
         break;
     }
-    case KIND_LINE: {
+    case KIND_LINE:
+    {
         u32 s[2];
 
         gte_ldv0(&v[0]);
@@ -158,7 +142,8 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim) {
         gte_stsz3(&z[0], &z[1], &z[2]);
         gte_stsxy01(&s[0], &s[1]);
         otz = max2(z[0], z[1]);
-        if (otz <= 0) {
+        if (otz <= 0)
+        {
             return;
         }
         xy[0] = s[0];
@@ -171,7 +156,8 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim) {
     }
 
     extra = prim->extra;
-    if (flags & PRIM_TEXTURED) {
+    if (flags & PRIM_TEXTURED)
+    {
         q = p + 3;
         q[0] = extra[0];
         q[stride] = extra[1];
@@ -180,7 +166,8 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim) {
         extra += 3;
     }
     p[1] = prim->color;
-    switch (PRIM_SHADE(flags)) {
+    switch (PRIM_SHADE(flags))
+    {
     case 0:
         break;
     case 2:
@@ -195,7 +182,8 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim) {
     ot = &ctx->ot[otz];
     linkPrim(ot, p, PRIM_LEN(flags));
     q = p + PRIM_LEN(flags) + 1;
-    if ((p[1] & CODE_SEMI) && !(flags & PRIM_TEXTURED)) {
+    if ((p[1] & CODE_SEMI) && !(flags & PRIM_TEXTURED))
+    {
         q[1] = PSPAD->tpage[1];
         ((u8 *)q)[4] = flags >> 14;
         linkPrim(ot, q, 1);

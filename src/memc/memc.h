@@ -7,11 +7,13 @@
 /* MEMC.BIN: types, prototypes and external globals */
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 /* game setup shared with the main executable */
-typedef struct Setup {
+typedef struct Setup
+{
     u8 mode;
     u8 unk1;
     u8 unk2[2];
@@ -30,21 +32,25 @@ typedef struct Setup {
 } Setup;
 
 /* more of the game setup, saved with it */
-typedef struct Extra {
+typedef struct Extra
+{
     u8 unk0[0x11];
 } Extra;
 
 /* the icon frames and clut of a save, copied out of the TIM images */
-typedef struct Clut {
+typedef struct Clut
+{
     u8 unk0[0x20];
 } Clut;
 
-typedef struct Icon {
+typedef struct Icon
+{
     u8 unk0[0x80];
 } Icon;
 
 /* libgs image info */
-typedef struct GsIMAGE {
+typedef struct GsIMAGE
+{
     u32 pmode;
     s16 px, py, pw, ph;
     u32 *pixel;
@@ -53,7 +59,8 @@ typedef struct GsIMAGE {
 } GsIMAGE;
 
 /* libapi directory entry of a memory card file */
-typedef struct DIRENTRY {
+typedef struct DIRENTRY
+{
     char name[20];
     s32 attr;
     s32 size;
@@ -64,7 +71,8 @@ typedef struct DIRENTRY {
 
 /* the header block of a memory card save */
 /* the memory card file header the BIOS reads */
-typedef struct SaveHeader {
+typedef struct SaveHeader
+{
     char magic[2]; /* "SC" */
     u8 type;       /* low nibble: icon frames */
     u8 blocks;
@@ -74,7 +82,8 @@ typedef struct SaveHeader {
     u8 icon[3][0x80];
 } SaveHeader;
 
-typedef struct SaveFile {
+typedef struct SaveFile
+{
     SaveHeader hdr;
     Setup setup;
     Extra extra;
@@ -98,7 +107,8 @@ typedef struct SaveFile {
 } SaveFile;
 
 /* one block of a card, as shown on screen */
-typedef struct Slot {
+typedef struct Slot
+{
     DIRENTRY *file; /* the save this block belongs to */
     SaveFile *save;
     SPRT_16 icon;
@@ -112,7 +122,8 @@ typedef struct Slot {
 } Slot;
 
 /* a text label drawn on the screen */
-typedef struct Label {
+typedef struct Label
+{
     s32 x, y;
     void **image;
 } Label;
@@ -161,7 +172,8 @@ void func_801F57E4(void *self);
 void func_801F5804(void *self);
 
 /* the slots of both memory cards' screens */
-typedef struct Cards {
+typedef struct Cards
+{
     Slot slot[2][15];
 } Cards;
 
@@ -183,7 +195,7 @@ void func_8013B8AC(char *, const char *);
 char *func_80154A9C(const char *, const char *); /* strstr */
 
 #define LOAD_BUF ((SaveFile *)0x8006D1B0)
-#define ICON_BUF ((u8 (*)[0x200])0x800695B0) /* icon blocks of both cards' files, 15 per card */
+#define ICON_BUF ((u8(*)[0x200])0x800695B0) /* icon blocks of both cards' files, 15 per card */
 
 /* whether a card file is one of this game's saves */
 #define IS_GAME_FILE(f) ((f) != 0 && func_80154A9C((f)->name, "BASLUS-00643") != 0)

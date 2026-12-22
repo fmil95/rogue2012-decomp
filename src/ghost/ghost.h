@@ -6,10 +6,12 @@
 /* GHOST.BIN: types, prototypes and external globals */
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
-typedef struct Ghost {
+typedef struct Ghost
+{
     u8 pad0[4];
     u8 unk4;
     u8 unk5;

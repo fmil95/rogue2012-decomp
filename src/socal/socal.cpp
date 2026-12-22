@@ -3,19 +3,19 @@
 /* SOCAL.BIN: southern california level overlay (a blimp, a speedboat, a pier building,
  * three signs, two racers and the rising tide) */
 
-extern "C" {
+extern "C"
+{
 
 extern const s32 D_801F5410 = 8; /* overlay id */
 
-Vec3 D_801F892C = { 0x19E8, 0x368, 0x280 }; /* the pier building */
+Vec3 D_801F892C = {0x19E8, 0x368, 0x280}; /* the pier building */
 s32 D_801F8938 = 0;                          /* sign swing speed */
 Color D_801F893C[8] = {
-    { 0x3C5F5F1F }, { 0x3C514C21 }, { 0x3C4A4323 }, { 0x3C433924 },
-    { 0x3C453623 }, { 0x3C473321 }, { 0x3C492F20 }, { 0x3C4B2C1F },
-}; /* water colours through the tide */
-Color D_801F895C = { 0x3C000000 };
-Color D_801F8960 = { 0x3D808080 };
-Color D_801F8964 = { 0x3DA0A0A0 };
+    {0x3C5F5F1F}, {0x3C514C21}, {0x3C4A4323}, {0x3C433924},
+    {0x3C453623}, {0x3C473321}, {0x3C492F20}, {0x3C4B2C1F}}; /* water colours through the tide */
+Color D_801F895C = {0x3C000000};
+Color D_801F8960 = {0x3D808080};
+Color D_801F8964 = {0x3DA0A0A0};
 s16 D_801F8968 = 0x78; /* tide speed */
 s16 D_801F896A = 0x6962; /* unreferenced */
 Vec3 D_801F896C; /* direction to the blimp's next waypoint */
@@ -41,31 +41,36 @@ u8 D_801FA1F0;
 s16 D_801FA1F2; /* tide time */
 s16 D_801FA1F4;
 
-static inline void SetSound(s32 id, s32 idx) {
+static inline void SetSound(s32 id, s32 idx)
+{
     D_801C31CC.id = id;
     D_801C31CC.idx = idx;
 }
 
-static inline void SetSoundId(s32 id) {
+static inline void SetSoundId(s32 id)
+{
     D_801C31CC.id = id;
 }
 
-static inline void SetSoundPos(Vec3 *pos) {
+static inline void SetSoundPos(Vec3 *pos)
+{
     D_801C3100.vx = pos->vx;
     D_801C3100.vy = pos->vy;
     D_801C3100.vz = pos->vz;
     D_801C31CC.pos = &D_801C3100;
 }
 
-
 /* the blimp */
 
-void func_801F544C(Blimp *b) {
+void func_801F544C(Blimp *b)
+{
     b->car = 0;
 }
 
-void func_801F5458(Blimp *b) {
-    if (b->car != 0) {
+void func_801F5458(Blimp *b)
+{
+    if (b->car != 0)
+    {
         b->state = 0;
         b->hits = 0;
         func_801254DC(&b->vel, 0, func_80178A1C() * 11700 / 1000, 0);
@@ -80,57 +85,73 @@ void func_801F5458(Blimp *b) {
     }
 }
 
-void func_801F5578(Blimp *b, Car *car) {
+void func_801F5578(Blimp *b, Car *car)
+{
     b->car = car;
     b->car->unkC = 1;
     b->car->unkD = 3;
     b->car->obj->hdr.f.unk2 = func_8012A0B8(D_801C34F0, 6, b, &b->car->pos);
 }
 
-void func_801F55E4(Blimp *b) {
+void func_801F55E4(Blimp *b)
+{
     Car *car;
     Vec3 *dir;
     s32 turn;
     bool high;
 
     car = b->car;
-    if (car != 0) {
-        if (b->state != 0) {
+    if (car != 0)
+    {
+        if (b->state != 0)
+        {
             func_801F5AF8(b);
             return;
         }
         b->vel.vy = func_80176CBC(b->vel.vy, func_80178A1C() * 11700 / 1000, 1);
         high = 0;
-        if (b->wp == 1) {
+        if (b->wp == 1)
+        {
             high = !(car->pos.vx <= 0xC80);
         }
-        if (high) {
+        if (high)
+        {
             b->wps[1].vz = 0x960;
-        } else {
+        }
+        else
+        {
             b->wps[1].vz = 0x468;
         }
         func_801F581C(b);
         dir = func_801F5918(b, b->wp);
-        if (dir->vx > 0) {
+        if (dir->vx > 0)
+        {
             car->rot.vx = func_80176CBC(car->rot.vx, 0x200, 1);
-        } else {
+        }
+        else
+        {
             car->rot.vx = func_80176CBC(car->rot.vx, dir->vx, 1);
         }
         car->rot.vz = func_80176C1C(car->rot.vz, dir->vz, 1);
-        if (ABS(car->rot.vz - dir->vz) < 0x71) {
+        if (ABS(car->rot.vz - dir->vz) < 0x71)
+        {
             car->rot.vy = func_80176CBC(car->rot.vy, 0, 5);
-        } else {
+        }
+        else
+        {
             car->rot.vy = func_80176CBC(car->rot.vy, 0x2AA, 5);
         }
         func_8015A05C(&car->rot, &car->mat);
-        if (func_801250C8(&car->pos, &b->wps[b->wp]) < 400) {
+        if (func_801250C8(&car->pos, &b->wps[b->wp]) < 400)
+        {
             b->wp ^= 1;
             car->rot.vz -= 0x38;
         }
     }
 }
 
-void func_801F581C(Blimp *b) {
+void func_801F581C(Blimp *b)
+{
     Car *car;
     Vec3 d;
     bool low;
@@ -141,12 +162,14 @@ void func_801F581C(Blimp *b) {
     car->pos.vy += d.vy;
     car->pos.vz += d.vz;
     low = b->state == 0 && b->wp == 0 && car->pos.vz < b->wps[b->wp].vz;
-    if (low) {
+    if (low)
+    {
         car->pos.vz = b->wps[b->wp].vz;
     }
 }
 
-Vec3 *func_801F5918(Blimp *b, s8 i) {
+Vec3 *func_801F5918(Blimp *b, s8 i)
+{
     Vec3 d;
 
     d.vx = b->wps[i].vx - b->car->pos.vx;
@@ -157,27 +180,35 @@ Vec3 *func_801F5918(Blimp *b, s8 i) {
     return &D_801F896C;
 }
 
-void func_801F59A8(Blimp *b) {
-    Vec3 w = { 0 };
+void func_801F59A8(Blimp *b)
+{
+    Vec3 w = {0};
     Focus *focus;
     Player *pl;
     s32 id;
     s32 state;
 
     focus = &D_801C34EC->focus;
-    if (func_80124A94(D_801C34EC, focus->unk18, &id)) {
+    if (func_80124A94(D_801C34EC, focus->unk18, &id))
+    {
         state = D_801C34EC->focus.unk24[id];
-        if (state == 1) {
+        if (state == 1)
+        {
             b->spin.vy = 100;
             b->state = state;
             func_8013CAE0(D_801C34F4, 0xF, &b->car->pos);
             func_8011BC6C(&b->car->pos, &w, (rand() & 0x1F) + 0x28, 0x48, 0, 0);
-            if (b->hits < 5) {
+            if (b->hits < 5)
+            {
                 pl = func_801244FC(D_801C34EC, id);
-                if (pl != 0) {
-                    if (pl->unk82A) {
+                if (pl != 0)
+                {
+                    if (pl->unk82A)
+                    {
                         pl->score += 1000;
-                    } else {
+                    }
+                    else
+                    {
                         pl->score += 500;
                     }
                     func_801544FC(D_801C34EC->unk496C, &b->car->pos, &pl->unk1E4);
@@ -187,22 +218,27 @@ void func_801F59A8(Blimp *b) {
     }
 }
 
-void func_801F5AF8(Blimp *b) {
-    Vec3 w = { 0 };
+void func_801F5AF8(Blimp *b)
+{
+    Vec3 w = {0};
     Car *car;
 
     car = b->car;
-    if (car->pos.vz > 0x18) {
+    if (car->pos.vz > 0x18)
+    {
         b->vel.vy = func_80176CBC(b->vel.vy, func_80178A1C() * 24375 / 1000, 1);
         func_801F581C(b);
         car->rot.vx = func_80176CBC(car->rot.vx, 0x200, 1);
         car->rot.vy += b->spin.vy;
         func_8015A05C(&car->rot, &car->mat);
-        if ((rand() & 3) == 3) {
+        if ((rand() & 3) == 3)
+        {
             func_8013CAE0(D_801C34F4, 0xE, &car->pos);
             func_8011BC6C(&car->pos, &w, (rand() & 0x1F) + 3, 0x48, 0, 0);
         }
-    } else {
+    }
+    else
+    {
         SetSoundId(0xC);
         SetSoundPos(&car->pos);
         func_8013BDCC(D_801C34F4, 0, 0);
@@ -219,12 +255,15 @@ void func_801F5AF8(Blimp *b) {
 
 /* the speedboat */
 
-void func_801F5D5C(Boat *bt) {
+void func_801F5D5C(Boat *bt)
+{
     bt->car = 0;
 }
 
-void func_801F5D68(Boat *bt) {
-    if (bt->car != 0) {
+void func_801F5D68(Boat *bt)
+{
+    if (bt->car != 0)
+    {
         bt->active = 1;
         bt->state = 0;
         bt->jump = 0;
@@ -244,14 +283,16 @@ void func_801F5D68(Boat *bt) {
     }
 }
 
-void func_801F5ECC(Boat *bt, Car *car) {
+void func_801F5ECC(Boat *bt, Car *car)
+{
     bt->car = car;
     bt->car->unkC = 1;
     bt->car->unkD = 0;
     bt->car->obj->hdr.f.unk2 = func_8012A0B8(D_801C34F0, 0xB, bt, &bt->car->pos);
 }
 
-void func_801F5F34(Boat *bt) {
+void func_801F5F34(Boat *bt)
+{
     Vec3 dir;
     Car *car;
     Player *pl;
@@ -263,31 +304,39 @@ void func_801F5F34(Boat *bt) {
 
     car = bt->car;
     dist = 0;
-    if (car != 0 && bt->active) {
-        if (bt->state) {
+    if (car != 0 && bt->active)
+    {
+        if (bt->state)
+        {
             func_801F69B4(bt);
             return;
         }
         n = (s8)D_801C34EC->unk12728;
         i = 0;
     next:
-        if (i < n) {
+        if (i < n)
+        {
             pl = &D_801C34EC->players[i];
             dist = func_80125094(&pl->unk1E4, &car->pos);
             free = 0;
-            if (pl->unk8A) {
+            if (pl->unk8A)
+            {
                 free = !bt->chase;
             }
-            if (free && dist < 800) {
+            if (free && dist < 800)
+            {
                 bt->chase = 1;
                 bt->target = i;
-            } else if (!pl->unk8A || dist > 960) {
+            }
+            else if (!pl->unk8A || dist > 960)
+            {
                 bt->chase = 0;
             }
             i++;
             goto next;
         }
-        if (bt->chase) {
+        if (bt->chase)
+        {
             bt->vel.vy = func_80176CBC(bt->vel.vy, func_80178A1C() * 11700 / 1000, 5);
             bt->vel.vz = 0;
             func_801250FC(&car->pos, &D_801C34EC->players[bt->target].unk1E4, &dir);
@@ -298,7 +347,8 @@ void func_801F5F34(Boat *bt) {
             bt->rot.vz = func_80176C1C(bt->rot.vz, dir.vz, 9);
             car->rot.vz = bt->rot.vz;
             func_801F6630(bt);
-            if (dist < 0x78) {
+            if (dist < 0x78)
+            {
                 pl = &D_801C34EC->players[bt->target];
                 func_80125420(&pl->unk1FC, &bt->rot);
                 pl->unk1FC.vx = -0x2AA;
@@ -317,19 +367,26 @@ void func_801F5F34(Boat *bt) {
                 SetSoundPos(&pl->unk1E4);
                 func_8013BDCC(D_801C34F4, 0, 0);
             }
-        } else {
-            if (bt->jump) {
+        }
+        else
+        {
+            if (bt->jump)
+            {
                 bt->vel.vy = func_80176CBC(bt->vel.vy, func_80178A1C() * 7800 / 1000, 5);
                 bt->splash = 0;
-            } else if (car->pos.vz > 0x228) {
+            }
+            else if (car->pos.vz > 0x228)
+            {
                 bt->vel.vy = func_80176CBC(bt->vel.vy, func_80178A1C() * 3900 / 1000, 9);
                 bt->vel.vz -= 4;
                 bt->rot.vx = func_80176CBC(bt->rot.vx, 0, 9);
                 splash = 0;
-                if (car->pos.vz < 0x268) {
+                if (car->pos.vz < 0x268)
+                {
                     splash = !bt->splash;
                 }
-                if (splash) {
+                if (splash)
+                {
                     SetSoundId(0xC);
                     SetSoundPos(&car->pos);
                     func_8013BDCC(D_801C34F4, 0, 0);
@@ -337,7 +394,9 @@ void func_801F5F34(Boat *bt) {
                     func_8011B7D4(&car->pos, 6, 0x2E);
                     bt->splash = 1;
                 }
-            } else {
+            }
+            else
+            {
                 bt->vel.vy = func_80176CBC(bt->vel.vy, func_80178A1C() * 3900 / 1000, 9);
                 bt->vel.vz = func_80176CBC(bt->vel.vz, 0, 0xD);
                 car->pos.vz = func_80176CBC(car->pos.vz, 0x228, 3);
@@ -345,24 +404,31 @@ void func_801F5F34(Boat *bt) {
             }
             bt->rot.vz = func_80176C1C(bt->rot.vz, func_801F6734(bt, bt->wp)->vz, 1);
             car->rot.vz = bt->rot.vz;
-            if (bt->jump) {
+            if (bt->jump)
+            {
                 bt->rot.vx = func_80176C1C(car->rot.vx, -0x2AA, 5);
                 car->rot.vx = bt->rot.vx;
                 car->rot.vy = func_80176C1C(car->rot.vy, -0x400, 5);
-                if (car->pos.vz > 0x320) {
+                if (car->pos.vz > 0x320)
+                {
                     bt->jump = 0;
                 }
-            } else {
+            }
+            else
+            {
                 car->rot.vx = func_80176C1C(car->rot.vx, 0, 3);
                 car->rot.vy = func_80176C1C(car->rot.vy, 0, 1);
             }
             func_801F6630(bt);
-            if (func_801250C8(&car->pos, &bt->wps[bt->wp]) < 0xA0) {
+            if (func_801250C8(&car->pos, &bt->wps[bt->wp]) < 0xA0)
+            {
                 bt->wp++;
-                if (bt->wp >= 4) {
+                if (bt->wp >= 4)
+                {
                     bt->wp = 0;
                 }
-                if (rand() & 1) {
+                if (rand() & 1)
+                {
                     bt->jump = 1;
                 }
             }
@@ -372,7 +438,8 @@ void func_801F5F34(Boat *bt) {
     }
 }
 
-void func_801F6630(Boat *bt) {
+void func_801F6630(Boat *bt)
+{
     Car *car;
     Vec3 d;
 
@@ -381,26 +448,33 @@ void func_801F6630(Boat *bt) {
     car->pos.vx += d.vx;
     car->pos.vy += d.vy;
     car->pos.vz += d.vz;
-    if (bt->state == 0) {
-        if (car->pos.vx < -0x14D8) {
+    if (bt->state == 0)
+    {
+        if (car->pos.vx < -0x14D8)
+        {
             car->pos.vx = -0x14D8;
         }
-        if (car->pos.vx > -0xE28) {
+        if (car->pos.vx > -0xE28)
+        {
             car->pos.vx = -0xE28;
         }
-        if (car->pos.vy < -0x7D8) {
+        if (car->pos.vy < -0x7D8)
+        {
             car->pos.vy = -0x7D8;
         }
-        if (car->pos.vy > -0x128) {
+        if (car->pos.vy > -0x128)
+        {
             car->pos.vy = -0x128;
         }
-        if (car->pos.vz < 0x1B8) {
+        if (car->pos.vz < 0x1B8)
+        {
             car->pos.vz = 0x1B8;
         }
     }
 }
 
-Vec3 *func_801F6734(Boat *bt, s8 i) {
+Vec3 *func_801F6734(Boat *bt, s8 i)
+{
     Vec3 d;
 
     d.vx = bt->wps[i].vx - bt->car->pos.vx;
@@ -410,24 +484,32 @@ Vec3 *func_801F6734(Boat *bt, s8 i) {
     return &D_801F8978;
 }
 
-void func_801F67BC(Boat *bt) {
+void func_801F67BC(Boat *bt)
+{
     Focus *focus;
     Player *pl;
     s32 id;
     s32 state;
 
     focus = &D_801C34EC->focus;
-    if (func_80124A94(D_801C34EC, focus->unk18, &id)) {
+    if (func_80124A94(D_801C34EC, focus->unk18, &id))
+    {
         state = D_801C34EC->focus.unk24[id];
-        if (state == 1 && focus->unk10 != 0) {
-            if (focus->unk10->unk20 == 6) {
+        if (state == 1 && focus->unk10 != 0)
+        {
+            if (focus->unk10->unk20 == 6)
+            {
                 bt->state = state;
                 func_801F68C8(bt);
                 pl = func_801244FC(D_801C34EC, id);
-                if (pl != 0) {
-                    if (pl->unk82A) {
+                if (pl != 0)
+                {
+                    if (pl->unk82A)
+                    {
                         pl->score += 2000;
-                    } else {
+                    }
+                    else
+                    {
                         pl->score += 1000;
                     }
                     func_801544FC(D_801C34EC->unk496C, &bt->car->pos, &pl->unk1E4);
@@ -437,7 +519,8 @@ void func_801F67BC(Boat *bt) {
     }
 }
 
-void func_801F68C8(Boat *bt) {
+void func_801F68C8(Boat *bt)
+{
     bt->rot.vx = -0x2E3;
     bt->rot.vy = 0;
     bt->rot.vz = 0;
@@ -448,7 +531,8 @@ void func_801F68C8(Boat *bt) {
     func_8013BDCC(D_801C34F4, 0, 0);
 }
 
-void func_801F69B4(Boat *bt) {
+void func_801F69B4(Boat *bt)
+{
     Car *car;
 
     car = bt->car;
@@ -460,7 +544,8 @@ void func_801F69B4(Boat *bt) {
     car->rot.vz += 0x38;
     func_8015A05C(&car->rot, &car->mat);
     func_801F6630(bt);
-    if (car->pos.vz < 0x19) {
+    if (car->pos.vz < 0x19)
+    {
         SetSoundId(0xC);
         SetSoundPos(&car->pos);
         func_8013BDCC(D_801C34F4, 0, 0);
@@ -473,40 +558,52 @@ void func_801F69B4(Boat *bt) {
 
 /* the pier building */
 
-void func_801F6B20(Pier *pr) {
+void func_801F6B20(Pier *pr)
+{
     pr->hp = 0x28;
     pr->state = 0;
     pr->timer = 0;
     pr->obj = 0;
 }
 
-void func_801F6B3C(Pier *pr, Obj *obj) {
+void func_801F6B3C(Pier *pr, Obj *obj)
+{
     pr->obj = obj;
     pr->obj->hdr.f.unk2 = func_8012A0B8(D_801C34F0, 8, pr, &D_801F892C);
 }
 
-void func_801F6B88(Pier *pr, s32 arg1, s32 dmg) {
+void func_801F6B88(Pier *pr, s32 arg1, s32 dmg)
+{
     Focus *focus;
     Player *pl;
     s32 id;
     s32 state;
 
     focus = &D_801C34EC->focus;
-    if (func_80124A94(D_801C34EC, focus->unk18, &id)) {
+    if (func_80124A94(D_801C34EC, focus->unk18, &id))
+    {
         state = D_801C34EC->focus.unk24[id];
-        if (state == 1 && focus->unk10 != 0) {
-            if (pr->hp > 0) {
+        if (state == 1 && focus->unk10 != 0)
+        {
+            if (pr->hp > 0)
+            {
                 pr->hp -= dmg;
-                if (focus->unk10->unk20 == 6 || focus->unk10->unk20 == 7) {
+                if (focus->unk10->unk20 == 6 || focus->unk10->unk20 == 7)
+                {
                     pr->hp = 0;
                 }
-                if (pr->hp <= 0) {
+                if (pr->hp <= 0)
+                {
                     pr->state = state;
                     pl = func_801244FC(D_801C34EC, id);
-                    if (pl != 0) {
-                        if (pl->unk82A) {
+                    if (pl != 0)
+                    {
+                        if (pl->unk82A)
+                        {
                             pl->score += 1000;
-                        } else {
+                        }
+                        else
+                        {
                             pl->score += 500;
                         }
                         func_801544FC(D_801C34EC->unk496C, &focus->unk10->unk14->pos, &pl->unk1E4);
@@ -517,19 +614,23 @@ void func_801F6B88(Pier *pr, s32 arg1, s32 dmg) {
     }
 }
 
-void func_801F6CE8(Pier *pr) {
-    Vec3 a = { 0x19E8, 0x368, 0x460 };
-    Vec3 b = { 0x14E0, 0x260, 0x3C0 };
-    Vec3 c = { 0x1B20, 0x888, 0x3C0 };
+void func_801F6CE8(Pier *pr)
+{
+    Vec3 a = {0x19E8, 0x368, 0x460};
+    Vec3 b = {0x14E0, 0x260, 0x3C0};
+    Vec3 c = {0x1B20, 0x888, 0x3C0};
     Vec3 v;
     bool boom;
 
     pr->timer++;
-    if (pr->timer < 200) {
+    if (pr->timer < 200)
+    {
         boom = pr->timer == 0x1E || pr->timer == 0x3C || pr->timer == 0x5A || pr->timer == 0x78 ||
-               pr->timer == 0x96 || pr->timer == 0x118;
-        if (boom) {
-            switch (rand() & 3) {
+            pr->timer == 0x96 || pr->timer == 0x118;
+        if (boom)
+        {
+            switch (rand() & 3)
+            {
             case 0:
             case 1:
                 func_80124CF4(&v, &a, 0x1FF, 0x1FF, 0xFF);
@@ -545,22 +646,27 @@ void func_801F6CE8(Pier *pr) {
                 break;
             }
         }
-        if (rand() & 1) {
+        if (rand() & 1)
+        {
             func_80124CF4(&v, &a, 0x1FF, 0x1FF, 0xFF);
             func_8013CAE0(D_801C34F4, 0xE, &v);
             func_8011BC6C(&v, 0, (rand() & 0x1F) + 0x1E, 0x49, 0, 0);
         }
-        if (rand() & 1) {
+        if (rand() & 1)
+        {
             func_80124CF4(&v, &b, 0x1FF, 0x1FF, 0xFF);
             func_8013CAE0(D_801C34F4, 0xE, &v);
             func_8011BC6C(&v, 0, (rand() & 0x1F) + 0x1E, 0x49, 0, 0);
         }
-        if (rand() & 1) {
+        if (rand() & 1)
+        {
             func_80124CF4(&v, &c, 0x1FF, 0x1FF, 0xFF);
             func_8013CAE0(D_801C34F4, 0xE, &v);
             func_8011BC6C(&v, 0, (rand() & 0x1F) + 0x1E, 5, 0, 0);
         }
-    } else {
+    }
+    else
+    {
         func_8016D6BC(pr->obj, 1);
         func_8013CAE0(D_801C34F4, 0x10, &a);
         func_8011BC6C(&a, 0, 200, 5, 0, 0);
@@ -571,19 +677,26 @@ void func_801F6CE8(Pier *pr) {
 
 /* the signs */
 
-void func_801F7080(Sign *sg, s32 which) {
+void func_801F7080(Sign *sg, s32 which)
+{
     sg->hp = 0x28;
     sg->state = 0;
     sg->timer = 0;
-    if (which == 0) {
+    if (which == 0)
+    {
         sg->yaw = 0;
         func_801254DC(&sg->pos, -0x3F2, -0x384, 0x6F5);
         func_801254DC(&sg->tip, 0, -0x220, 0);
-    } else {
-        if (which == 1) {
+    }
+    else
+    {
+        if (which == 1)
+        {
             sg->yaw = -0x155;
             func_801254DC(&sg->pos, -0x5E1, -0x5A7, 0x5EB);
-        } else {
+        }
+        else
+        {
             sg->yaw = 0x155;
             func_801254DC(&sg->pos, -0x21D, -0x5A7, 0x5EB);
         }
@@ -594,14 +707,16 @@ void func_801F7080(Sign *sg, s32 which) {
     sg->car = 0;
 }
 
-void func_801F7144(Sign *sg, Obj *obj) {
+void func_801F7144(Sign *sg, Obj *obj)
+{
     sg->obj = obj;
     obj->hdr.f.unk2 = func_8012A0B8(D_801C34F0, 7, sg, &sg->pos);
     sg->type = obj->hdr.f.type;
     sg->unkA = obj->hdr.f.unk2;
 }
 
-void func_801F71B0(Sign *sg, Car *car) {
+void func_801F71B0(Sign *sg, Car *car)
+{
     sg->car = car;
     sg->car->unkC = 0;
     sg->car->unkD = 0;
@@ -612,19 +727,24 @@ void func_801F71B0(Sign *sg, Car *car) {
     func_8015A05C(&sg->rot, &sg->mat);
 }
 
-void func_801F7254(Sign *sg, s32 arg1, s32 dmg) {
+void func_801F7254(Sign *sg, s32 arg1, s32 dmg)
+{
     Focus *focus;
     Player *pl;
     s32 id;
     s32 state;
 
     focus = &D_801C34EC->focus;
-    if (func_80124A94(D_801C34EC, focus->unk18, &id)) {
+    if (func_80124A94(D_801C34EC, focus->unk18, &id))
+    {
         state = D_801C34EC->focus.unk24[id];
-        if (state == 1 && focus->unk10 != 0) {
-            if (sg->hp > 0) {
+        if (state == 1 && focus->unk10 != 0)
+        {
+            if (sg->hp > 0)
+            {
                 sg->hp -= dmg;
-                if (sg->hp <= 0) {
+                if (sg->hp <= 0)
+                {
                     sg->state = state;
                     sg->car->unkC = state;
                     func_8016D6BC(sg->obj, 1);
@@ -634,10 +754,14 @@ void func_801F7254(Sign *sg, s32 arg1, s32 dmg) {
                     sg->vel.vy = 0;
                     sg->vel.vz = 0x20;
                     pl = func_801244FC(D_801C34EC, id);
-                    if (pl != 0) {
-                        if (pl->unk82A) {
+                    if (pl != 0)
+                    {
+                        if (pl->unk82A)
+                        {
                             pl->score += 1000;
-                        } else {
+                        }
+                        else
+                        {
                             pl->score += 500;
                         }
                         func_801544FC(D_801C34EC->unk496C, &sg->car->pos, &pl->unk1E4);
@@ -648,23 +772,30 @@ void func_801F7254(Sign *sg, s32 arg1, s32 dmg) {
     }
 }
 
-void func_801F73F0(Sign *sg) {
+void func_801F73F0(Sign *sg)
+{
     Vec3 v;
     Vec3 d;
     s32 rate;
 
     sg->timer++;
-    if (sg->timer < 50) {
-        if (sg->swing) {
+    if (sg->timer < 50)
+    {
+        if (sg->swing)
+        {
             D_801F8938 = func_80176CBC(D_801F8938, 0x22, 1);
             sg->car->rot.vx += D_801F8938;
-            if (sg->car->rot.vx >= -0x355) {
+            if (sg->car->rot.vx >= -0x355)
+            {
                 sg->swing = 0;
             }
-        } else {
+        }
+        else
+        {
             D_801F8938 = func_80176CBC(D_801F8938, -0x22, 1);
             sg->car->rot.vx += D_801F8938;
-            if (sg->car->rot.vx < -0x3FF) {
+            if (sg->car->rot.vx < -0x3FF)
+            {
                 sg->swing = 1;
             }
         }
@@ -673,44 +804,60 @@ void func_801F73F0(Sign *sg) {
         sg->vel.vz--;
         sg->car->pos.vy += 8;
         sg->car->pos.vz += sg->vel.vz;
-        if (rand() & 1) {
+        if (rand() & 1)
+        {
             func_8016F740(&sg->car->mat, &sg->tip, &d);
             func_80124FC8(&sg->car->pos, &d, &v);
             func_8013CAE0(D_801C34F4, 0xE, &v);
             func_8011BC6C(&v, 0, (rand() & 0x1F) + 0x1E, 0x49, 0, 0);
         }
-    } else if (sg->timer < 170) {
+    }
+    else if (sg->timer < 170)
+    {
         sg->rot.vx += 0x16;
-        if (sg->rot.vx >= 0x45) {
+        if (sg->rot.vx >= 0x45)
+        {
             sg->rot.vx = 0x44;
         }
         sg->rot.vz = func_80176C1C(sg->rot.vz, sg->yaw, 1);
         func_8015A05C(&sg->rot, &sg->mat);
-        if (sg->timer < 100) {
-            if (sg->swing) {
+        if (sg->timer < 100)
+        {
+            if (sg->swing)
+            {
                 D_801F8938 = func_80176CBC(D_801F8938, 0x22, 1);
                 sg->car->rot.vx += D_801F8938;
-                if (sg->car->rot.vx >= -0x271) {
+                if (sg->car->rot.vx >= -0x271)
+                {
                     sg->swing = 0;
                 }
-            } else {
+            }
+            else
+            {
                 D_801F8938 = func_80176CBC(D_801F8938, -0x22, 1);
                 sg->car->rot.vx += D_801F8938;
-                if (sg->car->rot.vx < -0x2E2) {
+                if (sg->car->rot.vx < -0x2E2)
+                {
                     sg->swing = 1;
                 }
             }
             sg->car->rot.vz = func_80176CBC(sg->car->rot.vz, sg->rot.vz, 5);
-        } else {
+        }
+        else
+        {
             sg->car->rot.vx = func_80176CBC(sg->car->rot.vx, sg->rot.vx, 3);
             sg->car->rot.vz = func_80176CBC(sg->car->rot.vz, sg->rot.vz, 3);
         }
         func_8015A05C(&sg->car->rot, &sg->car->mat);
-        if (sg->car->pos.vz - sg->pos.vz < 400) {
+        if (sg->car->pos.vz - sg->pos.vz < 400)
+        {
             sg->vel.vy = func_80176CBC(sg->vel.vy, 0x20, 1);
-        } else {
+        }
+        else
+        {
             sg->vel.vy += 4;
-            if (sg->vel.vy > 200) {
+            if (sg->vel.vy > 200)
+            {
                 sg->vel.vy = 200;
             }
         }
@@ -721,13 +868,18 @@ void func_801F73F0(Sign *sg) {
         func_80124FC8(&sg->car->pos, &d, &v);
         func_8013CAE0(D_801C34F4, 0xE, &v);
         func_8011BC6C(&v, 0, (rand() & 0x1F) + 0x1E, 0x49, 0, 0);
-    } else if (sg->timer == 170) {
+    }
+    else if (sg->timer == 170)
+    {
         func_8013CAE0(D_801C34F4, 0x10, &v);
         func_8011BC6C(&sg->car->pos, 0, 200, 0x48, 0, 0);
         func_80164F34(sg->car->obj, &sg->car->pos, 0, 0x32, 0xFA);
         sg->car->unkC = 0;
-    } else if (sg->timer < 190) {
-        if (sg->timer >= 181) {
+    }
+    else if (sg->timer < 190)
+    {
+        if (sg->timer >= 181)
+        {
             func_80124CF4(&v, &sg->car->pos, 0x7FF, 0x7FF, 0x7FF);
             func_8011BC6C(&v, 0, (rand() & 0x7F) + 100, 0x14, 0, 0);
             func_80124CF4(&v, &sg->car->pos, 0x7FF, 0x7FF, 0x7FF);
@@ -737,51 +889,64 @@ void func_801F73F0(Sign *sg) {
             func_80124CF4(&v, &sg->car->pos, 0x7FF, 0x7FF, 0x7FF);
             func_8011BC6C(&v, 0, (rand() & 0x7F) + 100, 0x17, 0, 0);
         }
-    } else if (sg->timer < 230) {
-        if (sg->timer >= 211) {
-            if (!(rand() & 3)) {
+    }
+    else if (sg->timer < 230)
+    {
+        if (sg->timer >= 211)
+        {
+            if (!(rand() & 3))
+            {
                 sg->car->pos.vz = 0x20;
                 func_80124CF4(&v, &sg->car->pos, 0x1FF, 0x1FF, 0);
                 func_8011B7D4(&v, 0xC, 0x2E);
             }
         }
-    } else {
+    }
+    else
+    {
         sg->state = 0;
     }
 }
 
 /* the racers */
 
-void func_801F7B44(void) {
+void func_801F7B44(void)
+{
     s32 i;
 
     D_801F8FD4 = 0;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++)
+    {
         func_801F7C5C(&D_801F8984[i], i);
     }
 }
 
-void func_801F7B98(Obj *obj, s32 arg1) {
+void func_801F7B98(Obj *obj, s32 arg1)
+{
     s32 idx = D_801F8FD4;
 
     D_801F8FD4++;
     func_801F7C6C(&D_801F8984[idx], obj, arg1);
 }
 
-void func_801F7BF8(void) {
+void func_801F7BF8(void)
+{
     s32 i;
 
-    for (i = 0; i < D_801F8FD4; i++) {
+    for (i = 0; i < D_801F8FD4; i++)
+    {
         func_801F7D30(&D_801F8984[i]);
     }
 }
 
-void func_801F7C5C(Racer *rc, s32 idx) {
+void func_801F7C5C(Racer *rc, s32 idx)
+{
     rc->idx = idx;
     rc->car = 0;
 }
 
-void func_801F7C6C(Racer *rc, Obj *obj, s32 arg2) {
+void func_801F7C6C(Racer *rc, Obj *obj, s32 arg2)
+{
     Racer *self;
 
     rc->car = dbInitCsForAModel(obj);
@@ -793,25 +958,32 @@ void func_801F7C6C(Racer *rc, Obj *obj, s32 arg2) {
     rc->car->unkC = 0;
 }
 
-void func_801F7D30(Racer *rc) {
+void func_801F7D30(Racer *rc)
+{
     s32 hi;
     s32 vol;
     s32 i;
 
-    if (rc->timer != 0) {
+    if (rc->timer != 0)
+    {
         rc->timer -= func_80178A1C();
-        if (rc->timer <= 0) {
+        if (rc->timer <= 0)
+        {
             rc->timer = 0;
             func_80116204(rc, rc->car, D_801C34EC->unk3C44, rc->unk2C0, D_801F8FCC[rc->idx], rc->unk31C);
         }
-    } else {
+    }
+    else
+    {
         func_80119BF4(rc);
     }
     hi = -1;
-    for (i = 0; i < D_801C34EC->unk12728; i++) {
+    for (i = 0; i < D_801C34EC->unk12728; i++)
+    {
         Vec3 *pos = &D_801C34EC->players[i].unk1E4;
 
-        if (hi < pos->vy) {
+        if (hi < pos->vy)
+        {
             hi = pos->vy;
         }
     }
@@ -819,7 +991,8 @@ void func_801F7D30(Racer *rc) {
     vol = hi * 127 / 2564;
     D_801C31CC.unk18 = vol;
     func_8013BDCC(D_801C34F4, 0, 0);
-    if (rand() % 150 == 0) {
+    if (rand() % 150 == 0)
+    {
         SetSound(0x65, 0x65);
         D_801C31CC.unk18 = vol;
         D_801C31CC.unk4 |= 4;
@@ -829,66 +1002,85 @@ void func_801F7D30(Racer *rc) {
 
 /* players caught by the waves */
 
-void func_801F7F00(Player *pl) {
+void func_801F7F00(Player *pl)
+{
     Vec3 up;
     s32 rate;
     s32 drag;
 
-    if (pl->unk1E4.vy < 0xE10) {
+    if (pl->unk1E4.vy < 0xE10)
+    {
         pl->unk9F = 0;
         return;
     }
     pl->unk7F = 0;
     pl->unk96 = 0;
     pl->unk98 = 0;
-    if (pl->unk1E4.vy > 0x1770) {
+    if (pl->unk1E4.vy > 0x1770)
+    {
         rate = 3;
-        if (pl->unk1E4.vz > 0xA0) {
+        if (pl->unk1E4.vz > 0xA0)
+        {
             rate = 5;
         }
-    } else {
+    }
+    else
+    {
         rate = pl->unk1E4.vy > 0x12C0;
     }
-    if (rate != 0) {
+    if (rate != 0)
+    {
         pl->unk1F8 = func_80176C1C(pl->unk1F8, 0x800, rate);
     }
     up.vx = 0;
     up.vy = -0x800;
     up.vz = 0;
-    if (pl->unk1E4.vy > 0x1DB0) {
+    if (pl->unk1E4.vy > 0x1DB0)
+    {
         pl->unk95 = 0;
         rate = 0x50;
         drag = pl->unk208.vy >> 1;
-    } else {
+    }
+    else
+    {
         rate = 4;
-        if (pl->unk1E4.vy > 0x15E0) {
+        if (pl->unk1E4.vy > 0x15E0)
+        {
             rate = (0x1C20 - pl->unk1E4.vy) / 70;
             drag = (pl->unk208.vy >> 1) * (0x1C20 - pl->unk1E4.vy) / 5600;
-        } else {
+        }
+        else
+        {
             drag = 0;
         }
     }
-    if (pl->unk9A != 0) {
+    if (pl->unk9A != 0)
+    {
         rate = 0x50;
     }
-    if (pl->unk2C8[0].ny < 0) {
+    if (pl->unk2C8[0].ny < 0)
+    {
         rate = 0;
     }
-    if (rate != 0) {
+    if (rate != 0)
+    {
         func_8010FDC4(pl, &up, rate);
     }
     pl->unk208.vy -= drag;
 }
 
-void func_801F80A8(void) {
+void func_801F80A8(void)
+{
 }
 
 /* the tide */
 
-void func_801F80B0(void) {
+void func_801F80B0(void)
+{
     s32 i;
 
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < 7; i++)
+    {
         D_801FA1B8[i] = 0;
         D_801FA1A8[i] = 0;
     }
@@ -904,8 +1096,10 @@ void func_801F80B0(void) {
     D_801FA1F4 = 0;
 }
 
-void func_801F8138(Prop *pr, s32 type) {
-    switch (type) {
+void func_801F8138(Prop *pr, s32 type)
+{
+    switch (type)
+    {
     case 0xFDC:
         D_801FA1D8 = &pr->pos;
         func_801254DC(&pr->pos, -0x1000, 0x2420, 0);
@@ -932,7 +1126,8 @@ void func_801F8138(Prop *pr, s32 type) {
     }
 }
 
-void func_801F8234(Mesh *m) {
+void func_801F8234(Mesh *m)
+{
     u8 *prim;
     Color *c;
     s16 i;
@@ -940,17 +1135,23 @@ void func_801F8234(Mesh *m) {
     u8 band;
     u8 k;
 
-    if (m->dirty) {
+    if (m->dirty)
+    {
         prim = m->prims;
-        for (i = 0; i < m->count; i++) {
+        for (i = 0; i < m->count; i++)
+        {
             c = (Color *)(prim + 0x18);
-            for (j = 0; j < 4; j++, c++) {
+            for (j = 0; j < 4; j++, c++)
+            {
                 band = c->c.r;
-                if ((u8)(band - 8) < 7) {
+                if ((u8)(band - 8) < 7)
+                {
                     band -= 8;
                     D_801F8FE8[D_801FA1C8[band] + D_801FA1A8[band]] = c;
                     D_801FA1A8[band]++;
-                } else if ((u8)(band - 1) < 7) {
+                }
+                else if ((u8)(band - 1) < 7)
+                {
                     k = band - 1;
                     D_801F98C8[D_801FA1C8[k] + D_801FA1B8[k]] = c;
                     D_801FA1B8[k]++;
@@ -962,7 +1163,8 @@ void func_801F8234(Mesh *m) {
     }
 }
 
-void func_801F8374(s32 dt) {
+void func_801F8374(s32 dt)
+{
     Color col;
     Color **p;
     Color **end;
@@ -973,7 +1175,8 @@ void func_801F8374(s32 dt) {
     s32 fall;
 
     D_801FA1F2 += dt;
-    if (D_801FA1F2 > 0x140) {
+    if (D_801FA1F2 > 0x140)
+    {
         D_801FA1D8->vy += 0x780;
         D_801FA1E0->vy = D_801FA1D8->vy - 0xB40;
         D_801FA1F2 -= 0x140;
@@ -987,18 +1190,24 @@ void func_801F8374(s32 dt) {
     D_801FA1E0->vy = D_801FA1D8->vy - 0xB40;
     D_801FA1DC->pos.vy = D_801FA1E0->vy;
     D_801FA1E0->vz = -(D_801FA1F2 * 240) / 320;
-    for (i = dt; i != 0; i--) {
-        if (D_801F8968 >= -0x3B) {
+    for (i = dt; i != 0; i--)
+    {
+        if (D_801F8968 >= -0x3B)
+        {
             D_801F8968--;
         }
         D_801FA1E4->vy -= (s16)(D_801F8968 / 20);
     }
-    if (D_801FA1E8->vy > D_801FA1E4->vy - 0x800 && D_801F8968 < 0) {
+    if (D_801FA1E8->vy > D_801FA1E4->vy - 0x800 && D_801F8968 < 0)
+    {
         D_801FA1E8->vy -= dt * 8;
-    } else if (D_801FA1E8->vy < 0xB30) {
+    }
+    else if (D_801FA1E8->vy < 0xB30)
+    {
         D_801FA1E8->vy += dt * 2;
     }
-    if (D_801FA1F2 < 0x103) {
+    if (D_801FA1F2 < 0x103)
+    {
         k = D_801FA1F2 / 37;
         r = D_801FA1F2 % 37;
         D_801F8FD8 = (r << 12) / 37;
@@ -1006,40 +1215,48 @@ void func_801F8374(s32 dt) {
         func_80159C1C(&D_801F893C[k].c, &D_801F895C.c, 0x1000 - D_801F8FD8, D_801F8FD8, &col.c);
         col.c.cd = 0x3C;
         end = &D_801F8FE8[D_801FA1C8[k + 1]];
-        for (p = &D_801F8FE8[D_801FA1C8[k]]; p < end; p++) {
+        for (p = &D_801F8FE8[D_801FA1C8[k]]; p < end; p++)
+        {
             (*p)->word = col.word;
         }
         func_80159C1C(&D_801F895C.c, k ? &D_801F8960.c : &D_801F8964.c, 0x1000 - D_801F8FD8, D_801F8FD8, &col.c);
         col.c.cd = 0x3E;
         end = &D_801F98C8[D_801FA1C8[k + 1]];
-        for (p = &D_801F98C8[D_801FA1C8[k]]; p < end; p++) {
+        for (p = &D_801F98C8[D_801FA1C8[k]]; p < end; p++)
+        {
             (*p)->word = col.word;
         }
         over = D_801FA1E4->vy >= D_801FA1DC->pos.vy;
-        if (over) {
+        if (over)
+        {
             D_801FA1EC->hdr.f.level = 0;
         }
-    } else {
-        if (D_801FA1F4 == 0) {
+    }
+    else
+    {
+        if (D_801FA1F4 == 0)
+        {
             D_801FA1E4->vy = D_801FA1DC->pos.vy;
             D_801FA1E4->vz = 0;
             D_801FA1EC->hdr.f.level = D_801FA1F0;
             D_801F8968 = 0x78;
             D_801FA1DC->unkC = 0;
         }
-        if (D_801FA1F4 < 7) {
+        if (D_801FA1F4 < 7)
+        {
             end = &D_801F8FE8[D_801FA1C8[D_801FA1F4 + 1]];
             col = D_801F893C[D_801FA1F4];
-            for (p = &D_801F8FE8[D_801FA1C8[D_801FA1F4]]; p < end; p++) {
+            for (p = &D_801F8FE8[D_801FA1C8[D_801FA1F4]]; p < end; p++)
+            {
                 (*p)->word = col.word;
             }
             end = &D_801F98C8[D_801FA1C8[D_801FA1F4 + 1]];
-            for (p = &D_801F98C8[D_801FA1C8[D_801FA1F4]]; p < end; p++) {
+            for (p = &D_801F98C8[D_801FA1C8[D_801FA1F4]]; p < end; p++)
+            {
                 (*p)->word = 0x3E000000;
             }
             D_801FA1F4++;
         }
     }
 }
-
 }

@@ -8,3 +8,4 @@ pycparser
 pyelftools
 toml
 attrs
+clang-format==23.1.8

@@ -6,11 +6,13 @@
 /* A51.BIN: types, prototypes and external globals */
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 /* the saucer */
-struct Saucer : Listener {
+struct Saucer : Listener
+{
     s8 hp;
     s8 state;
     s8 unk6;
@@ -25,22 +27,26 @@ struct Saucer : Listener {
 };
 
 /* what the beam rides on */
-typedef struct Lift {
+typedef struct Lift
+{
     u8 pad0[4];
     Vec3 pos;
 } Lift;
 
 /* path-following state at the start of a driven object */
-struct PathPt {
+struct PathPt
+{
     Vec3 pos;
     u8 padC[0x20 - 0xC];
 };
 
-struct Path {
+struct Path
+{
     PathPt *pts;
 };
 
-struct Driver {
+struct Driver
+{
     s32 active;
     s32 unk4;
     u8 unk8[8];
@@ -67,13 +73,15 @@ struct Driver {
 };
 
 /* contact result of func_801683EC */
-typedef struct Contact {
+typedef struct Contact
+{
     s32 unk0;
     s32 hit;
     u8 pad8[0x188 - 0x8];
 } Contact;
 
-struct Racer : Driver, Listener {
+struct Racer : Driver, Listener
+{
     MATRIX mat;
     u8 pad98[0xB8 - 0x98];
     Contact contact;
@@ -133,7 +141,8 @@ struct Racer : Driver, Listener {
 };
 
 /* the abduction beam */
-struct Beam : Listener {
+struct Beam : Listener
+{
     s8 state;
     u8 pad5;
     s16 timer;
@@ -145,7 +154,8 @@ struct Beam : Listener {
     Vec3 pos;
 };
 
-struct Guard : Driver, Listener {
+struct Guard : Driver, Listener
+{
     Player *pl;
     Player *hit;
     u8 pad80[0x84 - 0x80];
