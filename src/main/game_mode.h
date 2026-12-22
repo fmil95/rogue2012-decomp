@@ -48,7 +48,7 @@ extern "C"
  * list of textures takes more than one of the others */
 typedef struct FrameMemory
 {
-    s32 prims[2][20500];
+    s32 prims[2][41000]; /* twice the PS1's: a wider view has more in it */
     s32 ots[4][1536];
 } FrameMemory;
 extern FrameMemory rt_frame_memory;

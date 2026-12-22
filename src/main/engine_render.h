@@ -56,16 +56,18 @@ extern "C"
 typedef struct RenderLists
 {
     u32 nearby[1100];
-    LightRec models[240];
-    LightRec glows[240];
-    MATRIX mats[150];
+    LightRec models[480]; /* 240 on the PS1: a wider view has more in it */
+    LightRec glows[480];
+    MATRIX mats[200];
 } RenderLists;
 extern RenderLists rt_render_lists;
 #define D_801BC2B8 rt_render_lists.nearby
 #define D_801BD3E8 rt_render_lists.models
 #define D_801BE6A8 rt_render_lists.glows
 #define D_801BF968 rt_render_lists.mats
+#define LAST_MODEL 479
 #else
+#define LAST_MODEL 239
 extern u32 D_801BC2B8[];
 extern LightRec D_801BD3E8[240];
 extern LightRec D_801BE6A8[240];

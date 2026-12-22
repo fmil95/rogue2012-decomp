@@ -26,6 +26,87 @@ static s32 D_801C3910[2];
 static View D_801F5090[2];
 static MATRIX D_801F5100;
 
+#ifdef PLATFORM_PC
+s32 rt_wide_extra;
+s32 rt_wide_frozen;
+
+/* the views that levels have, as wide as the screen, or back to the PS1's */
+void viewWide(s32 on)
+{
+    s32 w = on ? psx_wide_width() : 320;
+    s32 i;
+
+    rt_wide_extra = w - 320;
+    for (i = 0; i < 7; i++)
+    {
+        if (i != 4)
+        {
+            D_801C2E34[i].dispW = w;
+            D_801C2E34[i].w = i < 4 ? w : w / 2;
+        }
+    }
+    D_801C2E34[6].x = w / 2;
+}
+
+/* the wide buffers are not where the PS1's are */
+static void wideBuffers(ViewEnv *env, s32 x, s32 y)
+{
+    s32 i, bx, by;
+
+    for (i = 0; i < 2; i++)
+    {
+        psx_wide_buffer(i, &bx, &by);
+        env->b[i].draw.clip.x = env->b[i].draw.ofs[0] = bx + x;
+        env->b[i].draw.clip.y = env->b[i].draw.ofs[1] = by + y;
+        env->b[i ^ 1].disp.disp.x = bx;
+        env->b[i ^ 1].disp.disp.y = by;
+    }
+}
+
+/* For each side but the left one, a place in the list of what is drawn: before it the origin moves there,
+ * and after it back */
+typedef struct HudPlace
+{
+    DR_OFFSET to;
+    u_long list;
+    DR_OFFSET back;
+} HudPlace;
+static HudPlace hud_places[2][HUD_SIDES];
+static u_long *hud_list[HUD_SIDES];
+
+void rtHudBegin(RenderFrame *f, s32 view)
+{
+    s32 i;
+
+    for (i = 0; i < HUD_SIDES; i++)
+    {
+        HudPlace *p = &hud_places[view][i];
+        s32 dx = i == HUD_RIGHT ? rt_wide_extra : i == HUD_TOP ? SCREEN_W / 2 - 202 : 0;
+        u_short to[2];
+
+        hud_list[i] = (u_long *)f->ot;
+        if (rt_wide_extra == 0 || dx <= 0)
+        {
+            continue;
+        }
+        to[0] = f->draw.ofs[0] + dx;
+        to[1] = f->draw.ofs[1];
+        SetDrawOffset(&p->to, to);
+        SetDrawOffset(&p->back, (u_short *)f->draw.ofs);
+        setlen(&p->list, 0);
+        AddPrim((u_long *)f->ot, &p->back);
+        AddPrim((u_long *)f->ot, &p->list);
+        AddPrim((u_long *)f->ot, &p->to);
+        hud_list[i] = &p->list;
+    }
+}
+
+u_long *rtHudSide(HudSide side)
+{
+    return hud_list[side];
+}
+#endif
+
 void func_80178CB0(void)
 {
 }
@@ -78,6 +159,12 @@ void viewCreate(ViewEnv *env, s32 mode, s32 i)
         SetDefDrawEnv(&env->b[1].draw, x + dw, y, w, h);
         SetDefDispEnv(&env->b[0].disp, dw, 0, dw, dh);
     }
+#ifdef PLATFORM_PC
+    if (rt_wide_extra != 0)
+    {
+        wideBuffers(env, x, y);
+    }
+#endif
     SetGeomScreen(D_801C2E34[mode].geomScreen);
     SetGeomOffset(w / 2, h / 2);
     env->b[0].draw.isbg = 1;

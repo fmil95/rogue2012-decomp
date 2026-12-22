@@ -294,6 +294,46 @@ typedef struct TextPrims
     u8 *prim;
 } TextPrims;
 
+/* Places on a screen that can be wider than the PS1's 320 pixels: in a level, a port can show more at the
+ * sides (PLATFORM_PC: view.cpp). What is written for 320 keeps its distance to the middle or to the right
+ * side. HUD_SIDE (with no ; after it) moves what the display draws from there on, up to the next one. */
+#ifdef PLATFORM_PC
+typedef enum HudSide
+{
+    HUD_LEFT, /* and what follows something in the world */
+    HUD_TOP,  /* the messages between the map and the right side */
+    HUD_RIGHT,
+    HUD_SIDES
+} HudSide;
+extern s32 rt_wide_extra;  /* how much wider than 320 a level is */
+extern s32 rt_wide_frozen; /* a menu over the last frame of a level: its (0, 0) is where 320 pixels in the middle start */
+#define SCREEN_W          (320 + rt_wide_extra)
+#define AT_MIDDLE(x)      ((x) + rt_wide_extra / 2)
+#define WIDER(x)          ((x) * SCREEN_W / 320)
+#define FROZEN_LEFT(x)    ((x) - rt_wide_frozen / 2)
+#define FROZEN_RIGHT(x)   ((x) + rt_wide_frozen / 2)
+#define HUD_BEGIN(f, i)   rtHudBegin((RenderFrame *)(f), i);
+#define HUD_SIDE(f, side) ot = ((TextPrims *)(f))->ot = rtHudSide(side);
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+void viewWide(s32 on);
+void rtHudBegin(RenderFrame *f, s32 view);
+u_long *rtHudSide(HudSide side);
+#ifdef __cplusplus
+}
+#endif
+#else
+#define SCREEN_W          320
+#define AT_MIDDLE(x)      x
+#define WIDER(x)          x
+#define FROZEN_LEFT(x)    x
+#define FROZEN_RIGHT(x)   x
+#define HUD_BEGIN(f, i)
+#define HUD_SIDE(f, side)
+#endif
+
 /* an animation being played */
 typedef struct AnimPlayer
 {

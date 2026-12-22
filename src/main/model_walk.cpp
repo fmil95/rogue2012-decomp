@@ -748,7 +748,7 @@ static s32 inPicture(s16 (*view)[3], Vec3 *center, s32 radius)
         return 0;
     }
     wide = z + ((u32)radius >> 2);
-    return ABS(v.vx) < wide && ABS(v.vy) < (s32)(((u32)(wide * 3) >> 2) + ((u32)wide >> 4));
+    return ABS(v.vx) < WIDER(wide) && ABS(v.vy) < (s32)(((u32)(wide * 3) >> 2) + ((u32)wide >> 4));
 }
 
 /* the same for an object: its margin at the top and bottom is smaller */
@@ -763,7 +763,7 @@ static s32 objectInPicture(s16 (*view)[3], Vec3 *center, s32 radius)
     {
         return 0;
     }
-    return ABS(v.vx) < (s32)(z + ((u32)radius >> 2)) && ABS(v.vy) < (s32)((u32)(z * 3) >> 2);
+    return ABS(v.vx) < WIDER((s32)(z + ((u32)radius >> 2))) && ABS(v.vy) < (s32)((u32)(z * 3) >> 2);
 }
 
 /* add a model to a list. What is the same as for the one before it is left out */

@@ -1027,6 +1027,9 @@ s32 func_80135A84(s32 a0)
     func_8016CDEC();
     func_8016F564();
     func_8016F064();
+#ifdef PLATFORM_PC
+    viewWide(0);
+#endif
     viewCreate((ViewEnv *)model, 0, 0);
     func_8016CE78(8);
     view = csAlloc();
@@ -2115,6 +2118,16 @@ void screenDisplayImage(s32 right, u_long *tim, s32 x, s32 y)
         D_801C3828.x += 320;
     }
     D_801C3828.y = y;
+#ifdef PLATFORM_PC
+    if (rt_wide_frozen != 0)
+    {
+        s32 bx, by;
+
+        psx_wide_buffer(right != 0, &bx, &by);
+        D_801C3828.x = bx + AT_MIDDLE(x);
+        D_801C3828.y = by + y;
+    }
+#endif
     LoadImage(&D_801C3828, D_801CC6F0.pixel);
     DrawSync(0);
 }
@@ -2516,16 +2529,16 @@ void func_80138F8C(void)
                 p->score = rest;
                 D_801B3960.lives[0]++;
                 setPolyF4(&poly);
-                setXY4(&poly, 299, 150, 305, 150, 299, 165, 305, 165);
+                setXY4(&poly, FROZEN_RIGHT(299), 150, FROZEN_RIGHT(305), 150, FROZEN_RIGHT(299), 165, FROZEN_RIGHT(305), 165);
                 setRGB0(&poly, 10, 10, 10);
                 DrawPrim(&poly);
                 sprintf(text, "%d", D_801B3960.lives[0] - 1);
-                fontPrintXY(1, 301, 153, text);
-                setXY4(&poly, 16, 206, 56, 206, 16, 215, 56, 215);
+                fontPrintXY(1, FROZEN_RIGHT(301), 153, text);
+                setXY4(&poly, FROZEN_LEFT(16), 206, FROZEN_LEFT(56), 206, FROZEN_LEFT(16), 215, FROZEN_LEFT(56), 215);
                 setRGB0(&poly, 10, 10, 10);
                 DrawPrim(&poly);
                 sprintf(text, "$%d", rest);
-                fontPrintXY(1, 16, 208, text);
+                fontPrintXY(1, FROZEN_LEFT(16), 208, text);
             }
             else if (D_801C34EC->unk7D8 == 3)
             {
@@ -2554,34 +2567,34 @@ void func_80138F8C(void)
                 if (statsMode(D_801C34EC) != 1)
                 {
                     setRGB0(&poly, 10, 10, 10);
-                    setXY4(&poly, 299, 48, 305, 48, 299, 63, 305, 63);
+                    setXY4(&poly, FROZEN_RIGHT(299), 48, FROZEN_RIGHT(305), 48, FROZEN_RIGHT(299), 63, FROZEN_RIGHT(305), 63);
                     DrawPrim(&poly);
                     sprintf(text, "%d", D_801B3960.lives[1] - 1);
-                    fontPrintXY(1, 301, 48, text);
-                    setXY4(&poly, 299, 154, 305, 154, 299, 169, 305, 169);
+                    fontPrintXY(1, FROZEN_RIGHT(301), 48, text);
+                    setXY4(&poly, FROZEN_RIGHT(299), 154, FROZEN_RIGHT(305), 154, FROZEN_RIGHT(299), 169, FROZEN_RIGHT(305), 169);
                     setRGB0(&poly, 10, 10, 10);
                     DrawPrim(&poly);
                     sprintf(text, "%d", D_801B3960.lives[0] - 1);
-                    fontPrintXY(1, 301, 156, text);
+                    fontPrintXY(1, FROZEN_RIGHT(301), 156, text);
                     if (i == 1)
                     {
                         y += 8;
                     }
-                    setXY4(&poly, 13, y + 16, 51, y + 16, 13, y + 25, 51, y + 25);
+                    setXY4(&poly, FROZEN_LEFT(13), y + 16, FROZEN_LEFT(51), y + 16, FROZEN_LEFT(13), y + 25, FROZEN_LEFT(51), y + 25);
                     setRGB0(&poly, 10, 10, 10);
                     DrawPrim(&poly);
                     sprintf(text, "$%d", rest);
-                    fontPrintXY(1, 16, y + 17, text);
+                    fontPrintXY(1, FROZEN_LEFT(16), y + 17, text);
                 }
                 else
                 {
                     s32 left;
                     setRGB0(&poly, 10, 10, 10);
-                    setXY4(&poly, 299, 150, 305, 150, 299, 165, 305, 165);
+                    setXY4(&poly, FROZEN_RIGHT(299), 150, FROZEN_RIGHT(305), 150, FROZEN_RIGHT(299), 165, FROZEN_RIGHT(305), 165);
                     DrawPrim(&poly);
                     sprintf(text, "%d", D_801B3960.lives[1] - 1);
                     left = 11;
-                    fontPrintXY(1, 301, 153, text);
+                    fontPrintXY(1, FROZEN_RIGHT(301), 153, text);
                     if (i == 1)
                     {
                         left = 171;

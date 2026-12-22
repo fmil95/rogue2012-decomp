@@ -156,7 +156,7 @@ s32 func_80132090(void)
             else
             {
                 fontSetColor(0, 200, 200, 50);
-                func_80167620(0, 160, 100, D_801CBD78, (TextPrims *)D_801C380C);
+                func_80167620(0, AT_MIDDLE(160), 100, D_801CBD78, (TextPrims *)D_801C380C);
             }
             D_801C3818 = 0;
         }
@@ -244,7 +244,7 @@ s32 func_80132090(void)
             {
                 fontSetColor(0, 100, 50, 50);
             }
-            func_80167620(0, 160, 40, "DEMO", (TextPrims *)db);
+            func_80167620(0, AT_MIDDLE(160), 40, "DEMO", (TextPrims *)db);
         }
         if (link != 0)
         {
@@ -605,7 +605,11 @@ void *func_80132F98(void)
 
 void func_80132FA4(void)
 {
+#ifdef PLATFORM_PC
+    s32 n = 0x28000;
+#else
     s32 n = 0x14000;
+#endif
     u8 *a, *b;
 
     D_801CBB78[0].prims = a = (u8 *)D_80184D7C;
@@ -802,8 +806,66 @@ void func_801333BC(char *name)
     lightSetRot(q, &v);
 }
 
+#ifdef PLATFORM_PC
+/* where both buffers are, and what goes over a level's last frame: with 320 pixels in the middle as the screen */
+static void frozenEnvs(void)
+{
+    s32 i, x, y;
+
+    rt_wide_frozen = rt_wide_extra;
+    for (i = 0; i < 2; i++)
+    {
+        psx_wide_buffer(i ^ 1, &x, &y);
+        SetDefDrawEnv(&D_801B2E3C[i], x, y, SCREEN_W, 240);
+        D_801B2E3C[i].ofs[0] = AT_MIDDLE(x);
+        SetDefDispEnv((DISPENV *)&D_801B2EF4[i], x, y, SCREEN_W, 240);
+    }
+    PutDrawEnv(&D_801B2E3C[0]);
+    PutDispEnv((DISPENV *)&D_801B2EF4[0]);
+}
+
+/* a level's frame is on the screen, and it is a wide one: the same as screenLostALife. Returns whether */
+static s32 freezeWide(void)
+{
+    DISPENV shown;
+    POLY_F4 poly;
+    DR_TPAGE mode;
+    RECT rc[2];
+    s32 i, x, y;
+
+    GetDispEnv(&shown);
+    if (rt_wide_extra == 0 || shown.disp.w != SCREEN_W)
+    {
+        return 0;
+    }
+    for (i = 0; i < 2; i++)
+    {
+        psx_wide_buffer(i, &x, &y);
+        setRECT(&rc[i], x, y, SCREEN_W, 240);
+    }
+    frozenEnvs();
+    MoveImage(&rc[1], rc[0].x, rc[0].y);
+    PutDrawEnv(&D_801B2E3C[1]);
+    setDrawTPage(&mode, 1, 1, GetTPage(0, 0, 0, 0));
+    DrawPrim(&mode);
+    setPolyF4(&poly);
+    SetSemiTrans(&poly, 1);
+    setXY4(&poly, FROZEN_LEFT(0), 0, FROZEN_RIGHT(320), 0, FROZEN_LEFT(0), 240, FROZEN_RIGHT(320), 240);
+    setRGB0(&poly, 0, 0, 0);
+    DrawPrim(&poly);
+    DrawSync(0);
+    VSync(0);
+    frozenEnvs();
+    MoveImage(&rc[0], rc[1].x, rc[1].y);
+    return 1;
+}
+#endif
+
 void func_80133658(void)
 {
+#ifdef PLATFORM_PC
+    rt_wide_frozen = 0;
+#endif
     SetDefDrawEnv(&D_801B2E3C[0], 320, 0, 320, 240);
     SetDefDrawEnv(&D_801B2E3C[1], 0, 0, 320, 240);
     SetDefDispEnv((DISPENV *)&D_801B2EF4[0], 320, 0, 320, 240);
@@ -819,6 +881,12 @@ void screenLostALife(void)
 
     DrawSync(0);
     VSync(0);
+#ifdef PLATFORM_PC
+    if (freezeWide())
+    {
+        return;
+    }
+#endif
     func_80133658();
     func_801338D4(1, 0);
     setPolyF4(&poly);

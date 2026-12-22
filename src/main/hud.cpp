@@ -1189,6 +1189,7 @@ void func_80103CE4(Hud *h, s32 view)
         db = (TextPrims *)func_80132F28();
     }
     ot = db->ot;
+    HUD_BEGIN(db, view)
     if (h->unk3EE[view])
     {
         func_80106E38(h, ot, view, bi, 0);
@@ -1221,6 +1222,21 @@ void func_80103CE4(Hud *h, s32 view)
         {
             p->tpage = GetTPage(2, 0, 0, 0);
         }
+#ifdef PLATFORM_PC
+        if (rt_wide_extra != 0)
+        { /* the middle of the wide picture */
+            s32 x, y;
+
+            psx_wide_buffer(bi != 0, &x, &y);
+            x += SCREEN_W / 2 - 96;
+            y += 97;
+            p->tpage = GetTPage(2, 0, x & ~63, y & ~255);
+            p->u0 = p->u2 = x & 63;
+            p->u1 = p->u3 = (x & 63) + 191;
+            p->v0 = p->v1 = y & 255;
+            p->v2 = p->v3 = (y & 255) + 143;
+        }
+#endif
         AddPrim(ot, p);
         db->prim += 160;
         h->unk3E0[view]--;
@@ -1240,6 +1256,7 @@ void func_80103CE4(Hud *h, s32 view)
     if (h->unk3EE[view] && func_8013A06C() == 0)
     {
         func_8010B684(h);
+        HUD_SIDE(db, HUD_TOP)
         func_80167620(1, 202, 17, D_8018098C[D_801C3FA8.unk0], db);
         AddPrim(ot, &h->unk1DEC[0].sprt[bi][view]);
         AddPrim(ot, &h->unk1DEC[0].mode[bi][view]);
@@ -1250,6 +1267,7 @@ void func_80103CE4(Hud *h, s32 view)
         AddPrim(ot, &h->unk1DEC[3].sprt[bi][view]);
         AddPrim(ot, &h->unk1DEC[3].mode[bi][view]);
     }
+    HUD_SIDE(db, HUD_RIGHT)
     sel = h->players[view]->weapons.unk41;
     if (h->unk3EE[view])
     {
@@ -1578,6 +1596,7 @@ void func_80103CE4(Hud *h, s32 view)
         func_801675F4(0, 204, 211, buf, db);
         func_80167154(0);
     }
+    HUD_SIDE(db, HUD_LEFT)
     if (h->players[view]->unk82A)
     {
         AddPrim(ot, &h->unk5374.sprt[bi][view]);
@@ -1680,7 +1699,9 @@ void func_80103CE4(Hud *h, s32 view)
         {
             sprintf(buf, "SECONDS LEFT: %d", D_801C34EC->unk12680 / 60);
             fontSetColor(0, 200, 200, 50);
+            HUD_SIDE(db, HUD_TOP)
             func_80167620(0, 200, 30, buf, db);
+            HUD_SIDE(db, HUD_LEFT)
         }
     }
 }
@@ -1719,15 +1740,16 @@ void func_801057B8(Hud *h, s32 view)
         yoff = -12;
     }
     ot = (u_long *)prim->ot;
+    HUD_BEGIN(prim, view)
     if (view == 1)
     {
         (&h->divider[buf][view])->x0 = 0;
         (&h->divider[buf][view])->y0 = 0;
-        (&h->divider[buf][view])->x1 = 320;
+        (&h->divider[buf][view])->x1 = SCREEN_W;
         (&h->divider[buf][view])->y1 = 0;
         (&h->divider[buf][view])->x2 = 0;
         (&h->divider[buf][view])->y2 = 2;
-        (&h->divider[buf][view])->x3 = 320;
+        (&h->divider[buf][view])->x3 = SCREEN_W;
         (&h->divider[buf][view])->y3 = 2;
         AddPrim(ot, &h->divider[buf][view]);
     }
@@ -1739,6 +1761,7 @@ void func_801057B8(Hud *h, s32 view)
     {
         func_80108650(h, ot, view, buf, (TextPrims *)prim, yoff);
     }
+    HUD_SIDE(prim, HUD_RIGHT)
     sel = h->players[view]->weapons.unk41;
     if (h->unk3EE[view] != 0)
     {
@@ -2093,6 +2116,7 @@ void func_801057B8(Hud *h, s32 view)
         func_801675F4(0, 204, yoff + 105, text, (TextPrims *)prim);
         func_80167154(0);
     }
+    HUD_SIDE(prim, HUD_LEFT)
     if (h->players[view]->unk82A != 0)
     {
         (h->unk5374.sprt[buf] + view)->x0 = 54;
@@ -2161,7 +2185,7 @@ void func_801057B8(Hud *h, s32 view)
         {
             sprintf(text, "%d", D_801C34EC->unk12680 / 60);
             fontSetColor(0, 200, 200, 50);
-            func_80167620(0, 160, yoff + 25, text, (TextPrims *)prim);
+            func_80167620(0, AT_MIDDLE(160), yoff + 25, text, (TextPrims *)prim);
         }
     }
 }

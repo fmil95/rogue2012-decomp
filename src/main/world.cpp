@@ -757,6 +757,9 @@ void func_80120288(Game *game)
         break;
     }
     func_80133098();
+#ifdef PLATFORM_PC
+    viewWide(1);
+#endif
     switch (game->unk7D8)
     {
     case 3:
@@ -3996,7 +3999,7 @@ static inline s32 inView8(Car *car, View *view, VECTOR *d)
         far = y - -far;
         x = out.vx;
         x = ABS(x);
-        x = x > far;
+        x = x > WIDER(far);
         if (x)
             return 0;
         far = far * 3 >> 2;

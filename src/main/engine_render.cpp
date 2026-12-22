@@ -29,7 +29,11 @@ LightRec D_801BD3E8[240];
 LightRec D_801BE6A8[240];
 MATRIX D_801BF968[150];
 #endif
+#ifdef PLATFORM_PC
+s32 D_801C0C28[1600]; /* one for each of the matrices */
+#else
 s32 D_801C0C28[1200];
+#endif
 s32 D_801C1EE8[340];
 HdpKindFn D_801C2438[16];
 s32 D_801C3670;
@@ -515,10 +519,10 @@ void func_8016D9A0(s32 a)
     D_801C366C->colors = D_801C0C28;
     D_801C366C->lit = D_801BD3E8;
     D_801C366C->flags = *(s32 *)D_801C3684;
-    D_801C366C->litEnd = &D_801BD3E8[239];
+    D_801C366C->litEnd = &D_801BD3E8[LAST_MODEL];
     D_801C366C->kinds = D_801C2438;
     D_801C366C->root = D_801C38E0;
-    D_801C366C->glowEnd = &D_801BE6A8[239];
+    D_801C366C->glowEnd = &D_801BE6A8[LAST_MODEL];
     D_801C366C->glow = D_801BE6A8;
     D_801C366C->saved = (s32 *)D_801F3568;
     D_801C366C->view = func_801793C0(a);
