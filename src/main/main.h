@@ -533,8 +533,9 @@ typedef struct U2 {
 typedef struct PathNode {
     s32 x, y, z;
     s32 w, h;
-    u8 pad14[0x4C - 0x14];
+    s16 exits[28];  /* 0x14 the point of this node that leads to node i */
     s16 unk4C;
+    s8 via[28];     /* 0x4E the node it goes through, or -1 */
 } PathNode;
 
 typedef struct Rec4 {
@@ -1241,14 +1242,25 @@ typedef struct PrimHead {
     u32 unk3_7 : 1;
 } PrimHead;
 
+typedef struct AnimClip {
+    u8 frames;
+    u8 length; /* in quarter frames */
+    u8 pad2[2];
+    MATRIX m[1]; /* one for each part of each frame */
+} AnimClip;
 typedef struct U1C {
     u8 pad0[8];
     s32 unk8;
     s32 unkC;
-    u8 pad10[3];
+    u8 parts;     /* 0x10 */
+    u8 pad11;
+    u8 clip;      /* 0x12 the one playing, 0xFF for none */
     u8 count;     /* 0x13 */
     s32 unk14;
-    s32 unk18[1];
+    union {
+        s32 unk18[1];  /* offsets until the file is loaded */
+        AnimClip *clips[1];
+    };
 } U1C;
 
 typedef struct U14B {
@@ -1288,7 +1300,8 @@ typedef struct UDEC2 {
     s32 unk0;
     s32 unk4;
     PathStep step;  /* 0x08 */
-    u8 pad20[0x30 - 0x20];
+    u8 pad20[0x24 - 0x20];
+    Vec3 ofs;       /* 0x24 */
     s32 unk30;
     GamePathPt *unk34;
     Car *car;       /* 0x38 */
@@ -3278,7 +3291,7 @@ extern u_long *D_801B39B0[];
 extern char D_800F3C94[];
 void func_80130CCC(TexModel *m);
 void func_80138494(RenderFrame *base, RenderFrame **cur, s32 *l, s32 *r, s32 n, s32 *state);
-void func_8016DA7C(void *f, s32 v);
+void func_8016DA7C(RenderFrame *f, s32 v);
 void func_80150BB8(U17DC *u, s32 side, s32 b, s32 c);
 void func_80148DB0(Player *p);
 void func_80148A00(Player *p, s32 v);
@@ -3699,7 +3712,6 @@ s32 func_801345EC(s32 a0);
 s32 func_801387F0(s32 ev);
 void func_80136EA4(void);
 extern Game D_801CC820;
-extern s32 D_801BD3E8;
 extern U47C D_801DFAB0;
 extern Vec3 D_801CB950;
 extern Vec3 D_801DFF78[4];
@@ -3741,10 +3753,7 @@ typedef struct DebrisDef {
 } DebrisDef;
 extern DebrisDef D_801B439C[];
 extern s32 D_801B447C;
-extern s32 D_801BE6A8;
-extern s32 D_801BF954;
 extern s32 D_801C0C28[];
-extern s32 D_801C1EE8;
 extern s32 D_801C31D4;
 extern char D_801C3478[];
 extern s32 D_801C3504;
@@ -3759,7 +3768,6 @@ extern s32 D_801C35F8[2];
 
 
 extern s32 D_801C360C[2];
-extern s32 D_801C3678;
 extern s32 D_801C3728;
 extern U25A D_801C3FC0[];
 extern s32 D_801CBDE4;
@@ -3767,8 +3775,6 @@ extern s32 D_801DF010;
 extern s32 D_801DF7F0;
 extern s16 D_801E4678[][2];
 extern s16 D_801E46C8[][2];
-extern s32 D_801F3518;
-extern s32 D_801F3568;
 /* the three nearest things that get a shadow */
 typedef struct Near {
     s16 dist;
@@ -3780,8 +3786,49 @@ extern u16 D_801C38E6;
 extern u16 D_801C38E8;
 extern u16 D_801C38EA;
 extern u32 *D_801B39B4;
+/* the scratchpad while the node tree is drawn */
+typedef struct RenderSpad {
+    /* 0x00 */ u32 *polys;     /* the frame's triangles */
+    /* 0x04 */ s32 *stack;
+    /* 0x08 */ u8 pad8[4];
+    /* 0x0C */ s32 *unkC;
+    /* 0x10 */ s32 scene;
+    /* 0x14 */ u16 numGlow;
+    /* 0x16 */ u16 numLit;
+    /* 0x18 */ MATRIX *mats;
+    /* 0x1C */ s32 *colors;
+    /* 0x20 */ LightRec *lit;
+    /* 0x24 */ s32 flags;
+    /* 0x28 */ LightRec *litEnd;
+    /* 0x2C */ HdpKindFn *kinds;
+    /* 0x30 */ Car *root;
+    /* 0x34 */ LightRec *glowEnd;
+    /* 0x38 */ s32 numNear;
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ LightRec *glow;
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ u32 *unk4C;
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ s32 *saved;     /* registers of the walker's caller */
+    /* 0x58 */ View *view;
+    /* 0x5C */ s32 unk5C;
+    /* 0x60 */ DR_MODE plain;  /* the frame's own texture window */
+    /* 0x6C */ union {
+        DR_TPAGE litMode;
+        Car *car[2];        /* [1]: the car being drawn, until the mode takes its place */
+    };
+    /* 0x74 */ u8 pad74[0x88 - 0x74];
+    /* 0x88 */ s32 unk88;
+    /* 0x8C */ u8 pad8C[0xA4 - 0x8C];
+    /* 0xA4 */ DR_TPAGE glowMode;
+} RenderSpad;
+extern LightRec D_801BD3E8[240]; /* triangles with a light of their own */
+extern LightRec D_801BE6A8[240]; /* glowing triangles */
+extern s32 D_801C1EE8[];
+extern s32 D_801F3518[];
+extern LightRec D_801F3568[];
 extern u8 D_801C32D0;
-extern void *D_801C366C;
 s32 __main(void);
 s32 func_800F992C(UDEC *arg0, s32 *arg1);
 /* one of the two cars of a crash: what goes in and how it comes out */
@@ -3826,7 +3873,7 @@ s32 func_8013C958(s32 a, s32 b);
 s32 func_80159C9C(s32 a, s32 *b, u32 c, s32 d);
 s32 func_8016DC60(void);
 s32 func_8016DE54(void);
-s32 func_80179F50(void *a);
+s32 func_80179F50(AnimPlayer *a);
 s32 func_801F54FC(void *a);
 s32 func_801F5864(void *a, void *b, s32 c);
 s32 func_801F5A0C(s32 a, s32 b);
@@ -3838,7 +3885,7 @@ s32 func_801F8F70(s32 a, s32 b, s32 c);
 s32 func_801FA4EC(void *a);
 s32 renderNearPolys(void *a, u32 *b, s32 c);
 s32 strcpy(void *a, void *b);
-s32 func_800FFF7C(void *arg0, Vec3 *arg1, s32 arg2);
+s32 func_800FFF7C(UDEC2 *p, Vec3 *out, s32 want);
 s16 func_8012C64C(Weapons *w, s8 slot);
 /* the ground and the things that belong to it */
 #define IS_GROUND(id) ((id) == 1 || (id) == 1100 || (id) == 1130 || ((id) >= 500 && (id) <= 828))

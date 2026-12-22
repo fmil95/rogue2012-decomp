@@ -1644,7 +1644,31 @@ void gpuStoreImageLine(void *p, s32 x, s32 y, s32 w) {
     DrawSync(0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_a", grutilsUvBounds);
+#define UV_MAX(a, b) ((a) < (b) ? (b) : (a))
+
+/* the box around the texture coordinates of a four-cornered primitive */
+void grutilsUvBounds(u8 *uv, u16 *x0, u16 *y0, u16 *x1, u16 *y1) {
+    s32 right, bottom;
+
+    *x0 = uv[0];
+    *y0 = uv[1];
+    right = uv[0];
+    bottom = uv[1];
+    *x0 = MIN(*x0, uv[4]);
+    *y0 = MIN(*y0, uv[5]);
+    right = UV_MAX(right, uv[4]);
+    bottom = UV_MAX(bottom, uv[5]);
+    *x0 = MIN(*x0, uv[8]);
+    *y0 = MIN(*y0, uv[9]);
+    right = UV_MAX(right, uv[8]);
+    bottom = UV_MAX(bottom, uv[9]);
+    *x0 = MIN(*x0, uv[10]);
+    *y0 = MIN(*y0, uv[11]);
+    right = UV_MAX(right, uv[10]);
+    bottom = UV_MAX(bottom, uv[11]);
+    *x1 = right - *x0;
+    *y1 = bottom - *y0;
+}
 
 static inline s32 spriteSourceClamp(SpriteSource *source, s32 n) {
     if (n >= source->count) {

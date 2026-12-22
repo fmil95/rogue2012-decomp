@@ -9,12 +9,11 @@ s32 D_801C3658;
 s32 D_801C3660;
 s32 D_801C3664;
 s32 D_801C3668;
+RenderSpad *D_801C366C;
 s32 D_801C3670;
 s32 D_801C3674;
-u8 D_801C3684;
-u8 D_801C3685;
-u8 D_801C3686;
-u8 D_801C3687;
+s32 D_801C3678;
+static u8 D_801C3684[4]; /* the renderer also reads the four flags as one word */
 s32 D_801C3888;
 s32 D_801C388C;
 s32 D_801C3890;
@@ -433,17 +432,57 @@ INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016CAD0);
 
 INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016CBA8);
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016CBE0);
+void func_8016CBE0(RenderFrame *f, Car *car, s32 near_) {
+    if (car->obj != 0) {
+        D_801C3654 = D_801C3658;
+        D_801C38DC = (s16)timerGetFrameTicks();
+        func_8016D9A0(func_8017985C());
+        if (D_801C3684[3] == 0) {
+            D_801C3684[1] = 1;
+        }
+        *(s32 *)&D_801C366C->litEnd = D_801C3684[1];
+        if (car->padE[0] == 0) {
+            D_801C3684[1] = 0;
+            return;
+        }
+        D_801C3684[1] = 0;
+        *(s32 *)&D_801C366C->litEnd = 0;
+        D_801C38D8 = D_801C366C->unk3C;
+        SetDrawMode(&D_801C366C->plain, f->draw.dfe, f->draw.dtd, f->draw.tpage, &f->draw.tw);
+        setDrawTPage(&D_801C366C->litMode, f->draw.dfe, f->draw.dtd, 0);
+        D_801C366C->unk4C = D_801BC2B8;
+        D_801C366C->unk88 = 0;
+        D_801C366C->unk40 = 70;
+        if (near_) {
+            ((void (*)(RenderFrame *, LightRec *, s32, MATRIX *, s32 *))func_800F03B8)(f, D_801BD3E8, D_801C38D8, D_801BF968, D_801C0C28);
+            renderNearPolys(f, D_801BC2B8, D_801C366C->numNear);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016CD60);
+void func_8016CD60(Car *cs) {
+    typedef struct { u8 pad[0x16]; u16 lights; } AnimSpad;
+    s32 n;
+
+    D_801C3684[1] = 1;
+    D_801C3684[0] = 1;
+    D_801C3654 = D_801C3658;
+    func_8016D9A0(func_8017985C());
+    ((void (*)(Car *))func_8016EB48)(cs);
+    n = ((AnimSpad *)0x1F800000)->lights;
+    D_801C3684[0] = 0;
+    D_801C3684[1] = 0;
+    D_801C38D8 = n;
+    ((void (*)(LightRec *, s32, MATRIX *, s32 *))func_80166234)(D_801BD3E8, n, D_801BF968, D_801C0C28);
+}
 
 void func_8016CDEC(void) {
     func_801685F8((s32)D_801BC2B8);
     func_8016A390(D_801BC2B8);
     hdpInitKindTable3(D_801C2438);
-    D_801C3685 = 0;
-    D_801C3684 = 0;
-    D_801C3687 = 0;
+    D_801C3684[1] = 0;
+    D_801C3684[0] = 0;
+    D_801C3684[3] = 0;
     D_801C3668 = 0;
     D_801C38E0 = csAlloc();
     animClearList();
@@ -462,15 +501,15 @@ void func_8016CE68(s32 v) {
 }
 
 void func_8016CE78(s32 v) {
-    D_801C3686 = v;
+    D_801C3684[2] = v;
 }
 
 u8 func_8016CE84(void) {
-    return D_801C3686;
+    return D_801C3684[2];
 }
 
 void func_8016CE90(void) {
-    D_801C3687 = 1;
+    D_801C3684[3] = 1;
 }
 
 void animClearList(void) {
@@ -737,9 +776,48 @@ void renderFlipFrame(void) {
     D_801C38DC = (s16)timerGetFrameTicks();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016D9A0);
+void func_8016D9A0(s32 a) {
+    u32 **q;
 
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016DA7C);
+    q = (u32 **)D_801C366C;
+    *q = D_801BC2B8;
+    D_801C366C->stack = D_801C1EE8;
+    D_801C366C->unkC = D_801F3518;
+    D_801C366C->scene = D_801C3654;
+    D_801C366C->mats = D_801BF968;
+    D_801C366C->colors = D_801C0C28;
+    D_801C366C->lit = D_801BD3E8;
+    D_801C366C->flags = *(s32 *)D_801C3684;
+    D_801C366C->litEnd = &D_801BD3E8[239];
+    D_801C366C->kinds = D_801C2438;
+    D_801C366C->root = D_801C38E0;
+    D_801C366C->glowEnd = &D_801BE6A8[239];
+    D_801C366C->glow = D_801BE6A8;
+    D_801C366C->saved = (s32 *)D_801F3568;
+    D_801C366C->view = func_801793C0(a);
+    D_801C366C->car[1] = func_8016415C();
+}
+
+void func_8016DA7C(RenderFrame *f, s32 v) {
+    RenderSpad *spad = (RenderSpad *)0x1F800000;
+
+    func_8016D9A0(v);
+    func_8016DC60();
+    D_801C38D8 = spad->numLit;
+    D_801C3678 = spad->numGlow;
+    setDrawTPage(&D_801C366C->glowMode, f->draw.dfe, f->draw.dtd, 0);
+    D_801C366C->litEnd = D_801F3568;
+    D_801C366C->unk88 = 0;
+    if (spad->numGlow != 0) {
+        ((void (*)(RenderFrame *, LightRec *, s32, MATRIX *, s32 *))func_800F1684)(f, D_801BE6A8, spad->numGlow, D_801BF968, D_801C0C28);
+    }
+    SetDrawMode(&D_801C366C->plain, f->draw.dfe, f->draw.dtd, f->draw.tpage, &f->draw.tw);
+    setDrawTPage(&D_801C366C->litMode, f->draw.dfe, f->draw.dtd, 0);
+    D_801C366C->unk4C = D_801BC2B8;
+    ((void (*)(RenderFrame *, LightRec *, s32, MATRIX *, s32 *))func_800F03B8)(f, D_801BD3E8, D_801C38D8, D_801BF968, D_801C0C28);
+    renderNearPolys(f, D_801BC2B8, D_801C366C->numNear);
+    animUpdateAll();
+}
 
 void func_8016DBFC(s32 v) {
     D_801C3668 = v;

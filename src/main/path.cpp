@@ -244,7 +244,74 @@ void func_800FFB58(UDEC2 *p, s32 a) {
     p->unk64 = 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/path", func_800FFF7C);
+s32 func_800FFF7C(UDEC2 *p, Vec3 *out, s32 want) {
+    GamePathPt *pt = &p->path->pts[p->unk58];
+    s32 dir = pt->node;
+    s32 link, next, i;
+
+    if (p->unk0 == 1 || want == -1) {
+        link = -1;
+        next = -1;
+        dir = -1;
+    } else if (dir == want) {
+        link = -1;
+        next = dir;
+    } else {
+        PathNode *n = p->path->nodes[dir];
+
+        link = n->exits[want];
+        next = n->via[want];
+        if (next == -1) {
+            dir = -1;
+        }
+    }
+    if (link >= 0 && next >= 0) {
+        if (link == p->unk58) {
+            s32 to = pt->link[0];
+
+            for (i = 0; i < pt->unk1E; i++) {
+                s32 l = pt->link[i];
+
+                GamePathPt *q = p->path->pts;
+
+                q += l;
+                if (q->node == next) {
+                    to = l;
+                    dir = next;
+                    if (func_80178A70() & 1) {
+                        break;
+                    }
+                }
+            }
+            link = to;
+        }
+        func_801253C8(out, &p->path->pts[link].pos);
+    } else if (p->unk4 == 1) {
+        func_800FF47C(p->path, out, p->unk60);
+    } else {
+        s32 chase = 0;
+
+        p->unk6B = 1;
+        if (p->unk4 == 3) {
+            chase = p->unk54 >= 14;
+        }
+        if (chase && p->unk6C != 0) {
+            func_801241AC(&p->car->pos, 40, (Car *)p->unk3C, out);
+            if (func_8016FEA4(&p->car->pos, (Vec3 *)p->unk30) > 4000) {
+                VECTOR v, w;
+
+                v.vx = p->ofs.vx;
+                v.vy = p->ofs.vy;
+                v.vz = p->ofs.vz;
+                mathMulTransVec(&((Car *)p->unk3C)->mat, &v, &w);
+                func_80124FC8((Vec3 *)&w, out, out);
+            }
+        } else {
+            func_801253C8(out, (Vec3 *)p->unk30);
+        }
+    }
+    return dir;
+}
 
 s32 func_80100228(UDEC2 *p, Vec3 *pos, s32 i, s32 c) {
     s32 best = 0x7FFFFFFF;

@@ -347,7 +347,117 @@ void func_80140BBC(Camera *cam, GamePath *path) {
     func_80118484(cam);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/camera", func_80140D70);
+static inline s32 cheerQuiet(void) {
+    return func_8017D580(53) <= 0 && func_8017D580(50) <= 0 && func_8017D580(51) <= 0 && func_8017D580(52) <= 0;
+}
+static inline s32 nextVoice(void) {
+    return D_801C34EC->unk12794++;
+}
+static inline void soundSetNext(s32 id) {
+    D_801C31CC.id = id;
+    D_801C31CC.idx = nextVoice();
+}
+static inline s32 cheerDue(Camera *cam) {
+    return cam->unk338 == 0 || cam->unk338 < cam->unk33C - 60;
+}
+static inline s32 isFlying(Camera *cam) {
+    return (u32)(cam->unk334 - 2) < 3 || cam->unk334 == 6;
+}
+static inline Player *focusPlayer(Focus *f) {
+    s32 i;
+
+    if (func_80124A94(D_801C34EC, f->unk18, &i)) {
+        return func_801244FC(D_801C34EC, i);
+    }
+    return 0;
+}
+void func_80140D70(Camera *cam, Vec3 *v, s32 c, s32 d) {
+    s32 hit = 1;
+
+    if (cam->unk334 == 1) {
+        return;
+    }
+    if (d == 29) {
+        cam->unk301 = 1;
+        if (cheerDue(cam)) {
+            cam->unk338 = cam->unk33C = rand() % 1200 + 600;
+            if (cheerQuiet()) {
+                soundSetNext(53);
+                func_8013BDCC(D_801C34F4, 0, 0);
+            }
+            if (cam->unk309 == 0) {
+                cam->unk309 = 1;
+                cam->unk2B8 = 5;
+                cam->unk2AC = 0;
+                cam->unk320->pos.vz += 8;
+            }
+        }
+        if (v != 0) {
+            func_801251C0(v, &cam->unk318);
+        } else {
+            func_801251C0(&cam->unk320->rot, &cam->unk318);
+        }
+        {
+            s32 turn = (rand() & 0x3FF) + 255;
+
+            if (rand() & 1) {
+                cam->unk31C += turn;
+            } else {
+                cam->unk31C -= turn;
+            }
+        }
+        mathBoundSAngle(&cam->unk31C);
+        cam->unk334 = 3;
+        cam->unk27C = func_801426A0(cam);
+        cam->unk284 = cam->unk27C;
+        func_80118484(cam);
+        cam->unk1C = cam->unk31C;
+        cam->unk1E = cam->unk318;
+        cam->unk14 = 800;
+        cam->unk344 = 120;
+        ((u8 *)cam->unk328)[4] = 0;
+        if (cam->unk334 != 6) {
+            if (cam->unk334 != 1) {
+                cam->unk334 = 3;
+            }
+        }
+    } else if (isFlying(cam) && d == 1) {
+        Focus *f = &D_801C34EC->focus;
+
+        if (f->unk14 == d) {
+            Player *p = focusPlayer(f);
+
+            if (p != 0 && func_800FE76C((UDEC *)p)) {
+                cam->unk334 = 1;
+                cam->unk320->unkC = 0;
+                cam->unk330 = p;
+                p->unk82A = 1;
+                p->unk81E = 0;
+                D_801C34EC->unk127DE = 0;
+                hit = 0;
+                D_801C34EC->unk12790 = 0;
+                if ((s8)D_801C34EC->unk12355 == -1) {
+                    func_80125DA4(D_801C34EC);
+                }
+                if (cam->unk330->unk820 != 0) {
+                    soundSetNext(50);
+                    func_8013BDCC(D_801C34F4, 0, 0);
+                } else {
+                    func_8010B62C(&D_801C34EC->unk6220, (cam->unk330->unk7C0 >> 4) + 38, 5);
+                }
+            } else if (cam->unk334 != 4) {
+                if (cheerQuiet()) {
+                    soundSetNext(53);
+                    soundSetPos(&cam->unk320->pos);
+                    func_8013BDCC(D_801C34F4, 0, 0);
+                }
+            }
+        }
+    }
+    if (hit) {
+        func_801168B4(cam, v, 0, d);
+    }
+}
 
 static inline void hudMark(Hud *h, s32 dist, Vec3 *pos, s32 i, s32 on) { func_80108D60(h, dist, pos, i, on); }
 static inline Hud *gameHud(Game *g) { return (Hud *)&g->unk6220; }
