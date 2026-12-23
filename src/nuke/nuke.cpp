@@ -645,8 +645,6 @@ void func_801F6A00(Boss *b)
     }
 }
 
-/* one delay slot and one argument load are scheduled differently */
-#ifdef NON_MATCHING
 void func_801F6C0C(Boss *b)
 {
     Car *car = b->car;
@@ -714,12 +712,13 @@ void func_801F6C0C(Boss *b)
             if (low)
             {
                 b->unk8C = 3;
+                b->unk7F = 0;
             }
             else
             {
                 b->unk8C = 5;
+                b->unk7F = 0;
             }
-            b->unk7F = 0;
             car->rot.vz = func_80176C1C(car->rot.vz, b->unk1C, 5);
             d = car->rot.vz - b->unk1C;
             mathBoundSAngle(&d);
@@ -738,9 +737,6 @@ void func_801F6C0C(Boss *b)
     func_801F70D4(b);
     func_8015A05C(&car->rot, &car->mat);
 }
-#else
-INCLUDE_ASM("asm/nuke/nonmatchings/nuke", func_801F6C0C);
-#endif
 
 void func_801F6F7C(Boss *b)
 {
@@ -2431,8 +2427,6 @@ void func_801FAC24(Tower *t, s32 arg1, s32 dmg, s32 kind)
     }
 }
 
-/* the stack addresses of r, m and v are kept in saved registers instead of being recomputed per use */
-#ifdef NON_MATCHING
 void func_801FADFC(Tower *t)
 {
     Vec3 at;
@@ -2440,7 +2434,6 @@ void func_801FADFC(Tower *t)
     SVECTOR r;
     Vec3 v;
     MATRIX m;
-    s32 rate;
 
     d.vx = t->car->pos.vx;
     d.vy = t->car->pos.vy;
@@ -2482,12 +2475,14 @@ void func_801FADFC(Tower *t)
         func_801254DC(&d, 0, 0x10, 0);
         func_8016F740(&m, &d, &v);
         func_80124FC8(&t->car->pos, &v, &t->car->pos);
-        rate = 0;
         if (t->car->rot.vx < 0x200)
         {
-            rate = 0xB;
+            t->unkA = func_80176CBC(t->unkA, 0xB, 1);
         }
-        t->unkA = func_80176CBC(t->unkA, rate, 1);
+        else
+        {
+            t->unkA = func_80176CBC(t->unkA, 0, 1);
+        }
         t->car->rot.vx += t->unkA;
         t->car->rot.vy += 3;
         func_8015A05C(&t->car->rot, &t->car->mat);
@@ -2552,10 +2547,6 @@ void func_801FADFC(Tower *t)
         t->unk5 = 0;
     }
 }
-#else
-extern const Vec3 D_801F5494 = {0, 0, -250};
-INCLUDE_ASM("asm/nuke/nonmatchings/nuke", func_801FADFC);
-#endif
 
 /* the blast doors */
 

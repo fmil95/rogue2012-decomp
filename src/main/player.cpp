@@ -95,7 +95,6 @@ void func_80142918(UDEC *a)
     }
 }
 
-#ifdef NON_MATCHING
 /* the figures of each vehicle: speed, weight, size, wheels, guns */
 void func_80142AF8(Player *p)
 {
@@ -608,7 +607,7 @@ void func_80142AF8(Player *p)
             p->unk16A = 68;
             p->unk16E = 8;
             p->unk172 = 8U;
-            p->unk174 = (u8)-8;
+            p->unk174 = -8;
             p->unk170 = 8;
             p->unk166 = 67;
             p->unk168 = -67;
@@ -826,9 +825,6 @@ void func_80142AF8(Player *p)
     p->unk156 = 15;
     p->unk15C = 100;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/player", func_80142AF8);
-#endif
 
 void func_80144150(Player *p)
 {
@@ -1586,14 +1582,20 @@ s32 func_80145FDC(Player *p)
     return r;
 }
 
+/* only one branch differs: the first `off > 1536` test jumps to the second one instead of past it */
 #ifdef NON_MATCHING
 void func_80146040(Player *a)
 {
     s32 d;
-    s32 off, slow, turn;
+    s32 off, slow, turn, rate;
 
-    if (a->unkF4 == 0 || a->unk7A4 < a->unkC4 * 2)
+    if (a->unkF4 == 0)
     {
+        goto stop;
+    }
+    if (a->unk7A4 < a->unkC4 * 2)
+    {
+    stop:
         a->unk86 = 0;
     }
     else if (a->unk91 != 0)
@@ -1614,6 +1616,10 @@ void func_80146040(Player *a)
             a->unk208.vy = -a->unk208.vy;
             a->unk1FC.vz += 2048;
             mathBoundAngle(&a->unk1FC.vz);
+        }
+        else
+        {
+            slow = 0;
         }
         if (off > 1536)
         {
@@ -1641,11 +1647,11 @@ void func_80146040(Player *a)
             slow = a->unkEC * off / 1422;
             if (func_80145FDC(a) != 0)
             {
-                turn = 0;
+                rate = 0;
             }
             else if (off < 227)
             {
-                turn = a->unk7D4 * 5;
+                rate = a->unk7D4 * 5;
             }
             else
             {
@@ -1653,24 +1659,20 @@ void func_80146040(Player *a)
 
                 if (loose)
                 {
-                    turn = a->unk7D4;
+                    rate = a->unk7D4;
                 }
                 else
                 {
-                    turn = a->unk7D4 * 3;
+                    rate = a->unk7D4 * 3;
                 }
             }
-            turn = (turn << 12) / 360;
+            turn = (rate << 12) / 360;
             if (a->unkAA != 0)
             {
+                turn *= 2;
                 if (a->unkAC != 0)
                 {
-                    turn *= 2;
                     turn += turn >> 1;
-                }
-                else
-                {
-                    turn *= 2;
                 }
             }
             if (a->unkF4 > 0 && a->unkF4 < 100)
@@ -1708,7 +1710,8 @@ void func_80146040(Player *a)
         }
         if (a->unk537 != 0)
         {
-            s32 e = ABS(a->unk450 - a->unk1F8);
+            s32 far = a->unk450 - a->unk1F8;
+            s32 e = ABS(far);
 
             if (e > 341)
             {

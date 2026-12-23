@@ -256,7 +256,6 @@ void hdpTestSphereBands(HdpBands *node, HdpProbe *pr)
     }
 }
 
-#ifdef NON_MATCHING
 s32 func_801784A8(PlaneBox *b, Vec3 *pos)
 {
     VECTOR d;
@@ -265,38 +264,38 @@ s32 func_801784A8(PlaneBox *b, Vec3 *pos)
     mathMulVec(&b->mat[0], (VECTOR *)pos, &d);
     if (!(in = b->mat[0].t[0] + d.vx > 0 && b->mat[0].t[1] + d.vy > 0 && b->mat[0].t[2] + d.vz > 0))
     {
-        return 0;
+        goto no;
     }
     if (b->count < 4)
     {
-        return 1;
+        goto yes;
     }
     mathMulVec(b->mat + 1, (VECTOR *)pos, &d);
     if (b->mat[1].t[0] + d.vx <= 0)
     {
-        return 0;
+        goto no;
     }
     if (b->count < 5)
     {
-        return 1;
+        goto yes;
     }
     if (b->mat[1].t[1] + d.vy <= 0)
     {
-        return 0;
+        goto no;
     }
     if (b->count < 6)
     {
-        return 1;
+        goto yes;
     }
     if (b->mat[1].t[2] + d.vz <= 0)
     {
-        return 0;
+        goto no;
     }
+yes:
     return 1;
+no:
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/engine_b", func_801784A8);
-#endif
 
 void func_801785C4(HdpWork *w, u32 type, s32 b)
 {

@@ -211,14 +211,19 @@ void func_8016B614(void)
     }
 }
 
-#ifdef NON_MATCHING
 u8 func_8016B6DC(s32 button, s32 v)
 {
+    PadRec *p;
+
     if (v == 5)
     {
         s32 either = 0;
 
-        if (func_8016B6DC(button, 0) || func_8016B6DC(button, 1))
+        if (func_8016B6DC(button, 0))
+        {
+            either = 1;
+        }
+        else if (func_8016B6DC(button, 1))
         {
             either = 1;
         }
@@ -245,8 +250,13 @@ u8 func_8016B6DC(s32 button, s32 v)
             return 0;
         }
         analog = 0;
-        if (func_8016BDC0(v) == 5 || func_8016BDC0(v) == 7)
+        if (func_8016BDC0(v) == 5)
         {
+            goto set;
+        }
+        if (func_8016BDC0(v) == 7)
+        {
+        set:
             analog = 1;
         }
         if (analog)
@@ -291,10 +301,10 @@ u8 func_8016B6DC(s32 button, s32 v)
         }
         if (k >= 0)
         {
+            s32 i = 0;
             s32 look = 1;
-            s32 i;
 
-            for (i = 0; i < 8 && look; i++)
+            for (; i < 8 && look; i++)
             {
                 if (D_801F3208[v][i] == k)
                 {
@@ -304,11 +314,12 @@ u8 func_8016B6DC(s32 button, s32 v)
             }
         }
     }
-    if (D_801BC218[v].b[0])
+    p = &D_801BC218[v];
+    if (p->b[0])
     {
         return 0;
     }
-    if (~(D_801BC218[v].b[2] << 8 | D_801BC218[v].b[3]) & button)
+    if (~(p->b[2] << 8 | p->b[3]) & button)
     {
         if (D_801C38B8 == 0)
         {
@@ -318,11 +329,8 @@ u8 func_8016B6DC(s32 button, s32 v)
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/engine_anim", func_8016B6DC);
-#endif
 
-s32 func_8016B9B8(s32 button, s16 pad)
+s32 func_8016B9B8(s32 button, s32 pad)
 {
     s32 r = 0;
     s32 rx = 128 - func_8016BE78(2, pad);

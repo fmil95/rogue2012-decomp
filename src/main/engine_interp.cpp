@@ -75,8 +75,14 @@ void func_80176DCC(void)
     D_801C38F0 = 0;
 }
 
+/* only the registers differ: s and den swap v1/a0 */
 #ifdef NON_MATCHING
-static inline InterpState *interpNext(void) { return &D_801F4D08[D_801C38F0]; }
+static inline InterpState *interpNext(void)
+{
+    InterpState *s = D_801F4D08;
+
+    return s + D_801C38F0;
+}
 static inline void interpBegin(InterpState *s, InterpVal *q, s32 v)
 {
     s32 num, den;

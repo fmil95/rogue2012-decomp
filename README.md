@@ -78,8 +78,8 @@ file (splat subsegments `.rodata`/`cpp`/`.data`); calls to main-executable C lib
 | `AIRPORT.BIN` | 29/29 | |
 | `SOCAL.BIN` | 38/38 | |
 | `MEMC.BIN` | 27/29 | `func_801F5864`, `func_801F725C` (save and load screens; C drafts under `NON_MATCHING`) |
-| `DC.BIN` | 53/54 | `func_801F7104` (C draft under `NON_MATCHING`) |
-| `NUKE.BIN` | 39/42 | `func_801F6C0C`, `func_801F99A0`, `func_801FADFC` (C drafts under `NON_MATCHING`) |
+| `DC.BIN` | 54/54 | |
+| `NUKE.BIN` | 41/42 | `func_801F99A0` (C draft under `NON_MATCHING`) |
 
 **`SLUS_006.43`** is split per function (`src/main/*.cpp`; `INCLUDE_ASM` for the ones that do not match) along the layout found by the
 Tokatta007 Rogue Trip decomp: two words at `800EFA20`, code to `800F27B0`, a rodata island (jump tables, then strings)
