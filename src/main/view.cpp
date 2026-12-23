@@ -1,4 +1,7 @@
 #include "view.h"
+#ifdef PLATFORM_PC
+#include "game_mode.h"
+#endif
 #include "engine_a.h"
 
 extern "C"
@@ -71,16 +74,17 @@ typedef struct HudPlace
     u_long list;
     DR_OFFSET back;
 } HudPlace;
-static HudPlace hud_places[2][HUD_SIDES];
+static HudPlace hud_places[2][2][HUD_SIDES];
 static u_long *hud_list[HUD_SIDES];
 
 void rtHudBegin(RenderFrame *f, s32 view)
 {
+    s32 buf = f != func_80132ED4(); /* the other one may be being drawn */
     s32 i;
 
     for (i = 0; i < HUD_SIDES; i++)
     {
-        HudPlace *p = &hud_places[view][i];
+        HudPlace *p = &hud_places[buf][view][i];
         s32 dx = i == HUD_RIGHT ? rt_wide_extra : i == HUD_TOP ? SCREEN_W / 2 - 202 : 0;
         u_short to[2];
 
