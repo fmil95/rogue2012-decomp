@@ -189,7 +189,7 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
 #endif
         SPAD->flags = *(s32 *)&model->otz;
 #ifdef PLATFORM_PC
-        const int *least = model->otz == 0 && psx_exact_enabled() ? rtArch(model, SPAD->shift) : 0;
+        s32 order = model->otz == 0 && psx_exact_enabled() ? rtOrderStart(model, SPAD->shift) : 0;
 #endif
         SPAD->norms = model->norms;
         verts = model->verts;
@@ -444,9 +444,9 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 r->packet = p;
                 r->otz = SPAD->otz != 0 ? SPAD->otz : otz;
 #ifdef PLATFORM_PC
-                if (least != 0)
+                if (order != 0)
                 {
-                    r->otz = max2(otz, least[model->numPolys - n]);
+                    r->otz = rtOrder(model->numPolys - n, otz);
                 }
 #endif
                 SPAD->near_ = r + 1;
@@ -464,9 +464,9 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 otz = SPAD->otz;
             }
 #ifdef PLATFORM_PC
-            if (least != 0)
+            if (order != 0)
             {
-                otz = max2(otz, least[model->numPolys - n]);
+                otz = rtOrder(model->numPolys - n, otz);
             }
 #endif
             ot = &SPAD->ot[otz];

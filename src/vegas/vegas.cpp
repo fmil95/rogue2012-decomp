@@ -705,6 +705,10 @@ void func_801F6DA0(Slot *s)
             func_80164F34(s->car->obj, &s->car->pos, &r, 100, 200);
             s->car->unkC = 0;
             s->car = 0;
+#ifdef PLATFORM_PC
+            /* it is gone: the PS1 went on to move what is at address 0 */
+            return;
+#endif
         }
         if (s->unkA == 0x97)
         {
