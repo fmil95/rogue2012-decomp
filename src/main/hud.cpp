@@ -10,6 +10,9 @@
 #include "timer.h"
 #include "view.h"
 #include "world.h"
+#ifdef PLATFORM_PC
+#include "rt_tween.h"
+#endif
 
 extern "C"
 {
@@ -1627,7 +1630,13 @@ void func_80103CE4(Hud *h, s32 view)
                         func_8012552C(&D_801C34EC->unk12208[D_801C34EC->unk12355], (Vec3 *)&scr, view);
                         if (scr.vz > 800)
                         {
+#ifdef PLATFORM_PC
+                            u8 *text = db->prim;
+#endif
                             func_80167620(1, scr.vx, scr.vy - 21, "Photo Op", db);
+#ifdef PLATFORM_PC
+                            rtTweenLabel(LABEL_PHOTO, view, &D_801C34EC->unk12208[D_801C34EC->unk12355], (Vec3 *)&scr, text, db->prim - text);
+#endif
                         }
                     }
                 }
@@ -1663,12 +1672,21 @@ void func_80103CE4(Hud *h, s32 view)
                 if (scr.vz > 80)
                 {
                     AddPrim(ot, &h->arrow[bi][view]);
+#ifdef PLATFORM_PC
+                    rtTweenLabel(LABEL_TOURIST_ARROW, view, (Vec3 *)&pos, (Vec3 *)&scr, &h->arrow[bi][view], sizeof(h->arrow[bi][view]));
+#endif
                 }
                 if (D_801C34EC->unk12688 == 0)
                 {
                     if (func_80178A70() < 3000 && scr.vz > 800)
                     {
+#ifdef PLATFORM_PC
+                        u8 *text = db->prim;
+#endif
                         func_80167620(1, scr.vx, scr.vy - 21, "Tourist", db);
+#ifdef PLATFORM_PC
+                        rtTweenLabel(LABEL_TOURIST, view, (Vec3 *)&pos, (Vec3 *)&scr, text, db->prim - text);
+#endif
                     }
                 }
             }
