@@ -188,6 +188,9 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
         psx_exact_scale(model->otz != 0 ? 0 : 1 + rec->shift + (rec->len & REC_OTHER_SIDE ? PSX_EXACT_BEHIND : 0));
 #endif
         SPAD->flags = *(s32 *)&model->otz;
+#ifdef PLATFORM_PC
+        const int *least = model->otz == 0 && psx_exact_enabled() ? rtArch(model, SPAD->shift) : 0;
+#endif
         SPAD->norms = model->norms;
         verts = model->verts;
         poly = model->polys;
@@ -440,6 +443,12 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 r->poly = poly;
                 r->packet = p;
                 r->otz = SPAD->otz != 0 ? SPAD->otz : otz;
+#ifdef PLATFORM_PC
+                if (least != 0)
+                {
+                    r->otz = max2(otz, least[model->numPolys - n]);
+                }
+#endif
                 SPAD->near_ = r + 1;
                 if (SPAD->numNear >= 70)
                 {
@@ -454,6 +463,12 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
             {
                 otz = SPAD->otz;
             }
+#ifdef PLATFORM_PC
+            if (least != 0)
+            {
+                otz = max2(otz, least[model->numPolys - n]);
+            }
+#endif
             ot = &SPAD->ot[otz];
             q = p + PRIM_LEN(flags) + 1;
             if (flags & PRIM_WINDOW)
