@@ -34,12 +34,12 @@ LightRec D_801BE6A8[240];
 MATRIX D_801BF968[150];
 #endif
 #ifdef PLATFORM_PC
-s32 D_801C0C28[256 * 8]; /* one for each of the matrices */
+s32 D_801C0C28[RENDER_MATRICES * 8]; /* one for each of the matrices */
 #else
 s32 D_801C0C28[1200];
 #endif
 #ifdef PLATFORM_PC
-s32 D_801C1EE8[256 * 2]; /* and a pair of pointers for each */
+s32 D_801C1EE8[RENDER_MATRICES * 2]; /* and a pair of pointers for each */
 #else
 s32 D_801C1EE8[340];
 #endif

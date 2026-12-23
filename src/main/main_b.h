@@ -51,12 +51,19 @@ typedef struct ModelLight
 } ModelLight;
 
 /* what to draw: two, five or six words */
+#ifdef PLATFORM_PC
+#define REC_OTHER_SIDE 0x100 /* in `len`: it is on the side of a place (NodeSplit) that the camera is not on */
+#endif
 typedef struct ModelRec
 {
     /* 0x00 */ PolyModel *model;
     /* 0x04 */ u16 len;       /* bit 2: has a place, bit 1: has a light */
+#ifdef PLATFORM_PC
+    /* 0x06 */ u16 shift : 4, matrix : 12;
+#else
     /* 0x06 */ u8 shift;
     /* 0x07 */ u8 matrix;
+#endif
     /* 0x08 */ Vec3 pos;
     /* 0x14 */ ModelLight *light;
 } ModelRec;
@@ -136,7 +143,11 @@ typedef struct MeshPoint
         struct
         {
             u16 uv;
+#ifdef PLATFORM_PC
+            u16 z; /* as the GTE has it. In full detail there are grids so far that it was negative, and not drawn */
+#else
             s16 z;
+#endif
         } w;
         struct
         {

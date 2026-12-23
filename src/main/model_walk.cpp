@@ -23,6 +23,15 @@
 extern "C"
 {
 
+#ifdef PLATFORM_PC
+/* what the node being walked has of these (WalkEntry) */
+static struct WalkSide *walkSide;
+static float walkPlace[3], walkRadius;
+static s32 walkPlaced;
+static s32 walkWorld; /* the level, not a car or another object: a car can have a split too */
+static s32 walkOther; /* REC_OTHER_SIDE for the model being added, or 0 */
+#endif
+
 static inline void push(WalkStack *st, WalkNode *node, Vec3 *pos, u32 tag)
 {
     if (st->n < WALK_DEPTH)
@@ -34,6 +43,12 @@ static inline void push(WalkStack *st, WalkNode *node, Vec3 *pos, u32 tag)
         st->e[st->n].part[0] = rt_tween_part[0];
         st->e[st->n].part[1] = rt_tween_part[1];
         st->e[st->n].part[2] = rt_tween_part[2];
+        st->e[st->n].side = walkSide;
+        st->e[st->n].place[0] = walkPlace[0];
+        st->e[st->n].place[1] = walkPlace[1];
+        st->e[st->n].place[2] = walkPlace[2];
+        st->e[st->n].radius = walkRadius;
+        st->e[st->n].placed = walkPlaced;
 #endif
         st->n++;
     }
@@ -166,6 +181,24 @@ static WalkNode *splitSide(NodeSplit *node, Vec3 *pos)
     } while (--n > 0);
     return node->out;
 }
+
+#ifdef PLATFORM_PC
+static s32 insideSplit(NodeSplit *node, Vec3 *pos)
+{
+    s32 n = NODE_COUNT(node->head);
+    HullSet *h = node->hulls;
+
+    do
+    {
+        if (insideHull(h->block, h->n, pos, 0))
+        {
+            return 1;
+        }
+        h = (HullSet *)((u8 *)h->block + h->size);
+    } while (--n > 0);
+    return 0;
+}
+#endif
 
 /* push the detail that suits a distance */
 static inline void pushDetail(WalkStack *st, NodeDetail *node, u32 dist, Vec3 *pos, u32 tag)
@@ -798,7 +831,11 @@ static s32 *addModel(s32 *rec, WalkNode *node, Vec3 *pos, u32 tag, LastModel *la
             len = 6;
         }
     }
+#ifdef PLATFORM_PC
+    rec[1] = (tag & 0xFFFF0000) | walkOther | len;
+#else
     rec[1] = (tag & 0xFFFF0000) | len;
+#endif
     (*count)++;
     return rec + len;
 }
@@ -806,14 +843,196 @@ static s32 *addModel(s32 *rec, WalkNode *node, Vec3 *pos, u32 tag, LastModel *la
 /* a new number for what is below a node that moves */
 static inline u32 movedTag(u32 shift, u32 matrix)
 {
-    return ++WALK3->moves | shift << 16 | (matrix & 0xFF) << 24;
+    return ++WALK3->moves | TAG3_MOVED(shift, matrix);
 }
+
+#ifdef PLATFORM_PC
+/* A place that has an inside is one of two trees: the one for a camera in it, or the one for a camera
+ * elsewhere. Each has what the PS1 had time for, so from the outside a room looks empty until one is in it.
+ * In full detail both are drawn, as what a wall hides is left out by depth. Each has a rough copy of some
+ * of the other place too, so what is drawn of it is only what stands on its side, once. */
+typedef struct WalkSide
+{
+    struct WalkSide *up; /* the one that this split is in */
+    NodeSplit *split;
+    s32 in;              /* which side */
+    s32 camera;          /* is the camera there? */
+    Vec3 pos;            /* the split's, as in WalkEntry */
+    s32 shift, matrix;
+} WalkSide;
+#define MAX_SIDES 256
+static WalkSide walkSides[MAX_SIDES];
+static s32 numSides;
+
+/* where a point is from the camera, in the level's units */
+static void setPlace(Vec3 *pos, u32 tag, float *place)
+{
+    s16(*m)[3] = WALK3->matrix[TAG3_MATRIX(tag)].view->m;
+    float unit = 1.0f / (1 << TAG3_SHIFT(tag)) / 4096;
+    s32 i;
+
+    for (i = 0; i < 3; i++)
+    {
+        place[i] = ((float)m[i][0] * pos->vx + (float)m[i][1] * pos->vy + (float)m[i][2] * pos->vz) * unit;
+    }
+}
+
+/* how far a sphere is inside a split's hulls: 2 all of it, 1 its middle, -1 a part, -2 none */
+static s32 placeInside(WalkSide *s, float *place, float radius)
+{
+    s16(*m)[3] = WALK3->matrix[s->matrix].view->m;
+    float v[3], d[3], unit = 4096.0f * (1 << s->shift);
+    s32 i, n, result = -2;
+    HullSet *h = s->split->hulls;
+
+    for (i = 0; i < 3; i++)
+    {
+        d[i] = place[i] / ((float)m[i][0] * m[i][0] + (float)m[i][1] * m[i][1] + (float)m[i][2] * m[i][2]);
+    }
+    for (i = 0; i < 3; i++)
+    {
+        v[i] = (m[0][i] * d[0] + m[1][i] * d[1] + m[2][i] * d[2]) * unit;
+    }
+    v[0] -= s->pos.vx;
+    v[1] -= s->pos.vy;
+    v[2] -= s->pos.vz;
+    radius *= 1 << s->shift;
+    for (n = NODE_COUNT(s->split->head); n > 0; n--)
+    {
+        float least = 1e9f;
+        s32 is;
+
+        for (i = 0; i < h->n; i++)
+        {
+            HullBlock *b = &h->block[i / 3];
+            s16 *r = b->m[i % 3];
+            float dist = (r[0] * v[0] + r[1] * v[1] + r[2] * v[2]) / 4096 + (&b->d.vx)[i % 3];
+
+            if (dist < least)
+            {
+                least = dist;
+            }
+        }
+        is = least > radius ? 2 : least > 0 ? 1 : least > -radius ? -1 : -2;
+        if (is > result)
+        {
+            result = is;
+        }
+        h = (HullSet *)((u8 *)h->block + h->size);
+    }
+    return result;
+}
+
+/* Is something of a side to be drawn? Of the camera's own, all but what is wholly in the other place. */
+static s32 onItsSide(float *place, float radius, s32 placed)
+{
+    WalkSide *s;
+
+    for (s = walkSide; s != 0; s = s->up)
+    {
+        s32 in;
+
+        if (!placed)
+        {
+            if (!s->camera)
+            {
+                return 0;
+            }
+            continue;
+        }
+        in = s->in ? placeInside(s, place, radius) : -placeInside(s, place, radius);
+        if (s->camera ? in == -2 : in < 0)
+        {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* Is its inside all that is above some height? That is no room, but a place that cannot be seen from the
+ * other (the moon over Area 51) */
+static s32 otherLevel(NodeSplit *s)
+{
+    return NODE_COUNT(s->head) <= 1 && s->hulls[0].n == 1 && s->hulls[0].block[0].m[0][2] > 4000;
+}
+
+static void pushSide(WalkStack *st, NodeSplit *split, s32 in, s32 camera, Vec3 *pos, u32 tag)
+{
+    WalkNode *node = in ? split->in : split->out;
+    WalkSide *up = walkSide;
+
+    if (node == 0)
+    {
+        return;
+    }
+    if (numSides < MAX_SIDES)
+    {
+        WalkSide *s = &walkSides[numSides++];
+
+        s->up = up;
+        s->split = split;
+        s->in = in;
+        s->camera = camera;
+        s->pos = *pos;
+        s->shift = TAG3_SHIFT(tag);
+        s->matrix = TAG3_MATRIX(tag);
+        walkSide = s;
+    }
+    else if (!camera)
+    {
+        return;
+    }
+    push(st, node, pos, tag);
+    walkSide = up;
+}
+
+#define SEEN_SLOTS 8192
+static struct
+{
+    u32 picture, hash;
+} seenModels[SEEN_SLOTS];
+static u32 seenPicture = 1, seenCount;
+
+static s32 seenBefore(WalkNode *node, Vec3 *pos, u32 tag)
+{
+    const u32 *m = (const u32 *)WALK3->matrix[TAG3_MATRIX(tag)].view;
+    u32 h = ((u32)((PolyModel *)node)->verts * 31 + (u32)((PolyModel *)node)->polys) * 31 + TAG3_SHIFT(tag);
+    u32 i;
+
+    h = (h ^ pos->vx) * 0x9E3779B1;
+    h = (h ^ h >> 15 ^ pos->vy) * 0x85EBCA77;
+    h = (h ^ h >> 13 ^ pos->vz) * 0xC2B2AE3D;
+    for (i = 0; i < 5; i++)
+    {
+        h = (h ^ h >> 15 ^ m[i]) * 0x9E3779B1;
+    }
+    h ^= h >> 16;
+    for (i = h; seenModels[i % SEEN_SLOTS].picture == seenPicture; i++)
+    {
+        if (seenModels[i % SEEN_SLOTS].hash == h)
+        {
+            return 1;
+        }
+    }
+    if (seenCount < SEEN_SLOTS / 2)
+    {
+        seenCount++;
+        seenModels[i % SEEN_SLOTS].picture = seenPicture;
+        seenModels[i % SEEN_SLOTS].hash = h;
+    }
+    return 0;
+}
+#endif
 
 static void walkDraw(DrawWalk *w)
 {
+#ifdef PLATFORM_PC
+    walkSide = 0;
+    walkPlaced = 0;
+#endif
     WalkStack st;
     WalkNode *node = w->node;
-    u32 tag = WALK3->matrices << 24 | WALK3->shift << 16 | WALK3->moves;
+    u32 tag = TAG3_MOVED(WALK3->shift, WALK3->matrices) | WALK3->moves;
     Vec3 d;
 
     st.n = 0;
@@ -837,6 +1056,40 @@ static void walkDraw(DrawWalk *w)
                     break;
                 }
             }
+#ifdef PLATFORM_PC
+            walkOther = 0;
+            if (walkSide != 0)
+            {
+                float place[3];
+                WalkSide *side;
+                s32 own = !(m->flags & 1);
+                s32 back = ((PolyModel *)node)->otz != 0; /* the sky, or on it: each side has its own */
+
+                if (own)
+                {
+                    add(&w->pos, &m->center, &d);
+                    setPlace(&d, tag, place);
+                }
+                if (!onItsSide(own ? place : walkPlace, own ? (float)m->radius / (1 << TAG3_SHIFT(tag)) : walkRadius,
+                               (own | walkPlaced) && !back) ||
+                    seenBefore(node, &w->pos, tag))
+                {
+                    break;
+                }
+                for (side = walkSide; side != 0; side = side->up)
+                {
+                    if (!side->camera)
+                    {
+                        walkOther = REC_OTHER_SIDE;
+                    }
+                }
+                /* above the hall in Eternal Acres: it sticks out of the hill */
+                if (walkOther && own && m->radius == 928 && m->center.vx == 16949 && m->center.vy == -3981)
+                {
+                    break;
+                }
+            }
+#endif
             if (NODE_KIND(head) == NODE_MODEL)
             {
                 if (w->lit < WALK3->litEnd)
@@ -869,6 +1122,15 @@ static void walkDraw(DrawWalk *w)
                     break;
                 }
             }
+#ifdef PLATFORM_PC
+            if (walkSide != 0 && !(g->flags & GROUP_ALWAYS))
+            {
+                add(&w->pos, &g->center, &d);
+                setPlace(&d, tag, walkPlace);
+                walkRadius = (float)g->radius / (1 << TAG3_SHIFT(tag));
+                walkPlaced = 1;
+            }
+#endif
             pushAll(&st, g->child, n, &w->pos, tag);
             break;
         }
@@ -960,6 +1222,16 @@ static void walkDraw(DrawWalk *w)
                 d.vx = -w->pos.vx;
                 d.vy = -w->pos.vy;
                 d.vz = -w->pos.vz;
+#ifdef PLATFORM_PC
+                if (WALK3->fullDetail && walkWorld && !otherLevel(s))
+                {
+                    s32 in = insideSplit(s, &d);
+
+                    pushSide(&st, s, !in, 0, &w->pos, tag);
+                    pushSide(&st, s, in, 1, &w->pos, tag);
+                    break;
+                }
+#endif
                 side = splitSide(s, &d);
                 if (side != 0)
                 {
@@ -1007,6 +1279,12 @@ static void walkDraw(DrawWalk *w)
         rt_tween_part[0] = st.e[st.n].part[0];
         rt_tween_part[1] = st.e[st.n].part[1];
         rt_tween_part[2] = st.e[st.n].part[2];
+        walkSide = st.e[st.n].side;
+        walkPlace[0] = st.e[st.n].place[0];
+        walkPlace[1] = st.e[st.n].place[1];
+        walkPlace[2] = st.e[st.n].place[2];
+        walkRadius = st.e[st.n].radius;
+        walkPlaced = st.e[st.n].placed;
 #endif
     }
 }
@@ -1056,6 +1334,11 @@ static inline void startLists(DrawWalk *w)
     WALK3->lastLit.node = WALK3->lastLit.matrix = 0xFFFF;
     WALK3->lastGlow.node = WALK3->lastGlow.matrix = 0xFFFF;
     WALK3->numGlow = WALK3->numLit = 0;
+#ifdef PLATFORM_PC
+    numSides = 0;
+    seenCount = 0;
+    seenPicture++;
+#endif
     w->lit = WALK3->lit;
     w->glow = WALK3->glow;
     WALK3->matrices = 0;
@@ -1094,8 +1377,12 @@ void func_8016DC60(void)
         {
             rtTweenCamera(&w.pos);
         }
+        walkWorld = 1;
 #endif
         walkDraw(&w);
+#ifdef PLATFORM_PC
+        walkWorld = 0;
+#endif
         if (view->car != 0)
         {
             WALK3->moves++;

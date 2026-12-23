@@ -58,7 +58,7 @@ typedef struct RenderLists
     u32 nearby[1100];
     LightRec models[4000]; /* 240 on the PS1: a wider view has more in it, and full detail much more */
     LightRec glows[4000];
-    MATRIX mats[256];
+    MATRIX mats[RENDER_MATRICES];
 } RenderLists;
 extern RenderLists rt_render_lists;
 #define D_801BC2B8 rt_render_lists.nearby

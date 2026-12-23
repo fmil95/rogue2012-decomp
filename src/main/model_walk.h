@@ -295,6 +295,9 @@ typedef struct WalkEntry
     u32 tag;
 #ifdef PLATFORM_PC
     float part[3]; /* the rest of pos (rt_tween.h) */
+    struct WalkSide *side; /* of a place with an inside, or 0 */
+    float place[3], radius; /* the group that it is in, from the camera, when `placed` */
+    s32 placed;
 #endif
 } WalkEntry;
 
@@ -317,12 +320,17 @@ typedef struct WalkStack
 /* its tag: bits 0-15 the number of the node that moved it, 16-23 the shift of the coordinates,
  * 24-31 its matrix */
 #define TAG3_NODE(t)   ((t) & 0xFFFF)
-#define TAG3_SHIFT(t)  ((t) >> 16 & 0xFF)
-#define TAG3_MATRIX(t) ((t) >> 24)
 #ifdef PLATFORM_PC
-#define MAX_MATRICES   254 /* as many as fit in a tag */
+/* more matrices than 8 bits can tell apart: 4 bits for the shift, 12 for them (as in ModelRec) */
+#define TAG3_SHIFT(t)        ((t) >> 16 & 0xF)
+#define TAG3_MATRIX(t)       ((t) >> 20)
+#define TAG3_MOVED(shift, m) ((shift) << 16 | (u32)(m) << 20)
+#define MAX_MATRICES         (RENDER_MATRICES - 2)
 #else
-#define MAX_MATRICES   198
+#define TAG3_SHIFT(t)        ((t) >> 16 & 0xFF)
+#define TAG3_MATRIX(t)       ((t) >> 24)
+#define TAG3_MOVED(shift, m) ((shift) << 16 | ((m) & 0xFF) << 24)
+#define MAX_MATRICES         198
 #endif
 
 /* where a walk is; it goes on from one object to the next */

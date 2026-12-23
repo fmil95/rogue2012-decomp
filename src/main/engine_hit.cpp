@@ -513,7 +513,11 @@ void func_80166234(LightRec *r, s32 n, MATRIX *m)
             D_801C3878->ent[i].unk10 = p->unk6;
             mathMulVec(&m[p->unk7], &v, (VECTOR *)&D_801C3878->ent[i].dir);
         }
+#ifdef PLATFORM_PC
+        p = (LightRec *)((s32 *)p + (p->len & 0xFF));
+#else
         p = (LightRec *)((s32 *)p + p->len);
+#endif
     }
 }
 

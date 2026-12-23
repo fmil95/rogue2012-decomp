@@ -35,7 +35,11 @@ s32 D_80180920[27] = {
     (s32) "SPECIAL", (s32) "STINGERS", (s32) "BLASTER", (s32) "STALKER", (s32) "SCORCHER", (s32) "METEOR",
     (s32) "EJECTOR", (s32) "REMOTE", (s32) "PROWLER"};
 
+#ifdef PLATFORM_PC
+char *D_8018098C[110] = {
+#else
 char *D_8018098C[108] = {
+#endif
     " ",
     "1 Auto Merc Left",
     "2 Auto Mercs Left",
@@ -143,7 +147,13 @@ char *D_8018098C[108] = {
     "Goliath on the Loose!",
     "Mega Guns Mode!",
     "Hornet's Nest Mode!",
-    "Fire and Brimstone Mode!"};
+    "Fire and Brimstone Mode!"
+#ifdef PLATFORM_PC
+    ,
+    "YOU NEED 1000 CASH.", /* 108 */
+    "YOU NEED 2000 CASH."
+#endif
+};
 
 static U14 D_801C3FA8;
 

@@ -5302,6 +5302,12 @@ void func_8012A5F0(Weapons *w)
                         w->unk33 = 0;
                         weaponBought((U17DC *)D_801C34EC->unk496C, w);
                     }
+#ifdef PLATFORM_PC
+                    else if (w->owner->unk820 != 0 && rt_upgrade_cash_message())
+                    {
+                        func_8010B62C(&D_801C34EC->unk6220, 109, 0);
+                    }
+#endif
                 }
                 else if (w->owner->score >= 1000)
                 {
@@ -5316,6 +5322,12 @@ void func_8012A5F0(Weapons *w)
                     D_801C31CC.idx = rand();
                     func_8013BDCC((s32 *)D_801C34F4, 0, 0);
                 }
+#ifdef PLATFORM_PC
+                if (slot != 7 && w->unk33 != 0 && w->owner->unk820 != 0 && rt_upgrade_cash_message())
+                {
+                    func_8010B62C(&D_801C34EC->unk6220, 108, 0); /* w->unk33: nothing was bought */
+                }
+#endif
             }
         }
         else if (w->unk37 == 0)

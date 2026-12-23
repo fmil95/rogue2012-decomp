@@ -178,8 +178,15 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 }
             }
         }
+#ifdef PLATFORM_PC
+        SPAD->len = rec->len & 0xFF;
+#else
         SPAD->len = rec->len;
+#endif
         SPAD->otz = (u16)model->otz;
+#ifdef PLATFORM_PC
+        psx_exact_scale(model->otz != 0 ? 0 : 1 + rec->shift + (rec->len & REC_OTHER_SIDE ? PSX_EXACT_BEHIND : 0));
+#endif
         SPAD->flags = *(s32 *)&model->otz;
         SPAD->norms = model->norms;
         verts = model->verts;
@@ -339,6 +346,7 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 Point middle;
 
                 COPY_XY(middle.xy, s[3]);
+                z[0] = max2(z[0], (s32)psx_exact_depth(&s[3])); /* or a far one is too big */
 #endif
                 sw = spriteSize((s32)poly[1] >> 16, screen, z[0]);
                 sh = spriteSize((s16)poly[2], screen, z[0]);
@@ -479,6 +487,9 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
         }
     }
 end:
+#ifdef PLATFORM_PC
+    psx_exact_scale(PSX_EXACT_WORLD);
+#endif
     f->unk8 = (s32)p;
 }
 
@@ -573,6 +584,9 @@ void func_800F1684(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
             }
         }
         len = rec->len & 0xFF;
+#ifdef PLATFORM_PC
+        psx_exact_scale(model->otz != 0 ? 0 : 1 + rec->shift + (rec->len & REC_OTHER_SIDE ? PSX_EXACT_BEHIND : 0));
+#endif
         verts = model->verts;
         mesh = model->mesh;
         flags = mesh->flags;
@@ -911,6 +925,9 @@ void func_800F1684(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
         }
     }
 end:
+#ifdef PLATFORM_PC
+    psx_exact_scale(PSX_EXACT_WORLD);
+#endif
     f->unk8 = (s32)p;
 }
 #else

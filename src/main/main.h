@@ -1401,10 +1401,17 @@ typedef struct LightRec
 {
     s32 unk0;
     u16 len;
+#ifdef PLATFORM_PC
+    u16 unk6 : 4, unk7 : 12; /* a matrix (ModelRec) */
+#else
     u8 unk6;
     u8 unk7;
+#endif
     Vec3 unk8;
 } LightRec;
+#ifdef PLATFORM_PC
+#define RENDER_MATRICES 1024
+#endif
 
 typedef struct Zap
 {
