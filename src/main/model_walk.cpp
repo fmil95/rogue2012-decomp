@@ -14,6 +14,8 @@
 #include "engine_render.h"
 #ifdef PLATFORM_PC
 #include "rt_tween.h"
+extern "C" void *psx_memcpy(void *, const void *, unsigned int);
+extern "C" void *psx_memset(void *, int, unsigned int);
 #define DRAWN(m) drawn /* the turn of the picture being made, which m is on the PS1 */
 #else
 #define DRAWN(m) m
@@ -856,6 +858,7 @@ typedef struct WalkSide
     struct WalkSide *up; /* the one that this split is in */
     NodeSplit *split;
     s32 in;              /* which side */
+    s32 both;            /* is the other side drawn too? */
     s32 camera;          /* is the camera there? */
     Vec3 pos;            /* the split's, as in WalkEntry */
     s32 shift, matrix;
@@ -949,6 +952,150 @@ static s32 onItsSide(float *place, float radius, s32 placed)
     return 1;
 }
 
+/* A floor of the place that the camera is not in can lie in the camera's: a rough one, over the one that is
+ * driven on (the arches in So Cal). The camera's side has all that stands there, so such polygons are left
+ * out. They are the same in every picture, so what was found is kept. */
+#define EDGE 8 /* units: nearer than this to the edge is in both places */
+typedef struct LeftOut
+{
+    void *node;
+    NodeSplit *split;
+    s32 in;
+    float at[2][3];  /* two points of the model from the split, as the level lies */
+    u32 left;        /* polygons that are drawn */
+    u32 out[8];      /* the others, a bit for each */
+} LeftOut;
+#define LEFT_SLOTS 4096 /* a power of two */
+#define LEFT_TRIES 8
+static LeftOut leftOuts[LEFT_SLOTS];
+static LeftOut *leftOutOf[0x10000]; /* by the record's address, as the fractions in tween.cpp */
+
+u32 *walkLeftOut(void *rec)
+{
+    return leftOutOf[(u32)rec >> 2 & 0xFFFF]->out;
+}
+
+/* a point of the model at `pos`, from the split's own origin */
+static void fromSplit(WalkSide *s, Vec3 *pos, SVECTOR *v, u32 tag, float *out)
+{
+    s16(*m)[3] = WALK3->matrix[0].view->m;
+    float a[3], b[3];
+    Vec3 p = *pos;
+    s32 i;
+
+    p.vx += v->vx;
+    p.vy += v->vy;
+    p.vz += v->vz;
+    setPlace(&p, tag, a);
+    setPlace(&s->pos, TAG3_MOVED(s->shift, s->matrix), b);
+    for (i = 0; i < 3; i++)
+    {
+        out[i] = (m[0][i] * (a[0] - b[0]) + m[1][i] * (a[1] - b[1]) + m[2][i] * (a[2] - b[2])) / 4096;
+    }
+}
+
+/* does all of a polygon stand in the other place than its own? */
+static s32 misplaced(WalkSide *s, SVECTOR *verts, u32 *poly, Vec3 *pos, u32 tag)
+{
+    s32 four = poly[0] & 1;
+    s32 at[4] = {four ? (s16)poly[1] : (u16)poly[1], (s32)poly[1] >> 16, (s16)poly[2], (s32)poly[2] >> 16};
+    s32 clear = 0, i;
+
+    for (i = 0; i < 3 + four; i++)
+    {
+        SVECTOR *v = &verts[at[i]];
+        Vec3 p = *pos;
+        float place[3];
+
+        p.vx += v->vx;
+        p.vy += v->vy;
+        p.vz += v->vz;
+        setPlace(&p, tag, place);
+        if ((placeInside(s, place, 0) > 0) == s->in)
+        {
+            return 0;
+        }
+        clear |= ABS(placeInside(s, place, EDGE)) == 2;
+    }
+    return clear;
+}
+
+/* what is left out of a model of the other place, or 0 */
+static LeftOut *findLeftOut(PolyModel *model, Vec3 *pos, u32 tag)
+{
+    static SVECTOR points[2] = {{0, 0, 0}, {4096, 2048, 1024}};
+    WalkSide *s = 0;
+    WalkSide *q;
+    LeftOut *l = 0;
+    float at[2][3];
+    u32 h, *poly;
+    s32 i, k, t;
+
+    for (q = walkSide; q != 0; q = q->up)
+    {
+        if (!q->camera)
+        {
+            if (s != 0)
+            {
+                return 0; /* the camera is not in either place of this split */
+            }
+            s = q;
+        }
+    }
+    if (s == 0 || !s->both)
+    {
+        return 0;
+    }
+    fromSplit(s, pos, &points[0], tag, at[0]);
+    fromSplit(s, pos, &points[1], tag, at[1]);
+    h = (((u32)model >> 2) * 31 + ((u32)s->split >> 2)) * 0x9E3779B1 >> 16;
+    for (t = 0; t < LEFT_TRIES; t++)
+    {
+        LeftOut *o = &leftOuts[(h + t) & (LEFT_SLOTS - 1)];
+        s32 same = o->node == model && o->split == s->split && o->in == s->in;
+
+        for (i = 0; same && i < 3; i++)
+        {
+            same = ABS(o->at[0][i] - at[0][i]) < 3 && ABS(o->at[1][i] - at[1][i]) < 3;
+        }
+        if (same)
+        {
+            return o;
+        }
+        if (l == 0 && o->node == 0)
+        {
+            l = o;
+        }
+    }
+    if (l == 0)
+    {
+        static u32 next;
+
+        l = &leftOuts[(h + next++ % LEFT_TRIES) & (LEFT_SLOTS - 1)];
+    }
+    l->node = model;
+    l->split = s->split;
+    l->in = s->in;
+    memcpy(l->at, at, sizeof(at));
+    memset(l->out, 0, sizeof(l->out));
+    l->left = model->numPolys;
+    for (k = 0, poly = model->polys; k < model->numPolys && k < 256; k++, poly += PRIM_NEXT(poly[0]))
+    {
+        if ((!(poly[0] & 1) || PRIM_KIND(poly[0]) == KIND_QUAD) && misplaced(s, model->verts, poly, pos, tag))
+        {
+            l->left--;
+            l->out[k >> 5] |= 1u << (k & 31);
+        }
+    }
+    return l;
+}
+
+/* the next level has other models in the same memory */
+void walkForget(void)
+{
+    memset(leftOuts, 0, sizeof(leftOuts));
+}
+
 /* Is its inside all that is above some height? That is no room, but a place that cannot be seen from the
  * other (the moon over Area 51) */
 static s32 otherLevel(NodeSplit *s)
@@ -972,6 +1119,7 @@ static void pushSide(WalkStack *st, NodeSplit *split, s32 in, s32 camera, Vec3 *
         s->up = up;
         s->split = split;
         s->in = in;
+        s->both = (in ? split->out : split->in) != 0;
         s->camera = camera;
         s->pos = *pos;
         s->shift = TAG3_SHIFT(tag);
@@ -1057,6 +1205,8 @@ static void walkDraw(DrawWalk *w)
                 }
             }
 #ifdef PLATFORM_PC
+            LeftOut *out = 0;
+
             walkOther = 0;
             if (walkSide != 0)
             {
@@ -1076,6 +1226,14 @@ static void walkDraw(DrawWalk *w)
                 {
                     break;
                 }
+                if (NODE_KIND(head) == NODE_MODEL && !back)
+                {
+                    out = findLeftOut((PolyModel *)node, &w->pos, tag);
+                    if (out != 0 && out->left == 0)
+                    {
+                        break;
+                    }
+                }
                 for (side = walkSide; side != 0; side = side->up)
                 {
                     if (!side->camera)
@@ -1094,6 +1252,13 @@ static void walkDraw(DrawWalk *w)
             {
                 if (w->lit < WALK3->litEnd)
                 {
+#ifdef PLATFORM_PC
+                    if (out != 0 && out->left != ((PolyModel *)node)->numPolys)
+                    {
+                        walkOther |= REC_PARTLY;
+                        leftOutOf[(u32)w->lit >> 2 & 0xFFFF] = out;
+                    }
+#endif
                     w->lit = addModel(w->lit, node, &w->pos, tag, &WALK3->lastLit, &WALK3->numLit);
                 }
             }

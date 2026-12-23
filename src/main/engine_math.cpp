@@ -4,6 +4,9 @@
 #include "model_walk.h"
 #include "sdk.h"
 #include "view.h"
+#ifdef PLATFORM_PC
+#include "rt_tween.h"
+#endif
 
 extern "C"
 {
@@ -470,6 +473,9 @@ void func_801701E4(s16 frames)
             MoveImage(&rc, s->rc.x, s->rc.y + s->rc.h - n);
         }
     }
+#ifdef PLATFORM_PC
+    rtTweenScrolls(D_801F3988, D_801C38EE, frames, D_801C38E4.h);
+#endif
 }
 
 void func_80170388(U47C *p)
