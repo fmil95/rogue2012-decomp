@@ -188,6 +188,9 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
         psx_exact_scale(model->otz != 0 ? 0 : 1 + rec->shift + (rec->len & REC_OTHER_SIDE ? PSX_EXACT_BEHIND : 0));
 #endif
         SPAD->flags = *(s32 *)&model->otz;
+#ifdef PLATFORM_PC
+        const void *planes = model->otz == 0 && psx_exact_enabled() ? rtPlanes(model) : 0;
+#endif
         SPAD->norms = model->norms;
         verts = model->verts;
         poly = model->polys;
@@ -278,6 +281,12 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                     continue;
                 }
                 otz = otIndex(otz >> SPAD->shift, flags);
+#ifdef PLATFORM_PC
+                if (planes != 0)
+                {
+                    otz = rtPlanesDepth(planes, model->numPolys - n, otz);
+                }
+#endif
             }
             else if (PRIM_KIND(flags) == KIND_BEAM)
             {
