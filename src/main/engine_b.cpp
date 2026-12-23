@@ -374,6 +374,9 @@ s32 func_801786C8(PlaneSet *s, Vec3 *pos)
 void func_801787CC(s32 v)
 {
     D_801C3690 = v;
+#ifdef PLATFORM_PC
+    rtUpgradersNewLevel();
+#endif
 }
 
 void func_801787D8(s32 a, s32 *b)

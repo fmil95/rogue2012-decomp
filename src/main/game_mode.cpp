@@ -24,6 +24,10 @@
 #include "view.h"
 #include "world.h"
 
+#ifdef PLATFORM_PC
+#include "rt_tween.h"
+#endif
+
 extern "C"
 {
 
@@ -180,7 +184,13 @@ s32 func_80132090(void)
             break;
         }
         func_80179064(0);
+#ifdef PLATFORM_PC
+        rtTweenHud(db, 0);
+#endif
         func_8010B5BC((Hud *)&D_801C34EC->unk6220, 0);
+#ifdef PLATFORM_PC
+        rtTweenHud(db, 1);
+#endif
         debrisDraw((s32)db, 0);
         SetSp(D_801C3814);
         func_801667BC(0);
@@ -193,6 +203,13 @@ s32 func_80132090(void)
         func_80129E1C((Zap *)&g->unk12380[1], 0, db);
         func_8013E2D0(db);
         renderFlipFrame();
+#ifdef PLATFORM_PC
+        if (D_801C3378 == 0)
+        {
+            rtTweenStep();
+        }
+        if (!rtTweenModels(db))
+#endif
         func_8016DA7C(db, 0);
         func_8012E7D4();
         if (D_801C3378 != 0)
@@ -274,6 +291,9 @@ s32 func_80132090(void)
         {
             func_801327B8(&count, (s32 *)state);
         }
+#ifdef PLATFORM_PC
+        rtTweenShow(db, t0, D_801C337C);
+#endif
         VSync(0);
         if (link != 0 && frame == 3)
         {
@@ -290,6 +310,13 @@ s32 func_80132090(void)
         t0 = GetCurTics();
         func_8011AE24();
         func_80163B54();
+#ifdef PLATFORM_PC
+        if (rt_tween_on)
+        {
+            psx_show(&db->draw, &db->disp, (u_long *)db->ot + 0x5FF, 1);
+            continue;
+        }
+#endif
         PutDrawEnv(&db->draw);
         PutDispEnv(&db->disp);
         DrawOTag((u_long *)db->ot + 0x5FF);
@@ -307,6 +334,9 @@ s32 func_80132090(void)
             break;
         }
     }
+#ifdef PLATFORM_PC
+    rtTweenStop();
+#endif
     func_80120F68(D_801C34EC);
     func_80132060();
     return D_801C3374;
@@ -416,6 +446,9 @@ void func_801327B8(s32 *result, s32 *start)
         }
         if (want != 0)
         {
+#ifdef PLATFORM_PC
+            psx_draw_finish(); /* the menu uses both buffers */
+#endif
             func_8013BED8(D_801C34F4, 0);
             D_801C34F8->stop(0);
             set_music_volume(0);

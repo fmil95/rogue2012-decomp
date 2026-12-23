@@ -2808,6 +2808,9 @@ void func_80108B84(Hud *p, u_long *ot, s32 i, s32 buf, s32 y)
     {
         AddPrim(ot, &p->unk458[j][buf][i]);
     }
+#ifdef PLATFORM_PC
+    rtUpgradersDraw(p, ot, i, buf, y); /* under the cars */
+#endif
     if (func_80133040() != 0)
     {
         setXY2(&p->cross[buf][i][0], 47, y + 44, 51, y + 44);

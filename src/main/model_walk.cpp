@@ -12,6 +12,12 @@
 #include "engine_font.h"
 #include "engine_hdp.h"
 #include "engine_render.h"
+#ifdef PLATFORM_PC
+#include "rt_tween.h"
+#define DRAWN(m) drawn /* the turn of the picture being made, which m is on the PS1 */
+#else
+#define DRAWN(m) m
+#endif
 
 #ifdef NON_MATCHING
 extern "C"
@@ -24,6 +30,11 @@ static inline void push(WalkStack *st, WalkNode *node, Vec3 *pos, u32 tag)
         st->e[st->n].node = node;
         st->e[st->n].pos = *pos;
         st->e[st->n].tag = tag;
+#ifdef PLATFORM_PC
+        st->e[st->n].part[0] = rt_tween_part[0];
+        st->e[st->n].part[1] = rt_tween_part[1];
+        st->e[st->n].part[2] = rt_tween_part[2];
+#endif
         st->n++;
     }
 }
@@ -775,6 +786,9 @@ static s32 *addModel(s32 *rec, WalkNode *node, Vec3 *pos, u32 tag, LastModel *la
     if (last->node != TAG3_NODE(tag))
     {
         *(Vec3 *)&rec[2] = *pos;
+#ifdef PLATFORM_PC
+        rtTweenAdd(rec);
+#endif
         last->node = TAG3_NODE(tag);
         len = 5;
         if (last->matrix != TAG3_MATRIX(tag))
@@ -876,13 +890,24 @@ static void walkDraw(DrawWalk *w)
             break;
         }
         case NODE_ANIM:
+#ifdef PLATFORM_PC
+            if (!((NodeAnim *)node)->manual && !rt_tween)
+#else
             if (!((NodeAnim *)node)->manual)
+#endif
             {
                 animUpdateOne((Anim *)node);
             }
             push(&st, ((NodeAnim *)node)->child[((NodeAnim *)node)->frame], &w->pos, tag);
             break;
         case NODE_MOVE:
+#ifdef PLATFORM_PC
+            if (rt_tween_on)
+            {
+                rtTweenMove((NodeMove *)node, TAG3_SHIFT(tag), &w->pos);
+            }
+            else
+#endif
             add(&w->pos, &((NodeMove *)node)->pos, &w->pos);
             tag = movedTag(TAG3_SHIFT(tag), TAG3_MATRIX(tag));
             pushAll(&st, ((NodeMove *)node)->child, n, &w->pos, tag);
@@ -891,13 +916,26 @@ static void walkDraw(DrawWalk *w)
         {
             NodeTurn *t = (NodeTurn *)node;
 
+
+#ifdef PLATFORM_PC
+            s16 made[3][3];
+            s16(*drawn)[3] = rt_tween_on ? made : t->m;
+            Vec3 from = w->pos;
+#endif
             add(&w->pos, &t->pos, &w->pos);
             turn(t->m, &w->pos, &w->pos);
+#ifdef PLATFORM_PC
+            if (rt_tween_on)
+            {
+                w->pos = from;
+                rtTweenTurn(t, TAG3_SHIFT(tag), made, &w->pos);
+            }
+#endif
             if (WALK3->matrices < MAX_MATRICES)
             {
                 MatrixPair *up = &WALK3->matrix[TAG3_MATRIX(tag)];
 
-                addMatrices(up->view->m, up->light->m, t->m, ++WALK3->matrices);
+                addMatrices(up->view->m, up->light->m, DRAWN(t->m), ++WALK3->matrices);
             }
             tag = movedTag(TAG3_SHIFT(tag), WALK3->matrices);
             pushAll(&st, t->child, n, &w->pos, tag);
@@ -935,6 +973,13 @@ static void walkDraw(DrawWalk *w)
             s32 shift = ((NodeScale *)node)->shift;
             s32 s = TAG3_SHIFT(tag) - shift;
 
+#ifdef PLATFORM_PC
+            if (rt_tween_on)
+            {
+                rtTweenScale(-s, &w->pos);
+            }
+            else
+#endif
             if (s < 0)
             {
                 shiftUp(&w->pos, -s);
@@ -958,6 +1003,11 @@ static void walkDraw(DrawWalk *w)
         node = st.e[st.n].node;
         w->pos = st.e[st.n].pos;
         tag = st.e[st.n].tag;
+#ifdef PLATFORM_PC
+        rt_tween_part[0] = st.e[st.n].part[0];
+        rt_tween_part[1] = st.e[st.n].part[1];
+        rt_tween_part[2] = st.e[st.n].part[2];
+#endif
     }
 }
 
@@ -976,13 +1026,26 @@ static s32 startObject(DrawWalk *w, Car *car)
         shown = objectInPicture(view->mat.m, &pos, g->radius);
     }
     shown |= WALK3->showAll;
+#ifdef PLATFORM_PC
+    s16 made[3][3];
+    s16(*drawn)[3] = rt_tween_on ? made : car->mat.m;
+
+    if (rt_tween_on)
+    {
+        rtTweenCar(car, made, &w->pos);
+    }
+    if (!rt_tween)
+#endif
     car->padE[0] = shown;
     if (shown)
     {
+#ifdef PLATFORM_PC
+        if (!rt_tween_on)
+#endif
         turn(car->mat.m, &pos, &w->pos);
         if (WALK3->matrices < MAX_MATRICES)
         {
-            addMatrices(view->mat.m, ((LightEnv *)car->light)->light.m, car->mat.m, ++WALK3->matrices);
+            addMatrices(view->mat.m, ((LightEnv *)car->light)->light.m, DRAWN(car->mat.m), ++WALK3->matrices);
         }
     }
     return shown;
@@ -1026,6 +1089,12 @@ void func_8016DC60(void)
         WALK3->matrix[0].light = WALK3->lights;
         copyTurn(&view->mat, WALK3->views);
         WALK3->matrix[0].view = WALK3->views;
+#ifdef PLATFORM_PC
+        if (rt_tween_on)
+        {
+            rtTweenCamera(&w.pos);
+        }
+#endif
         walkDraw(&w);
         if (view->car != 0)
         {

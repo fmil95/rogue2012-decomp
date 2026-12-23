@@ -1,5 +1,8 @@
 #include "main_b.h"
 #include "render.h"
+#ifdef PLATFORM_PC
+#include "rt_tween.h"
+#endif
 
 extern "C"
 {
@@ -163,6 +166,7 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                     (m->m[2][0] * v->vx + m->m[2][1] * v->vy + m->m[2][2] * v->vz) / 4096);
 #ifdef PLATFORM_PC
                 psx_exact_ldtr(m, v);
+                rtTweenLoad(rec, m);
 #endif
             }
             if (rec->len & 2)
@@ -560,6 +564,7 @@ void func_800F1684(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 gte_ldtr(lo.vx + hi.vx * 8, lo.vy + hi.vy * 8, lo.vz + hi.vz * 8);
 #ifdef PLATFORM_PC
                 psx_exact_ldtr(&mats[rec->matrix], &rec->pos);
+                rtTweenLoad(rec, &mats[rec->matrix]);
 #endif
             }
             if (rec->len & 2)

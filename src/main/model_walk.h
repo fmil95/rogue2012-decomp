@@ -293,6 +293,9 @@ typedef struct WalkEntry
     WalkNode *node;
     Vec3 pos;
     u32 tag;
+#ifdef PLATFORM_PC
+    float part[3]; /* the rest of pos (rt_tween.h) */
+#endif
 } WalkEntry;
 
 typedef struct WalkStack

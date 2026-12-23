@@ -10,6 +10,10 @@
 #include "timer.h"
 #include "view.h"
 
+#ifdef PLATFORM_PC
+#include "rt_tween.h"
+#endif
+
 extern "C"
 {
 
@@ -561,6 +565,12 @@ void func_8016DA7C(RenderFrame *f, s32 v)
     D_801C366C->unk4C = D_801BC2B8;
     func_800F03B8(f, (ModelRec *)D_801BD3E8, D_801C38D8, D_801BF968, (MATRIX *)D_801C0C28);
     renderNearPolys(f, D_801BC2B8, D_801C366C->numNear);
+#ifdef PLATFORM_PC
+    if (rt_tween)
+    {
+        return;
+    }
+#endif
     animUpdateAll();
 }
 

@@ -156,6 +156,10 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim)
         }
         xy[0] = s[0];
         xy[stride] = s[1];
+#ifdef PLATFORM_PC
+        psx_exact_copy(&xy[0], &s[0]);
+        psx_exact_copy(&xy[stride], &s[1]);
+#endif
         otz = otIndex(otz >> PSPAD->shift, flags);
         break;
     }

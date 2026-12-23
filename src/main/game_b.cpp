@@ -174,8 +174,8 @@ static inline s32 l2_armed(Player *c)
 #define OR_KEY(key) || (keys & (key))
 static u32 rt_turbo; /* for func_801302A4 */
 
-/* E, R1 on the keyboard, upgrades the weapon chosen, as L2 does, where weapons are upgraded: the conditions are
- * func_8012A5F0's. As long as it is held after that, it is not R1 */
+/* The key for it (E, which is R1 too, unless the player chose another) upgrades the weapon chosen, as L2 does, where
+ * weapons are upgraded: the conditions are func_8012A5F0's. As long as it is held after that, it is not R1 or L1 */
 static void upgradeKey(Player *c, u32 keys)
 {
     static s32 held[4];
@@ -195,6 +195,7 @@ static void upgradeKey(Player *c, u32 keys)
     if (*upgrading)
     {
         c->unkB6 = (keys & PSX_KEY_WEAPON_UP) != 0;
+        c->unkB7 = (keys & PSX_KEY_WEAPON_DOWN) != 0;
     }
 }
 #else
