@@ -171,6 +171,9 @@ s32 func_80132090(void)
         func_8011305C();
         func_80140564();
         func_80176E9C(timerGetFrameTicks());
+#ifdef PLATFORM_PC
+        rtStingerStep(timerGetFrameTicks());
+#endif
         func_8013ED18();
         func_801277B4();
         mode = D_801C34EC->unk12688;
