@@ -22,6 +22,10 @@
 #include "vram.h"
 #include "world.h"
 
+#ifdef PLATFORM_PC
+#include "rt_tween.h"
+#endif
+
 extern "C"
 {
 
@@ -1133,6 +1137,9 @@ s32 func_80135A84(s32 a0)
             view->rot.vy = -rsin(view->rot.vz) >> 5;
             view->rot.vx = -rcos(view->rot.vz) >> 5;
             RotMatrixYXZ(&view->rot, &view->mat);
+#ifdef PLATFORM_PC
+            rt_preview_turn(view->rot.vz, view->mat.m);
+#endif
             if (func_8016B6DC(0x10, pl) != 0)
             {
                 if (state != 0)
@@ -2204,7 +2211,11 @@ void func_80138494(RenderFrame *base, RenderFrame **cur, s32 *l, s32 *r, s32 n, 
     {
         func_80179064(0);
         renderFlipFrame();
+#ifdef PLATFORM_PC
+        rtTweenPreview(*cur);
+#else
         func_8016DA7C(*cur, 0);
+#endif
     }
     DrawSync(0);
     func_8016BB9C();
