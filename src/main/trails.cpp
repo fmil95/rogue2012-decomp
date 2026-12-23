@@ -1435,13 +1435,15 @@ void func_8011397C(void *seg, s32 *out, s32 flags)
     }
 }
 
+/* only the sign test in trailRect differs: it reads d instead of its copy k */
 #ifdef NON_MATCHING
 static inline SpriteRect *trailRect(U25A *p)
 {
     SpriteRect *s = &D_801834D8[p->unk267];
     s32 d = ((s8)p->unk25E >> p->unk261) - ((s8)p->unk260 >> p->unk261);
+    s32 k = d;
 
-    return &s[d < 0 ? d + p->unk268 + 1 : d];
+    return k < 0 ? &s[d + (p->unk268 + 1)] : &s[k];
 }
 void func_80113D0C(void *ot)
 {
@@ -1474,8 +1476,9 @@ void func_80113D0C(void *ot)
                 seg = &p->unkC[d];
                 func_8011397C(seg, (s32 *)a, (s16)p->unk254);
                 s = trailRect(p);
+                n++;
                 flip = 1;
-                for (n++; n != (s8)p->unk25F + 1; n++)
+                for (; n != (s8)p->unk25F + 1; n++)
                 {
                     last = seg;
                     seg++;

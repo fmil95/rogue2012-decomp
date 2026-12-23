@@ -1722,6 +1722,7 @@ void func_8014D2E0(void *a, U5C *q)
     }
 }
 
+/* only the store of 15 to unk48 is scheduled differently (before the arguments of the call after it) */
 #ifdef NON_MATCHING
 u8 func_8014D388(U17DC *u, FocusTarget *t)
 {
@@ -1743,9 +1744,12 @@ u8 func_8014D388(U17DC *u, FocusTarget *t)
     Focus *f;
     s32 i, n, me;
 
-    if ((t->unk20 == 6 || t->unk20 == 7) && t->unk4C < 7)
+    if (t->unk20 == 6 || t->unk20 == 7)
     {
-        return 0;
+        if (t->unk4C < 7)
+        {
+            return 0;
+        }
     }
     if ((t->unk20 == 6 && t->unk62 == 0) || (t->unk20 == 11 && t->unk62 == 0) || t->unk20 == 7)
     {
@@ -2167,8 +2171,12 @@ u8 func_8014D388(U17DC *u, FocusTarget *t)
                 if (o != 0)
                 {
                     func_8011BC6C(&cs->pos, 0, 15, 6, 0, 0);
+                    s32 a;
+
                     o->unk86 = 1;
-                    o->unk450 = o->unk1F8 + 511 - (rand() & 1023);
+                    n = rand();
+                    a = o->unk1F8 + 511;
+                    o->unk450 = a - (n & 1023);
                     mathBoundAngle(&o->unk450);
                     o->unk537 = 1;
                     o->unk50C = 60;
@@ -3379,7 +3387,14 @@ void func_80151B60(U17DC *u, s32 side)
     }
 }
 
-#ifdef NON_MATCHING
+static inline void wreck(Car *cs)
+{
+    Vec3 *at = &cs->pos;
+
+    func_8013CAE0((SoundBank *)D_801C34F4, 14, at);
+    func_8011BC6C(at, 0, 15, 5, 0, 0);
+    cs->unkC = 0;
+}
 void func_801520B4(U17DC *u, s32 kind, s32 side, MATRIX *m, Vec3 *old)
 {
     Vec3 push;
@@ -3393,7 +3408,7 @@ void func_801520B4(U17DC *u, s32 kind, s32 side, MATRIX *m, Vec3 *old)
     Player *q;
     Focus *f;
     Vec3 *at;
-    s32 i, n, own;
+    s32 i, n;
 
     ofs = D_801C35E4[0];
     cs = u->unk1820[kind][side];
@@ -3413,15 +3428,15 @@ void func_801520B4(U17DC *u, s32 kind, s32 side, MATRIX *m, Vec3 *old)
     {
         if (hp.h.pts[1].unk1E == 1120)
         {
-            own = -1;
+            kind = -1;
             if (u->unk1818[side])
             {
-                own = func_8012340C(D_801C34EC, (s32)u->unk1818[side]);
+                kind = func_8012340C(D_801C34EC, (s32)u->unk1818[side]);
             }
             n = D_801C34EC->unk1270C;
             for (i = 0; i < n; i++)
             {
-                if (i != own)
+                if (i != kind)
                 {
                     q = func_801244FC(D_801C34EC, i);
 
@@ -3453,21 +3468,19 @@ void func_801520B4(U17DC *u, s32 kind, s32 side, MATRIX *m, Vec3 *old)
             q = func_80124584(D_801C34EC, 112, side);
             f->unk18 = q->unk7C4;
             f->unk14 = 0;
-            at = &cs->pos;
-            f->pos = at;
+            f->pos = &cs->pos;
             f->unk10 = 0;
             f->unk20 = 0;
             f->unk21 = 0;
             func_8012A154((s32)D_801C34F0, (Vec3 *)&ofs, 10, 29, hp.h.pts[1].unk1C, 0);
+            wreck(cs);
         }
-        func_8013CAE0((SoundBank *)D_801C34F4, 14, at = &cs->pos);
-        func_8011BC6C(at, 0, 15, 5, 0, 0);
-        cs->unkC = 0;
+        else
+        {
+            wreck(cs);
+        }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/traps", func_801520B4);
-#endif
 
 void func_80152404(U17DC *p, Car *cs, s32 i)
 {

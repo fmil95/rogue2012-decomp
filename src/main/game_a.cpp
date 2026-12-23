@@ -3333,20 +3333,15 @@ s32 func_800FB0A0(UDEC *a)
     return r;
 }
 
-#ifdef NON_MATCHING
-static inline s32 anyoneHigh4(Game *g)
+static inline s32 anyoneHigh4(void)
 {
     s32 high = 0;
     s32 i = 0;
-    s32 n = g->unk12728;
+    s32 n = D_801C34EC->unk12728;
 
-    while (1)
+    for (; i < n;)
     {
-        if (!(i < n))
-        {
-            break;
-        }
-        if (GamePlayer(g, i)->unk1E4.vz > 8000)
+        if (GamePlayer(D_801C34EC, i)->unk1E4.vz > 8000)
         {
             high = 1;
             break;
@@ -3432,7 +3427,7 @@ s32 func_800FB234(UDEC *a)
             }
             else if (a->unk5C == 123 || a->unk5C == 124)
             {
-                if (!anyoneHigh4(D_801C34EC))
+                if (!anyoneHigh4())
                 {
                     func_80147778((Player *)a);
                     a->unkA1 = 0;
@@ -3453,9 +3448,6 @@ s32 func_800FB234(UDEC *a)
     }
     return done;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/game_a", func_800FB234);
-#endif
 
 static inline s32 udecBusy(UDEC *a)
 {

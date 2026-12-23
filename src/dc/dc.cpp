@@ -696,50 +696,42 @@ void func_801F7088(Statue *st)
     st->pos.vz = 0x2B8;
 }
 
-static inline void Sparks(Statue *st)
+void func_801F7104(Statue *st)
 {
     Vec3 v;
     s32 i;
-    Vec3 *pos = &st->pos;
 
-    for (i = 0; i < 5; i++)
-    {
-        func_80124CF4(&v, pos, 0x1FF, 0x1FF, 0x1FF);
-        func_8013CDD4(D_801C34F4, &v);
-        func_8011BC6C(&v, 0, 0x1E, 0x14, 0, 0);
-        func_80124CF4(&v, pos, 0x1FF, 0x1FF, 0x1FF);
-        func_8013CDD4(D_801C34F4, &v);
-        func_8011BC6C(&v, 0, 0x1E, 0x15, 0, 0);
-        func_80124CF4(&v, pos, 0x1FF, 0x1FF, 0x1FF);
-        func_8013CDD4(D_801C34F4, &v);
-        func_8011BC6C(&v, 0, 0x1E, 0x16, 0, 0);
-        func_80124CF4(&v, pos, 0x1FF, 0x1FF, 0x1FF);
-        func_8013CDD4(D_801C34F4, &v);
-        func_8011BC6C(&v, 0, 0x1E, 0x17, 0, 0);
-    }
-    if (!(rand() & 3))
-    {
-        func_80124CF4(&v, &st->pos, 0xFF, 0xFF, 0xFF);
-        if (rand() & 1)
-        {
-            func_8013CAE0(D_801C34F4, 0xE, &v);
-            func_8011BC6C(&v, 0, 0xA, 0x49, 0, 0);
-        }
-        else
-        {
-            func_8013CAE0(D_801C34F4, 0xE, &v);
-            func_8011BC6C(&v, 0, 0x14, 0x48, 0, 0);
-        }
-    }
-}
-
-/* the second sparks loop swaps the counter and the D_801C34F4 base registers */
-#ifdef NON_MATCHING
-void func_801F7104(Statue *st)
-{
     if (st->unk8++ < 0x96)
     {
-        Sparks(st);
+        for (i = 0; i < 5; i++)
+        {
+            func_80124CF4(&v, &st->pos, 0x1FF, 0x1FF, 0x1FF);
+            func_8013CDD4(D_801C34F4, &v);
+            func_8011BC6C(&v, 0, 0x1E, 0x14, 0, 0);
+            func_80124CF4(&v, &st->pos, 0x1FF, 0x1FF, 0x1FF);
+            func_8013CDD4(D_801C34F4, &v);
+            func_8011BC6C(&v, 0, 0x1E, 0x15, 0, 0);
+            func_80124CF4(&v, &st->pos, 0x1FF, 0x1FF, 0x1FF);
+            func_8013CDD4(D_801C34F4, &v);
+            func_8011BC6C(&v, 0, 0x1E, 0x16, 0, 0);
+            func_80124CF4(&v, &st->pos, 0x1FF, 0x1FF, 0x1FF);
+            func_8013CDD4(D_801C34F4, &v);
+            func_8011BC6C(&v, 0, 0x1E, 0x17, 0, 0);
+        }
+        if (!(rand() & 3))
+        {
+            func_80124CF4(&v, &st->pos, 0xFF, 0xFF, 0xFF);
+            if (rand() & 1)
+            {
+                func_8013CAE0(D_801C34F4, 0xE, &v);
+                func_8011BC6C(&v, 0, 0xA, 0x49, 0, 0);
+            }
+            else
+            {
+                func_8013CAE0(D_801C34F4, 0xE, &v);
+                func_8011BC6C(&v, 0, 0x14, 0x48, 0, 0);
+            }
+        }
     }
     else
     {
@@ -755,12 +747,37 @@ void func_801F7104(Statue *st)
             func_8011BC6C(&st->pos, 0, (rand() & 0x1F) + 0x32, 0x18, (rand() & 0x1F) + 0x12C, 1);
         }
         func_8015A05C(&st->rot, &((Model *)st->obj)->mat);
-        Sparks(st);
+        for (i = 0; i < 5; i++)
+        {
+            func_80124CF4(&v, &st->pos, 0x1FF, 0x1FF, 0x1FF);
+            func_8013CDD4(D_801C34F4, &v);
+            func_8011BC6C(&v, 0, 0x1E, 0x14, 0, 0);
+            func_80124CF4(&v, &st->pos, 0x1FF, 0x1FF, 0x1FF);
+            func_8013CDD4(D_801C34F4, &v);
+            func_8011BC6C(&v, 0, 0x1E, 0x15, 0, 0);
+            func_80124CF4(&v, &st->pos, 0x1FF, 0x1FF, 0x1FF);
+            func_8013CDD4(D_801C34F4, &v);
+            func_8011BC6C(&v, 0, 0x1E, 0x16, 0, 0);
+            func_80124CF4(&v, &st->pos, 0x1FF, 0x1FF, 0x1FF);
+            func_8013CDD4(D_801C34F4, &v);
+            func_8011BC6C(&v, 0, 0x1E, 0x17, 0, 0);
+        }
+        if (!(rand() & 3))
+        {
+            func_80124CF4(&v, &st->pos, 0xFF, 0xFF, 0xFF);
+            if (rand() & 1)
+            {
+                func_8013CAE0(D_801C34F4, 0xE, &v);
+                func_8011BC6C(&v, 0, 0xA, 0x49, 0, 0);
+            }
+            else
+            {
+                func_8013CAE0(D_801C34F4, 0xE, &v);
+                func_8011BC6C(&v, 0, 0x14, 0x48, 0, 0);
+            }
+        }
     }
 }
-#else
-INCLUDE_ASM("asm/dc/nonmatchings/dc", func_801F7104);
-#endif
 
 /* the boat */
 

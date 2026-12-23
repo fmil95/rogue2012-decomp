@@ -18,7 +18,7 @@ void func_8016B504(Rec12 *p, s32 i, s32 *head);
 void func_8016B574(Rec12 *p, s32 i, s32 *head);
 void func_8016B614(void);
 u8 func_8016B6DC(s32 button, s32 v);
-s32 func_8016B9B8(s32 button, s16 pad);
+s32 func_8016B9B8(s32 button, s32 pad);
 void func_8016BB58(void);
 void func_8016BB9C(void);
 void func_8016BCB4(s32 w, s32 player);

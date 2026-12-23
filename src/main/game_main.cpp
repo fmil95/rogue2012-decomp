@@ -1554,7 +1554,6 @@ void func_80136C58(void)
     func_801F59F8();
 }
 
-#ifdef NON_MATCHING
 static inline void set_sfx_volume2(s32 v)
 {
     D_801C36CC = v < D_801C36D8 ? v : D_801C36D8;
@@ -1568,7 +1567,7 @@ static inline void set_music_volume2(s32 v)
 }
 void func_80136CFC(void)
 {
-    s32 i;
+    s32 i, j;
 
     func_8011EDA0(D_801C34EC);
     func_8017A470();
@@ -1584,23 +1583,19 @@ void func_80136CFC(void)
     D_801B399C.pad[1] = 1;
     set_music_volume2(88);
     set_sfx_volume2(D_801B399C.sfx);
-    for (i = 1; i >= 0; i--)
+    for (i = 0; i < 2; i++)
     {
         D_801B399C.unkA[i] = 0;
     }
-    for (i = 4; i >= 0; i--)
+    for (j = 0; j < 5; j++)
     {
-        (&D_801B399C)->unlocked[i] = 0;
+        D_801B399C.unlocked[j] = 0;
     }
     D_801B399C.unk4[0] = 0;
     D_801B399C.unk4[1] = 0;
     D_801B399C.unk4[2] = 0;
     D_801B399C.unk4[3] = 0;
 }
-#else
-extern const char D_800F3C78[] = "SHELL\\FONT.TIM";
-INCLUDE_ASM("asm/main/nonmatchings/game_main", func_80136CFC);
-#endif
 
 static inline s32 mode_1_or_3(void)
 {
@@ -2103,24 +2098,22 @@ void screenDisplayImage(s32 right, u_long *tim, s32 x, s32 y)
     DrawSync(0);
 }
 
-#ifdef NON_MATCHING
 void func_8013841C(u32 *buf, char *name, u_long **out)
 {
+    u32 *p = buf;
     s32 i, n;
     u32 len;
 
-    func_80166D2C((void *)(s32)buf, name);
-    buf += 3;
-    n = *buf++;
-    for (i = 0, len = *buf++; i < n; i++, len = *buf++)
+    func_80166D2C(buf, name);
+    p += 3;
+    n = *p++;
+    for (i = 0; len = *p, i < n; i++)
     {
-        out[i] = (u_long *)buf;
-        buf += len / 4;
+        p++;
+        out[i] = (u_long *)p;
+        p += len / 4;
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/game_main", func_8013841C);
-#endif
 
 void func_80138494(RenderFrame *base, RenderFrame **cur, s32 *l, s32 *r, s32 n, s32 *state)
 {

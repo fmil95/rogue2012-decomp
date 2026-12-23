@@ -189,7 +189,6 @@ void func_80179F3C(AnimPlayer *a, s32 frame, s32 sub)
     a->time = (frame << 3) + sub;
 }
 
-#ifdef NON_MATCHING
 static inline s32 animRuns(AnimPlayer *a)
 {
     return a->unk1EC == 0 && a->anim != 0 && a->anim->manual != 0xFF;
@@ -211,7 +210,7 @@ s32 func_80179F50(AnimPlayer *a)
     AnimClip *clip;
     AnimClip *cur;
     s32 *p;
-    s32 t, frame, n, count;
+    s32 t, frame, n, count, end;
     u32 next;
 
     if (animRuns(a))
@@ -244,8 +243,8 @@ s32 func_80179F50(AnimPlayer *a)
             a->unk1F8 += a->time;
             if (a->unk1F0 != 0)
             {
-                s32 end = (clip->length - 2) << 3;
-
+                end = clip->length - 2;
+                end <<= 3;
                 if (end < a->unk1F8)
                 {
                     a->unk1F8 = (clip->length - 1) << 3;
@@ -255,7 +254,7 @@ s32 func_80179F50(AnimPlayer *a)
             }
             else
             {
-                s32 end = clip->length << 3;
+                end = clip->length << 3;
 
                 if (a->unk1F8 >= end)
                 {
@@ -323,9 +322,6 @@ s32 func_80179F50(AnimPlayer *a)
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/engine_c", func_80179F50);
-#endif
 
 void func_8017A458(AnimPlayer *a, u8 v)
 {

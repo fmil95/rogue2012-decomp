@@ -1108,18 +1108,17 @@ void func_801211B4(Game *game, s32 car, s32 model)
     }
 }
 
-#ifdef NON_MATCHING
 static inline void playerMoveTo(Player *p, Vec3 *pos)
 {
     p->unk1E4.vx = pos->vx;
     p->unk1E4.vy = pos->vy;
     p->unk1E4.vz = pos->vz;
 }
-static inline Player *aiPlayer2(Game *g, s32 n)
+static inline Player *aiPlayer2(Game *g)
 {
     AiPlayer *a = g->ais;
 
-    return &a[n].p;
+    return &a[g->unk12750].p;
 }
 void func_801214D8(Game *g, s32 i)
 {
@@ -1130,15 +1129,12 @@ void func_801214D8(Game *g, s32 i)
         if (g->unk12754 == g->unk127A4)
         {
             g->unk127AD = 1;
-            aiPlayer2(g, g->unk12750)->unk738->unkC = 1;
-            playerMoveTo(aiPlayer2(g, g->unk12750), &(&g->ais[i].p)->unk1E4);
+            aiPlayer2(g)->unk738->unkC = 1;
+            playerMoveTo(aiPlayer2(g), &(&g->ais[i].p)->unk1E4);
             g->unk12750++;
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/world", func_801214D8);
-#endif
 
 void func_801215DC(Game *g, Car *cs, s32 b, s32 id)
 {
@@ -3807,12 +3803,10 @@ void func_80127284(s32 a, s32 id, s32 v)
     }
 }
 
-#ifdef NON_MATCHING
 void func_80127344(void)
 {
     s32 n = 0;
     s32 i, j, k;
-    TwoCars *c;
     SpriteSource *s;
     u16 u, v;
 
@@ -3832,8 +3826,7 @@ void func_80127344(void)
     {
         for (j = 0; j < 2; j++)
         {
-            c = (TwoCars *)((i * sizeof(D_8018444C[0]) + j * sizeof(TwoCars)) + (u32)D_8018444C);
-            s = (SpriteSource *)c->cs[0];
+            s = (SpriteSource *)D_8018444C[i].c[j].cs[0];
             u = D_8018403C[0].tpage;
             v = D_8018403C[0].clut;
             for (k = 0; k < 2; k++)
@@ -3842,16 +3835,13 @@ void func_80127344(void)
                 {
                     func_80127108(s, u, v);
                 }
-                s = (SpriteSource *)c->cs[1];
+                s = (SpriteSource *)D_8018444C[i].c[j].cs[1];
                 u = D_8018403C[1].tpage;
                 v = D_8018403C[1].clut;
             }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/main/nonmatchings/world", func_80127344);
-#endif
 
 void func_801274CC(SpriteObj *m, MATRIX *mat)
 {
