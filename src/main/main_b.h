@@ -53,6 +53,9 @@ typedef struct ModelLight
 /* what to draw: two, five or six words */
 #ifdef PLATFORM_PC
 #define REC_OTHER_SIDE 0x100 /* in `len`: it is on the side of a place (NodeSplit) that the camera is not on */
+#define REC_PARTLY     0x200 /* some of its polygons are left out (walkLeftOut) */
+extern "C" u32 *walkLeftOut(void *rec); /* a bit for each */
+extern "C" void walkForget(void);       /* when a level ends */
 #endif
 typedef struct ModelRec
 {

@@ -79,18 +79,28 @@ static inline void setModelLight(ModelLight *l)
 }
 
 /* scales the GTE's rotation matrix. It stays that way for the next model with the same matrix */
+#ifdef PLATFORM_PC
+static inline void scaleModel(s32 *size) /* 4096: 1.0 */
+#else
 static inline void scaleModel(u32 scale)
+#endif
 {
     SVECTOR v[3];
     SVECTOR r[3];
     MATRIX m;
     s32 i;
 
+#ifdef PLATFORM_PC
+    v[0].vx = size[0];
+    v[1].vy = size[1];
+    v[2].vz = size[2];
+#else
     v[0].vx = (scale & 0xFF) << 5;
-    v[0].vy = v[0].vz = 0;
     v[1].vy = (scale >> 8 & 0xFF) << 5;
-    v[1].vx = v[1].vz = 0;
     v[2].vz = (scale >> 16 & 0xFF) << 5;
+#endif
+    v[0].vy = v[0].vz = 0;
+    v[1].vx = v[1].vz = 0;
     v[2].vx = v[2].vy = 0;
     for (i = 0; i < 3; i++)
     {
@@ -172,10 +182,19 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
             if (rec->len & 2)
             {
                 setModelLight(rec->light);
+#ifdef PLATFORM_PC
+                s32 size[3];
+
+                if (rtTweenSizes((Car *)rec->light, size))
+                {
+                    scaleModel(size);
+                }
+#else
                 if (rec->light->scale != SCALE_ONE)
                 {
                     scaleModel(rec->light->scale);
                 }
+#endif
             }
         }
 #ifdef PLATFORM_PC
@@ -188,6 +207,10 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
         psx_exact_scale(model->otz != 0 ? 0 : 1 + rec->shift + (rec->len & REC_OTHER_SIDE ? PSX_EXACT_BEHIND : 0));
 #endif
         SPAD->flags = *(s32 *)&model->otz;
+#ifdef PLATFORM_PC
+        u32 *out = rec->len & REC_PARTLY ? walkLeftOut(rec) : 0;
+        s32 order = model->otz == 0 && psx_exact_enabled() ? rtOrderStart(model, SPAD->shift) : 0;
+#endif
         SPAD->norms = model->norms;
         verts = model->verts;
         poly = model->polys;
@@ -208,6 +231,12 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 goto end;
             }
             flags = poly[0];
+#ifdef PLATFORM_PC
+            if (out != 0 && out[(model->numPolys - n) >> 5] >> ((model->numPolys - n) & 31) & 1)
+            {
+                continue;
+            }
+#endif
             stride = PRIM_STRIDE(flags);
             if (flags & PRIM_TEXTURED)
             {
@@ -440,6 +469,12 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 r->poly = poly;
                 r->packet = p;
                 r->otz = SPAD->otz != 0 ? SPAD->otz : otz;
+#ifdef PLATFORM_PC
+                if (order != 0)
+                {
+                    r->otz = rtOrder(model->numPolys - n, otz);
+                }
+#endif
                 SPAD->near_ = r + 1;
                 if (SPAD->numNear >= 70)
                 {
@@ -454,6 +489,12 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
             {
                 otz = SPAD->otz;
             }
+#ifdef PLATFORM_PC
+            if (order != 0)
+            {
+                otz = rtOrder(model->numPolys - n, otz);
+            }
+#endif
             ot = &SPAD->ot[otz];
             q = p + PRIM_LEN(flags) + 1;
             if (flags & PRIM_WINDOW)

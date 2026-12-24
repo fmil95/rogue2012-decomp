@@ -1,4 +1,13 @@
 #include "socal.h"
+#ifdef PLATFORM_PC
+extern "C"
+{
+/* rt_tween.h */
+void rtTweenPut(Vec3 *pos);
+void rtTweenHeight(Car *car, float size);
+void rtTweenColors(s32 list, u32 **cells, s32 count, s32 put);
+}
+#endif
 
 /* SOCAL.BIN: southern california level overlay (a blimp, a speedboat, a pier building,
  * three signs, two racers and the rising tide) */
@@ -1173,6 +1182,9 @@ void func_801F8374(s32 dt)
     s16 r;
     bool over;
     s32 fall;
+#ifdef PLATFORM_PC
+    s32 put = D_801FA1F2 + dt > 0x140;
+#endif
 
     D_801FA1F2 += dt;
     if (D_801FA1F2 > 0x140)
@@ -1184,6 +1196,10 @@ void func_801F8374(s32 dt)
         D_801FA1DC->unkC = 1;
         D_801FA1DC->unkA = 0x80;
         D_801FA1F4 = 0;
+#ifdef PLATFORM_PC
+        rtTweenPut(D_801FA1D8);
+        rtTweenPut(D_801FA1E0);
+#endif
     }
     fall = dt * 6;
     D_801FA1D8->vy -= fall;
@@ -1212,6 +1228,9 @@ void func_801F8374(s32 dt)
         r = D_801FA1F2 % 37;
         D_801F8FD8 = (r << 12) / 37;
         D_801FA1DC->unkA = ((0x103 - D_801FA1F2) << 7) / 259;
+#ifdef PLATFORM_PC
+        rtTweenHeight(D_801FA1DC, (0x103 - D_801FA1F2) * 128 / 259.0f);
+#endif
         func_80159C1C(&D_801F893C[k].c, &D_801F895C.c, 0x1000 - D_801F8FD8, D_801F8FD8, &col.c);
         col.c.cd = 0x3C;
         end = &D_801F8FE8[D_801FA1C8[k + 1]];
@@ -1239,6 +1258,9 @@ void func_801F8374(s32 dt)
             D_801FA1E4->vy = D_801FA1DC->pos.vy;
             D_801FA1E4->vz = 0;
             D_801FA1EC->hdr.f.level = D_801FA1F0;
+#ifdef PLATFORM_PC
+            rtTweenPut(D_801FA1E4);
+#endif
             D_801F8968 = 0x78;
             D_801FA1DC->unkC = 0;
         }
@@ -1258,5 +1280,9 @@ void func_801F8374(s32 dt)
             D_801FA1F4++;
         }
     }
+#ifdef PLATFORM_PC
+    rtTweenColors(0, (u32 **)D_801F8FE8, D_801FA1C8[7], put);
+    rtTweenColors(1, (u32 **)D_801F98C8, D_801FA1C8[7], put);
+#endif
 }
 }

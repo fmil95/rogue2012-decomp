@@ -150,8 +150,8 @@ char *D_8018098C[108] = {
     "Fire and Brimstone Mode!"
 #ifdef PLATFORM_PC
     ,
-    "YOU NEED 1000 CASH.", /* 108 */
-    "YOU NEED 2000 CASH."
+    "YOU NEED 1000 CASH", /* 108 */
+    "YOU NEED 2000 CASH"
 #endif
 };
 
