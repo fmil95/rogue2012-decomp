@@ -46,7 +46,7 @@ extern "C"
 #ifdef PLATFORM_PC
 /* one block: the menus load pictures over both of the first two, and the
  * list of textures takes more than one of the others */
-#define FRAME_PRIMS 0x200000
+#define FRAME_PRIMS 0x400000
 typedef struct FrameMemory
 {
     s32 prims[2][FRAME_PRIMS / 4 + 40]; /* 82000 bytes on the PS1: a wider view has more in it, and full detail much more */
