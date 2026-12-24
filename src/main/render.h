@@ -115,6 +115,8 @@ static inline float exactSize(s32 size, s32 screen, s32 z)
 /* order.cpp: PSX_EXACT_FIXED in a level whose walls and roofs stand so near each other that they took turns on
  * top, or 0. Only for what is REC_WORLD: a car's wheels are inside it, and on top. */
 extern "C" int rtFixed(void);
+/* ground of the level that has a depth, though its place in the ordering table is a fixed one */
+extern "C" int rtFarGround(const void *model);
 
 /* the exact corners of a sprite, w and h from its middle */
 static inline void exactSprite(void *a, void *b, void *c, void *d, void *middle, float w, float h)
