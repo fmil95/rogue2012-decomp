@@ -94,10 +94,10 @@ void func_800EFA28(PrimCtx *ctx, WorldPrim *prim)
         setXY0((POLY_F3 *)(xy + stride - 2), x + w * 2, y);
         setXY0((POLY_F3 *)(xy + stride * 2 - 2), x, y + h * 2);
         setXY0((POLY_F3 *)(xy + stride * 3 - 2), x + w * 2, y + h * 2);
-        MOVED_XY(xy[0], s);
-        MOVED_XY(xy[stride], s);
-        MOVED_XY(xy[stride * 2], s);
-        MOVED_XY(xy[stride * 3], s);
+#ifdef PLATFORM_PC
+        exactSprite(&xy[0], &xy[stride], &xy[stride * 2], &xy[stride * 3], &s, exactSize(prim->pos[1].vx, screen, z[0]),
+            exactSize(prim->pos[1].vy, screen, z[0]));
+#endif
         break;
     }
     case KIND_BEAM:

@@ -140,6 +140,9 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
 {
     u32 *p = (u32 *)f->unk8;
     s32 w, h, screen;
+#ifdef PLATFORM_PC
+    s32 fixed = rtFixed();
+#endif
 
     SPAD->numNear = 0;
     SPAD->matrix = -1;
@@ -204,7 +207,7 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
 #endif
         SPAD->otz = (u16)model->otz;
 #ifdef PLATFORM_PC
-        psx_exact_scale(model->otz != 0 ? 0 : 1 + rec->shift + (rec->len & REC_OTHER_SIDE ? PSX_EXACT_BEHIND : 0));
+        psx_exact_scale(model->otz != 0 ? 0 : 1 + rec->shift + (rec->len & REC_OTHER_SIDE ? PSX_EXACT_BEHIND : 0) + (rec->len & REC_WORLD ? fixed : 0));
 #endif
         SPAD->flags = *(s32 *)&model->otz;
 #ifdef PLATFORM_PC
@@ -383,10 +386,10 @@ void func_800F03B8(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
                 s[0].c.y = s[1].c.y = s[3].c.y - sh;
                 s[1].c.x = s[3].c.x = s[0].c.x + sw * 2;
                 s[2].c.y = s[3].c.y = s[0].c.y + sh * 2;
-                MOVED_XY(s[0], middle);
-                MOVED_XY(s[1], middle);
-                MOVED_XY(s[2], middle);
-                MOVED_XY(s[3], middle);
+#ifdef PLATFORM_PC
+                exactSprite(&s[0], &s[1], &s[2], &s[3], &middle, exactSize((s32)poly[1] >> 16, screen, z[0]),
+                    exactSize((s16)poly[2], screen, z[0]));
+#endif
             }
 
             q = p + 2;
@@ -567,6 +570,9 @@ void func_800F1684(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
 {
     u32 *p = (u32 *)f->unk8;
     u32 *end = (u32 *)f->end;
+#ifdef PLATFORM_PC
+    s32 fixed = rtFixed();
+#endif
     s32 w, h;
     s32 len;
 
@@ -626,7 +632,7 @@ void func_800F1684(RenderFrame *f, ModelRec *rec, s32 num, MATRIX *mats, MATRIX 
         }
         len = rec->len & 0xFF;
 #ifdef PLATFORM_PC
-        psx_exact_scale(model->otz != 0 ? 0 : 1 + rec->shift + (rec->len & REC_OTHER_SIDE ? PSX_EXACT_BEHIND : 0));
+        psx_exact_scale(model->otz != 0 ? 0 : 1 + rec->shift + (rec->len & REC_OTHER_SIDE ? PSX_EXACT_BEHIND : 0) + (rec->len & REC_WORLD ? fixed : 0));
 #endif
         verts = model->verts;
         mesh = model->mesh;

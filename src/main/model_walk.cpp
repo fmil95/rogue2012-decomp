@@ -834,7 +834,7 @@ static s32 *addModel(s32 *rec, WalkNode *node, Vec3 *pos, u32 tag, LastModel *la
         }
     }
 #ifdef PLATFORM_PC
-    rec[1] = (tag & 0xFFFF0000) | walkOther | len;
+    rec[1] = (tag & 0xFFFF0000) | walkOther | (walkWorld ? REC_WORLD : 0) | len;
 #else
     rec[1] = (tag & 0xFFFF0000) | len;
 #endif

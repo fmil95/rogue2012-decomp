@@ -100,6 +100,32 @@ static inline s32 spriteSize(s32 size, s32 screen, s32 z)
     return r;
 }
 
+#ifdef PLATFORM_PC
+#define SMALLEST 0.3f /* pixels: a light can still be seen */
+
+/* The same, but not in whole pixels. A far light is a small square in a round glow: in whole pixels, and
+ * never less than one, the square is as big as the glow and hides it */
+static inline float exactSize(s32 size, s32 screen, s32 z)
+{
+    float r = (float)size * screen / z;
+
+    return r < SMALLEST ? SMALLEST : r > 500 ? 500 : r;
+}
+
+/* order.cpp: PSX_EXACT_FIXED in a level whose walls and roofs stand so near each other that they took turns on
+ * top, or 0. Only for what is REC_WORLD: a car's wheels are inside it, and on top. */
+extern "C" int rtFixed(void);
+
+/* the exact corners of a sprite, w and h from its middle */
+static inline void exactSprite(void *a, void *b, void *c, void *d, void *middle, float w, float h)
+{
+    psx_exact_moved_by(a, middle, -w, -h);
+    psx_exact_moved_by(b, middle, w, -h);
+    psx_exact_moved_by(c, middle, -w, h);
+    psx_exact_moved_by(d, middle, w, h);
+}
+#endif
+
 /* the width of a beam on the screen */
 static inline s32 beamWidth(s32 size, s32 screen, s32 z)
 {

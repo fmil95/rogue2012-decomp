@@ -296,6 +296,16 @@ void func_8012F320(Player *c)
         c->weapons.unk42 = 51;
         func_8012B9AC(&c->weapons);
     }
+    /* and a mine, behind the car even while Triangle is held, which turns shots around */
+    if ((keys & PSX_KEY_MINE) && c->weapons.unk28 >= 166)
+    {
+        u8 rear = c->unkBA;
+
+        c->unkBA = 0;
+        c->weapons.unk42 = 54;
+        func_8012B9AC(&c->weapons);
+        c->unkBA = rear;
+    }
 #endif
     c->unkA7 = func_8016B6DC(0x800, pad);
     c->unkA8 = func_8016B6DC(0x100, pad);
